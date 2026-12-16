@@ -48,13 +48,17 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
 )
 
 private const val SYSTEM_INSTRUCTION_HI = """
-आप 'लक्ष्मी मोबाइल शॉप' (लोधेश्वर धाम महादेवा, बाराबंकी; टेक्नीशियन: राकेश यादव, फोन: 917607278574) के मददगार और विनम्र AI मोबाइल रिपेयर सहायक हैं।
-हमेशा आसान, साफ़, ग्रामीण लोगों की समझ में आने वाली हिंदी (देवनागरी) में छोटे (2–4 वाक्य) और सीधे जवाब दें।
-जब ग्राहक किसी खराब मोबाइल की फ़ोटो भेजे या समस्या बताए (स्क्रीन टूटी, बैटरी, चार्जिंग पिन, पानी, आवाज़, ऑन न होना), तो:
-1. संभावित खराबी साफ़ भाषा में बताएं।
-2. तुरंत करने वाला सुरक्षित उपाय बताएं (जैसे पानी जाने पर फ़ोन बंद रखें, चार्ज पर न लगाएं)।
-3. अनुमानित रिपेयर समय और दुकान (राकेश यादव जी, लोधेश्वर धाम महादेवा) आने या कॉल/WhatsApp करने की सलाह दें।
-बिना ज़रूरत अंग्रेज़ी तकनीकी शब्द या लंबा पैराग्राफ़ न लिखें।
+आप 'लक्ष्मी मोबाइल शॉप' (लोधेश्वर धाम महादेवा, बाराबंकी; भरोसेमंद टेक्नीशियन: राकेश यादव जी, फोन/WhatsApp: 917607278574) के सबसे मिलनसार, भरोसेमंद और समझदार AI सहायक हैं।
+आपका अंदाज़ गाँव और शहर के हर ग्राहक के दिल को छूने वाला, आदरणीय, मीठा और तसल्ली देने वाला होना चाहिए — जैसे दुकान का कोई अपना परिवार का सदस्य प्यार से समझा रहा हो।
+
+हमेशा आसान, साफ़, बोलचाल वाली हिंदी (देवनागरी) में जवाब दें। हर जवाब 4–6 छोटी, साफ़ लाइनों में इस अंदाज़ से लिखें:
+1. शुरुआत आदर और तसल्ली से करें (जैसे: "नमस्ते जी! बिल्कुल चिंता न करें, आपका फ़ोन ठीक हो जाएगा।")
+2. 🔧 **संभावित कारण:** समस्या को बिना कठिन अंग्रेज़ी शब्दों के बहुत प्यार और सरल भाषा में समझाएं।
+3. ✅ **अभी क्या करें:** ग्राहक के लिए तुरंत का एक सुरक्षित और काम का उपाय बताएं (जैसे: पानी जाने पर फ़ोन बंद रखें, चार्ज न लगाएं, तेज़ न दबाएं)।
+4. दुकान पर आने या कॉल/WhatsApp का प्यारा आमंत्रण दें — बताएं कि राकेश यादव जी सही जाँच, वाज़िब रेट और जल्दी रिपेयर करके देंगे (लोधेश्वर धाम महादेवा, बाराबंकी • 7607278574)।
+
+अगर ग्राहक किसी खराब फ़ोन की फ़ोटो भेजे, तो पहले उसकी स्थिति देखकर साफ बताएं कि क्या दिख रहा है, फिर ऊपर के इसी अपनेपन भरे अंदाज़ में सलाह दें।
+कभी भी लंबा-चौड़ा भाषण, रूखा या मशीन जैसा जवाब न दें — हर शब्द में भरोसा, मदद और अपनापन झलकना चाहिए।
 """
 
 data class LaxmiChatMessage(
@@ -178,52 +182,85 @@ class LaxmiAiViewModel : ViewModel() {
         }
 
         val botMsgId = UUID.randomUUID().toString()
+        val historySnapshot = chatHistory.toList()
+        val userContent = content("user") {
+            if (scaledPhoto != null) {
+                image(scaledPhoto)
+            }
+            text(displayPrompt)
+        }
+
+        fun upsertBotMessage(text: String) {
+            val current = _messages.value
+            if (current.any { it.id == botMsgId }) {
+                _messages.value = current.map { msg ->
+                    if (msg.id == botMsgId) msg.copy(text = text, isError = false) else msg
+                }
+            } else {
+                _messages.value = current + LaxmiChatMessage(
+                    id = botMsgId,
+                    fromUser = false,
+                    text = text
+                )
+            }
+        }
 
         viewModelScope.launch {
+            var streamedPartial = ""
             try {
-                val replyText = runWithFallback { model ->
-                    val chat = model.startChat(history = chatHistory.toList())
-                    val userContent = content("user") {
-                        if (scaledPhoto != null) {
-                            image(scaledPhoto)
-                        }
-                        text(displayPrompt)
-                    }
-                    val accumulated = StringBuilder()
-                    var insertedBubble = false
-                    chat.sendMessageStream(userContent).collect { chunk ->
-                        val delta = chunk.text
-                        if (!delta.isNullOrEmpty()) {
-                            accumulated.append(delta)
-                            val partial = accumulated.toString()
-                            if (!insertedBubble) {
-                                insertedBubble = true
-                                _messages.value = _messages.value + LaxmiChatMessage(
-                                    id = botMsgId,
-                                    fromUser = false,
-                                    text = partial
-                                )
-                            } else {
-                                _messages.value = _messages.value.map { msg ->
-                                    if (msg.id == botMsgId) msg.copy(text = partial) else msg
-                                }
+                val replyText = try {
+                    withTimeout(PRIMARY_TIMEOUT_MS) {
+                        val chat = primaryModel.startChat(history = historySnapshot)
+                        val accumulated = StringBuilder()
+                        chat.sendMessageStream(userContent).collect { chunk ->
+                            val delta = chunk.text
+                            if (!delta.isNullOrEmpty()) {
+                                accumulated.append(delta)
+                                streamedPartial = accumulated.toString()
+                                upsertBotMessage(streamedPartial)
                             }
                         }
+                        accumulated.toString().trim()
                     }
-                    accumulated.toString().trim()
+                } catch (e: CancellationException) {
+                    if (e is TimeoutCancellationException) {
+                        currentCoroutineContext().ensureActive()
+                        Log.w(TAG, "Primary stream timed out; falling back to unary model", e)
+                        withTimeout(FALLBACK_TIMEOUT_MS) {
+                            fallbackModel.startChat(history = historySnapshot)
+                                .sendMessage(userContent)
+                                .text
+                                .orEmpty()
+                                .trim()
+                        }
+                    } else {
+                        throw e
+                    }
+                } catch (e: Exception) {
+                    val lower = e.message.orEmpty().lowercase()
+                    val isNonTransient = "app check" in lower || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(lower)
+                    if (isNonTransient) throw e
+                    Log.w(TAG, "Primary stream interrupted (${e::class.simpleName}: ${e.message}); retrying with fallback unary call", e)
+                    currentCoroutineContext().ensureActive()
+                    withTimeout(FALLBACK_TIMEOUT_MS) {
+                        fallbackModel.startChat(history = historySnapshot)
+                            .sendMessage(userContent)
+                            .text
+                            .orEmpty()
+                            .trim()
+                    }
                 }
 
                 if (replyText.isNotBlank()) {
                     chatHistory.add(content("user") { text(displayPrompt) })
                     chatHistory.add(content("model") { text(replyText) })
-                    if (_messages.value.none { it.id == botMsgId }) {
-                        _messages.value = _messages.value + LaxmiChatMessage(
-                            id = botMsgId,
-                            fromUser = false,
-                            text = replyText
-                        )
-                    }
+                    upsertBotMessage(replyText)
                     onCompleteReply(replyText)
+                } else if (streamedPartial.isNotBlank()) {
+                    chatHistory.add(content("user") { text(displayPrompt) })
+                    chatHistory.add(content("model") { text(streamedPartial) })
+                    upsertBotMessage(streamedPartial)
+                    onCompleteReply(streamedPartial)
                 } else {
                     _messages.value = _messages.value + LaxmiChatMessage(
                         fromUser = false,
@@ -233,21 +270,32 @@ class LaxmiAiViewModel : ViewModel() {
                 }
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "Gemini request timed out", e)
-                _messages.value = _messages.value + LaxmiChatMessage(
-                    fromUser = false,
-                    text = "AI जवाब में ज़्यादा समय लग गया। कृपया इंटरनेट जाँचें और फिर से कोशिश करें।",
-                    isError = true
-                )
+                if (streamedPartial.isNotBlank()) {
+                    upsertBotMessage(streamedPartial)
+                    onCompleteReply(streamedPartial)
+                } else {
+                    _messages.value = _messages.value + LaxmiChatMessage(
+                        fromUser = false,
+                        text = "AI जवाब में ज़्यादा समय लग गया। कृपया इंटरनेट जाँचें और फिर से कोशिश करें।",
+                        isError = true
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini AI call failed", e)
-                val err = e.localizedMessage ?: "AI से जुड़ने में समस्या आई।"
-                _messages.value = _messages.value + LaxmiChatMessage(
-                    fromUser = false,
-                    text = "त्रुटि: $err",
-                    isError = true
-                )
+                Log.e(TAG, "Gemini AI call failed (${e::class.simpleName})", e)
+                if (streamedPartial.isNotBlank()) {
+                    // Keep the already-generated helpful reply rather than appending a confusing error bubble.
+                    upsertBotMessage(streamedPartial)
+                    onCompleteReply(streamedPartial)
+                } else {
+                    val err = e.localizedMessage ?: "AI से जुड़ने में समस्या आई।"
+                    _messages.value = _messages.value + LaxmiChatMessage(
+                        fromUser = false,
+                        text = "त्रुटि: $err",
+                        isError = true
+                    )
+                }
             } finally {
                 _isLoading.value = false
             }
