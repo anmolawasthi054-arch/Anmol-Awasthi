@@ -1,0 +1,6 @@
+{
+  "name": "Laxmi Mobile Shop",
+  "description": "Mobile repair booking, electronics store, AI problem checker, student club, and owner dashboard for Laxmi Mobile Shop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

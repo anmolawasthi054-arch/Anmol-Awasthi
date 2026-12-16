@@ -1,0 +1,785 @@
+package com.example.ui
+
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.view.ViewGroup
+import android.webkit.CookieManager
+import android.webkit.JsResult
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Chat
+import androidx.compose.material.icons.outlined.WifiOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.net.toUri
+import com.example.AppConfig
+import com.example.R
+
+private sealed interface JsDialogState {
+    data class Alert(val message: String, val result: JsResult) : JsDialogState
+    data class Confirm(val message: String, val result: JsResult) : JsDialogState
+}
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+fun LaxmiWebViewScreen(
+    userMobile: String = "",
+    userName: String = "Customer",
+    onLogout: (() -> Unit)? = null,
+    onOpenAiAgent: ((launchMic: Boolean, launchScanner: Boolean) -> Unit)? = null,
+) {
+    val context = LocalContext.current
+
+    var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var progress by remember { mutableIntStateOf(0) }
+    var isInitialLoading by remember { mutableStateOf(true) }
+    var hasError by remember { mutableStateOf(false) }
+    var canGoBack by remember { mutableStateOf(false) }
+    var filePathCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
+    var jsDialogState by remember { mutableStateOf<JsDialogState?>(null) }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        val callback = filePathCallback
+        filePathCallback = null
+        if (callback != null) {
+            callback.onReceiveValue(if (uri != null) arrayOf(uri) else emptyArray())
+        }
+    }
+
+    val genericFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        val callback = filePathCallback
+        filePathCallback = null
+        if (callback != null) {
+            callback.onReceiveValue(if (uri != null) arrayOf(uri) else emptyArray())
+        }
+    }
+
+    BackHandler(enabled = canGoBack) {
+        webViewRef?.goBack()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            filePathCallback?.onReceiveValue(emptyArray())
+            filePathCallback = null
+            webViewRef?.destroy()
+            webViewRef = null
+        }
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.safeDrawing,
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(top = innerPadding.calculateTopPadding(), bottom = innerPadding.calculateBottomPadding())
+        ) {
+            if (!hasError) {
+                AndroidView(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("laxmi_webview"),
+                    factory = { ctx ->
+                        WebView(ctx).apply {
+                            layoutParams = ViewGroup.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT
+                            )
+                            setBackgroundColor(android.graphics.Color.parseColor("#070C18"))
+
+                            val currentWebView = this
+                            CookieManager.getInstance().apply {
+                                setAcceptCookie(true)
+                                setAcceptThirdPartyCookies(currentWebView, true)
+                            }
+
+                            settings.apply {
+                                javaScriptEnabled = true
+                                domStorageEnabled = true
+                                databaseEnabled = true
+                                cacheMode = WebSettings.LOAD_DEFAULT
+                                loadWithOverviewMode = true
+                                useWideViewPort = true
+                                builtInZoomControls = false
+                                displayZoomControls = false
+                                allowFileAccess = false
+                                allowContentAccess = true
+                                mediaPlaybackRequiresUserGesture = false
+                                javaScriptCanOpenWindowsAutomatically = true
+                                mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                            }
+
+                            addJavascriptInterface(
+                                LaxmiNativeBridge(
+                                    onLogoutRequested = {
+                                        onLogout?.let { cb -> currentWebView.post { cb() } }
+                                    },
+                                    onOpenAiRequested = { launchMic, launchScan ->
+                                        onOpenAiAgent?.let { cb ->
+                                            currentWebView.post { cb(launchMic, launchScan) }
+                                        }
+                                    }
+                                ),
+                                "LaxmiNative"
+                            )
+
+                            webViewClient = object : WebViewClient() {
+                                override fun onPageStarted(
+                                    view: WebView?,
+                                    url: String?,
+                                    favicon: Bitmap?
+                                ) {
+                                    hasError = false
+                                    canGoBack = view?.canGoBack() == true
+                                }
+
+                                override fun onPageFinished(view: WebView?, url: String?) {
+                                    isInitialLoading = false
+                                    progress = 100
+                                    canGoBack = view?.canGoBack() == true
+                                    val safeMob = org.json.JSONObject.quote(userMobile)
+                                    val safeName = org.json.JSONObject.quote(userName)
+                                    val script = """
+                                        (function() {
+                                          function skipOldLogin() {
+                                            try {
+                                              var style = document.getElementById('lms-hide-dup-login');
+                                              if (!style) {
+                                                style = document.createElement('style');
+                                                style.id = 'lms-hide-dup-login';
+                                                style.innerHTML = '#splashScreen { display: none !important; } #appShell { display: block !important; } #bottomNav { display: flex !important; }';
+                                                (document.head || document.documentElement).appendChild(style);
+                                              }
+                                              if ($safeMob.length === 10) {
+                                                localStorage.setItem('lms_user', JSON.stringify({ mob: $safeMob, name: $safeName }));
+                                                if (typeof applySession === 'function') {
+                                                  applySession($safeMob, $safeName);
+                                                }
+                                              }
+                                              var sp = document.getElementById('splashScreen');
+                                              if (sp) sp.style.display = 'none';
+                                              var shell = document.getElementById('appShell');
+                                              if (shell) shell.classList.add('active');
+                                              var nav = document.getElementById('bottomNav');
+                                              if (nav) nav.classList.add('active');
+                                              if (typeof enterAppShell === 'function' && !window.__lmsEntered) {
+                                                window.__lmsEntered = true;
+                                                enterAppShell();
+                                              }
+                                              window.showSplashAgain = function() {
+                                                if (window.LaxmiNative && typeof window.LaxmiNative.requestLogout === 'function') {
+                                                  window.LaxmiNative.requestLogout();
+                                                }
+                                              };
+                                            } catch (e) {}
+                                          }
+                                          skipOldLogin();
+                                          setTimeout(skipOldLogin, 600);
+                                          setTimeout(skipOldLogin, 1500);
+                                        })();
+                                    """.trimIndent()
+                                    view?.evaluateJavascript(script, null)
+                                }
+
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: WebResourceError?
+                                ) {
+                                    if (request?.isForMainFrame == true) {
+                                        hasError = true
+                                        isInitialLoading = false
+                                    }
+                                }
+
+                                override fun shouldOverrideUrlLoading(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): Boolean {
+                                    val uri = request?.url ?: return false
+                                    return handleExternalUri(ctx, uri)
+                                }
+                            }
+
+                            webChromeClient = object : WebChromeClient() {
+                                override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                    progress = newProgress
+                                    if (newProgress >= 95) {
+                                        isInitialLoading = false
+                                    }
+                                }
+
+                                override fun onShowFileChooser(
+                                    webView: WebView?,
+                                    callback: ValueCallback<Array<Uri>>?,
+                                    fileChooserParams: FileChooserParams?
+                                ): Boolean {
+                                    filePathCallback?.onReceiveValue(emptyArray())
+                                    filePathCallback = callback
+
+                                    val acceptTypes = fileChooserParams?.acceptTypes.orEmpty()
+                                    val wantsImagesOnly = acceptTypes.any {
+                                        it.startsWith("image/", ignoreCase = true)
+                                    }
+
+                                    return try {
+                                        if (wantsImagesOnly) {
+                                            imagePickerLauncher.launch(
+                                                PickVisualMediaRequest(
+                                                    ActivityResultContracts.PickVisualMedia.ImageOnly
+                                                )
+                                            )
+                                        } else {
+                                            genericFileLauncher.launch("*/*")
+                                        }
+                                        true
+                                    } catch (_: ActivityNotFoundException) {
+                                        filePathCallback?.onReceiveValue(emptyArray())
+                                        filePathCallback = null
+                                        false
+                                    }
+                                }
+
+                                override fun onJsAlert(
+                                    view: WebView?,
+                                    url: String?,
+                                    message: String?,
+                                    result: JsResult?
+                                ): Boolean {
+                                    if (result == null) return false
+                                    jsDialogState = JsDialogState.Alert(message.orEmpty(), result)
+                                    return true
+                                }
+
+                                override fun onJsConfirm(
+                                    view: WebView?,
+                                    url: String?,
+                                    message: String?,
+                                    result: JsResult?
+                                ): Boolean {
+                                    if (result == null) return false
+                                    jsDialogState = JsDialogState.Confirm(message.orEmpty(), result)
+                                    return true
+                                }
+                            }
+
+                            loadUrl(AppConfig.BUNDLED_APP_URL)
+                            webViewRef = this
+                        }
+                    },
+                    update = { webView ->
+                        webViewRef = webView
+                    }
+                )
+            }
+
+            if (progress in 1..99 && !isInitialLoading && !hasError) {
+                LinearProgressIndicator(
+                    progress = { progress / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .align(Alignment.TopCenter),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surface,
+                )
+            }
+
+            AnimatedVisibility(
+                visible = isInitialLoading && !hasError,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                LaxmiSplashScreen()
+            }
+
+            AnimatedVisibility(
+                visible = hasError,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                OfflineErrorScreen(
+                    onRetry = {
+                        if (isNetworkAvailable(context)) {
+                            hasError = false
+                            isInitialLoading = true
+                            progress = 0
+                            webViewRef?.loadUrl(AppConfig.BUNDLED_APP_URL)
+                        }
+                    },
+                    onCall = {
+                        openDialer(context, AppConfig.SHOP_PHONE)
+                    },
+                    onWhatsApp = {
+                        openWhatsApp(
+                            context,
+                            AppConfig.SHOP_WHATSAPP_NUMBER,
+                            AppConfig.DEFAULT_WHATSAPP_MESSAGE
+                        )
+                    }
+                )
+            }
+        }
+    }
+
+    when (val dialog = jsDialogState) {
+        is JsDialogState.Alert -> {
+            AlertDialog(
+                onDismissRequest = {
+                    dialog.result.confirm()
+                    jsDialogState = null
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.primary,
+                textContentColor = MaterialTheme.colorScheme.onSurface,
+                title = { Text(stringResource(R.string.loading_title)) },
+                text = { Text(dialog.message) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        dialog.result.confirm()
+                        jsDialogState = null
+                    }) {
+                        Text(stringResource(R.string.dialog_ok))
+                    }
+                }
+            )
+        }
+
+        is JsDialogState.Confirm -> {
+            AlertDialog(
+                onDismissRequest = {
+                    dialog.result.cancel()
+                    jsDialogState = null
+                },
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.primary,
+                textContentColor = MaterialTheme.colorScheme.onSurface,
+                title = { Text(stringResource(R.string.loading_title)) },
+                text = { Text(dialog.message) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        dialog.result.confirm()
+                        jsDialogState = null
+                    }) {
+                        Text(stringResource(R.string.dialog_ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        dialog.result.cancel()
+                        jsDialogState = null
+                    }) {
+                        Text(stringResource(R.string.dialog_cancel))
+                    }
+                }
+            )
+        }
+
+        null -> Unit
+    }
+}
+
+@Composable
+private fun LoadingOverlay(progress: Int) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.background,
+                    )
+                )
+            )
+            .testTag("loading_overlay"),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 320.dp)
+                .padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
+                contentDescription = stringResource(R.string.cd_app_logo),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(104.dp)
+                    .clip(CircleShape)
+                    .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Text(
+                text = stringResource(R.string.loading_title),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = stringResource(R.string.loading_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = stringResource(R.string.shop_location),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            if (progress > 0) {
+                LinearProgressIndicator(
+                    progress = { (progress / 100f).coerceIn(0.05f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(999.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            } else {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(6.dp)
+                        .clip(RoundedCornerShape(999.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = stringResource(R.string.loading_status),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun OfflineErrorScreen(
+    onRetry: () -> Unit,
+    onCall: () -> Unit,
+    onWhatsApp: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(24.dp)
+            .windowInsetsPadding(WindowInsets(0, 0, 0, 0))
+            .testTag("offline_error_screen"),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier.widthIn(max = 420.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.WifiOff,
+                        contentDescription = stringResource(R.string.cd_offline_icon),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(32.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = stringResource(R.string.error_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = stringResource(R.string.error_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Button(
+                    onClick = onRetry,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("retry_button"),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.size(8.dp))
+                    Text(
+                        text = stringResource(R.string.action_retry),
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onCall,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("call_shop_button"),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Call,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(
+                            text = stringResource(R.string.action_call),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Button(
+                        onClick = onWhatsApp,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("whatsapp_button"),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondary,
+                            contentColor = MaterialTheme.colorScheme.onSecondary
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Chat,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text(
+                            text = stringResource(R.string.action_whatsapp),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun handleExternalUri(context: Context, uri: Uri): Boolean {
+    val scheme = uri.scheme?.lowercase().orEmpty()
+    val host = uri.host?.lowercase().orEmpty()
+
+    if (scheme == "tel") {
+        openDialer(context, uri.schemeSpecificPart)
+        return true
+    }
+
+    if (scheme == "whatsapp" || host == "wa.me" || host == "api.whatsapp.com") {
+        openExternalIntent(context, uri)
+        return true
+    }
+
+    if (scheme == "mailto" || scheme == "sms") {
+        openExternalIntent(context, uri)
+        return true
+    }
+
+    val isGoogleWebAppHost =
+        host.endsWith("script.google.com") ||
+            host.endsWith("script.googleusercontent.com") ||
+            host.endsWith("googleusercontent.com") ||
+            host.endsWith("google.com")
+
+    return if (!isGoogleWebAppHost && (scheme == "http" || scheme == "https")) {
+        openExternalIntent(context, uri)
+        true
+    } else {
+        false
+    }
+}
+
+private fun openDialer(context: Context, phone: String) {
+    val intent = Intent(Intent.ACTION_DIAL, "tel:$phone".toUri())
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // No dialer app available
+    }
+}
+
+private fun openWhatsApp(context: Context, phone: String, message: String) {
+    val encoded = Uri.encode(message)
+    val uri = "https://wa.me/$phone?text=$encoded".toUri()
+    openExternalIntent(context, uri)
+}
+
+private fun openExternalIntent(context: Context, uri: Uri) {
+    val intent = Intent(Intent.ACTION_VIEW, uri)
+    try {
+        context.startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // No handler app installed
+    }
+}
+
+private class LaxmiNativeBridge(
+    private val onLogoutRequested: () -> Unit,
+    private val onOpenAiRequested: (launchMic: Boolean, launchScanner: Boolean) -> Unit,
+) {
+    @android.webkit.JavascriptInterface
+    fun requestLogout() {
+        onLogoutRequested()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openAiAgent() {
+        onOpenAiRequested(false, false)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun startVoiceInput() {
+        onOpenAiRequested(true, false)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openScanner() {
+        onOpenAiRequested(false, true)
+    }
+}
+
+private fun isNetworkAvailable(context: Context): Boolean {
+    val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        ?: return true
+    val network = cm.activeNetwork ?: return false
+    val capabilities = cm.getNetworkCapabilities(network) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+}

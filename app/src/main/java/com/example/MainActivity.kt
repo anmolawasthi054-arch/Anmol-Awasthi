@@ -1,0 +1,117 @@
+package com.example
+
+import android.content.Context
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.edit
+import com.example.ui.LaxmiAiInAppScreen
+import com.example.ui.LaxmiOtpLoginScreen
+import com.example.ui.LaxmiSplashScreen
+import com.example.ui.LaxmiWebViewScreen
+import com.example.ui.theme.LaxmiMobileShopTheme
+import com.example.ui.theme.RoyalDeep
+
+private enum class AppRoute {
+    SPLASH,
+    OTP_LOGIN,
+    WEB_APP,
+    AI_AGENT,
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Configure Firebase App Check with launch intent before any UI or Firebase calls.
+        configureAppCheck(this, intent)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(RoyalDeep.toArgb()),
+            navigationBarStyle = SystemBarStyle.dark(RoyalDeep.toArgb()),
+        )
+
+        val prefs = getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+
+        setContent {
+            LaxmiMobileShopTheme {
+                var savedMobile by remember { mutableStateOf(prefs.getString("user_mobile", "").orEmpty()) }
+                var savedName by remember { mutableStateOf(prefs.getString("user_name", "Customer").orEmpty()) }
+                var route by remember { mutableStateOf(AppRoute.SPLASH) }
+                var aiAutoMic by remember { mutableStateOf(false) }
+                var aiAutoScanner by remember { mutableStateOf(false) }
+
+                Crossfade(targetState = route, label = "app_route") { screen ->
+                    when (screen) {
+                        AppRoute.SPLASH -> {
+                            LaxmiSplashScreen(
+                                onContinueClick = {
+                                    route = if (savedMobile.length == 10) {
+                                        AppRoute.WEB_APP
+                                    } else {
+                                        AppRoute.OTP_LOGIN
+                                    }
+                                }
+                            )
+                        }
+
+                        AppRoute.OTP_LOGIN -> {
+                            LaxmiOtpLoginScreen(
+                                onVerifiedLogin = { mobile, name, isStudent ->
+                                    prefs.edit {
+                                        putString("user_mobile", mobile)
+                                        putString("user_name", name)
+                                        putBoolean("is_student", isStudent)
+                                    }
+                                    savedMobile = mobile
+                                    savedName = name
+                                    route = AppRoute.WEB_APP
+                                }
+                            )
+                        }
+
+                        AppRoute.WEB_APP -> {
+                            LaxmiWebViewScreen(
+                                userMobile = savedMobile,
+                                userName = savedName,
+                                onLogout = {
+                                    prefs.edit {
+                                        remove("user_mobile")
+                                        remove("user_name")
+                                        remove("is_student")
+                                    }
+                                    savedMobile = ""
+                                    savedName = "Customer"
+                                    route = AppRoute.OTP_LOGIN
+                                },
+                                onOpenAiAgent = { launchMic, launchScan ->
+                                    aiAutoMic = launchMic
+                                    aiAutoScanner = launchScan
+                                    route = AppRoute.AI_AGENT
+                                }
+                            )
+                        }
+
+                        AppRoute.AI_AGENT -> {
+                            LaxmiAiInAppScreen(
+                                onBackHome = {
+                                    aiAutoMic = false
+                                    aiAutoScanner = false
+                                    route = AppRoute.WEB_APP
+                                },
+                                autoLaunchMic = aiAutoMic,
+                                autoLaunchScanner = aiAutoScanner
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

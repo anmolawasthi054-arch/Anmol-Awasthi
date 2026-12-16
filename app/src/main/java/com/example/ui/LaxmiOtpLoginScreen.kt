@@ -1,0 +1,570 @@
+package com.example.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.ui.theme.BrandRed
+import com.example.ui.theme.ElectricGlow
+import com.example.ui.theme.GoldPrimary
+import com.example.ui.theme.PureWhite
+import com.example.ui.theme.RoyalBlueBright
+import com.example.ui.theme.RoyalBlueMid
+import com.example.ui.theme.RoyalDeep
+import com.example.ui.theme.RoyalNavy
+import com.example.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
+import kotlin.random.Random
+
+@Composable
+fun LaxmiOtpLoginScreen(
+    onVerifiedLogin: (mobile: String, name: String, isStudent: Boolean) -> Unit,
+) {
+    var customerName by remember { mutableStateOf("") }
+    var mobileNumber by remember { mutableStateOf("") }
+    var isStudent by remember { mutableStateOf(true) }
+    var otpStep by remember { mutableStateOf(false) }
+    var generatedOtp by remember { mutableStateOf("") }
+    var enteredOtp by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var resendSeconds by remember { mutableIntStateOf(0) }
+
+    val errMobile = stringResource(R.string.otp_error_mobile)
+    val errInvalidOtp = stringResource(R.string.otp_error_invalid)
+
+    LaunchedEffect(otpStep, resendSeconds) {
+        if (otpStep && resendSeconds > 0) {
+            delay(1000L)
+            resendSeconds -= 1
+        }
+    }
+
+    fun sendNewOtp() {
+        val code = Random.nextInt(100000, 999999).toString()
+        generatedOtp = code
+        enteredOtp = ""
+        errorMessage = null
+        otpStep = true
+        resendSeconds = 30
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        RoyalDeep,
+                        RoyalNavy,
+                        RoyalBlueMid,
+                        RoyalDeep,
+                    )
+                )
+            )
+            .imePadding()
+            .testTag("otp_login_screen")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Glowing circular logo matching reference design
+            Box(
+                modifier = Modifier
+                    .size(126.dp)
+                    .shadow(
+                        elevation = 20.dp,
+                        shape = CircleShape,
+                        ambientColor = ElectricGlow,
+                        spotColor = ElectricGlow
+                    )
+                    .clip(CircleShape)
+                    .background(PureWhite)
+                    .border(3.dp, ElectricGlow, CircleShape)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
+                    contentDescription = stringResource(R.string.cd_app_logo),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = stringResource(R.string.loading_title),
+                fontSize = 26.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = PureWhite,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = stringResource(R.string.loading_subtitle),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = GoldPrimary,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = stringResource(R.string.loading_tagline),
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = FontStyle.Italic,
+                color = TextSecondary,
+                textAlign = TextAlign.Center
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Mini real shop storefront banner strip
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(86.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.5.dp, GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.shop_banner),
+                    contentDescription = stringResource(R.string.cd_shop_banner),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    RoyalDeep.copy(alpha = 0.1f),
+                                    RoyalDeep.copy(alpha = 0.75f)
+                                )
+                            )
+                        )
+                )
+                Text(
+                    text = stringResource(R.string.shop_location),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = GoldPrimary,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 8.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Strict OTP Login Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = RoyalNavy.copy(alpha = 0.96f)),
+                border = BorderStroke(1.5.dp, ElectricGlow.copy(alpha = 0.65f))
+            ) {
+                AnimatedContent(targetState = otpStep, label = "otp_step") { isVerifying ->
+                    if (!isVerifying) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Lock,
+                                    contentDescription = null,
+                                    tint = GoldPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.otp_login_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = PureWhite
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = stringResource(R.string.otp_login_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = GoldPrimary.copy(alpha = 0.92f),
+                                textAlign = TextAlign.Center
+                            )
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            OutlinedTextField(
+                                value = customerName,
+                                onValueChange = { customerName = it },
+                                label = { Text(stringResource(R.string.label_name_optional)) },
+                                placeholder = { Text(stringResource(R.string.placeholder_name)) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Person, contentDescription = null)
+                                },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("otp_name_input"),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = GoldPrimary,
+                                    unfocusedBorderColor = RoyalBlueBright.copy(alpha = 0.7f),
+                                    focusedLabelColor = GoldPrimary,
+                                    unfocusedLabelColor = TextSecondary,
+                                    focusedLeadingIconColor = GoldPrimary,
+                                    unfocusedLeadingIconColor = TextSecondary,
+                                    focusedTextColor = PureWhite,
+                                    unfocusedTextColor = PureWhite,
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            OutlinedTextField(
+                                value = mobileNumber,
+                                onValueChange = { input ->
+                                    val digits = input.filter(Char::isDigit).take(10)
+                                    mobileNumber = digits
+                                    errorMessage = null
+                                },
+                                label = { Text(stringResource(R.string.label_mobile_number)) },
+                                placeholder = { Text(stringResource(R.string.placeholder_mobile)) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.PhoneAndroid, contentDescription = null)
+                                },
+                                prefix = { Text("+91 ", color = GoldPrimary, fontWeight = FontWeight.Bold) },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("otp_mobile_input"),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = GoldPrimary,
+                                    unfocusedBorderColor = RoyalBlueBright.copy(alpha = 0.7f),
+                                    focusedLabelColor = GoldPrimary,
+                                    unfocusedLabelColor = TextSecondary,
+                                    focusedLeadingIconColor = GoldPrimary,
+                                    unfocusedLeadingIconColor = TextSecondary,
+                                    focusedTextColor = PureWhite,
+                                    unfocusedTextColor = PureWhite,
+                                )
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    selected = isStudent,
+                                    onClick = { isStudent = true },
+                                    label = { Text(stringResource(R.string.account_student), fontSize = 12.sp) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("account_student_chip"),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = GoldPrimary,
+                                        selectedLabelColor = RoyalDeep,
+                                        containerColor = RoyalDeep,
+                                        labelColor = PureWhite
+                                    )
+                                )
+                                FilterChip(
+                                    selected = !isStudent,
+                                    onClick = { isStudent = false },
+                                    label = { Text(stringResource(R.string.account_regular), fontSize = 12.sp) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("account_regular_chip"),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = GoldPrimary,
+                                        selectedLabelColor = RoyalDeep,
+                                        containerColor = RoyalDeep,
+                                        labelColor = PureWhite
+                                    )
+                                )
+                            }
+
+                            if (errorMessage != null) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = errorMessage.orEmpty(),
+                                    color = BrandRed,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Button(
+                                onClick = {
+                                    if (mobileNumber.length != 10) {
+                                        errorMessage = errMobile
+                                    } else {
+                                        sendNewOtp()
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .testTag("send_otp_button"),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = GoldPrimary,
+                                    contentColor = RoyalDeep
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_send_otp),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp
+                                )
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VerifiedUser,
+                                contentDescription = null,
+                                tint = GoldPrimary,
+                                modifier = Modifier.size(32.dp)
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = stringResource(R.string.otp_enter_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = PureWhite
+                            )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = stringResource(R.string.otp_sent_to, mobileNumber),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            // Honest preview OTP indicator until Firebase Phone Auth / SMS API is connected
+                            Surface(
+                                color = RoyalBlueMid,
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, GoldPrimary.copy(alpha = 0.6f)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.otp_preview_hint, generatedOtp),
+                                    color = GoldPrimary,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            OutlinedTextField(
+                                value = enteredOtp,
+                                onValueChange = { input ->
+                                    enteredOtp = input.filter(Char::isDigit).take(6)
+                                    errorMessage = null
+                                },
+                                label = { Text("6-Digit OTP") },
+                                placeholder = { Text("• • • • • •") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("otp_code_input"),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = GoldPrimary,
+                                    unfocusedBorderColor = RoyalBlueBright.copy(alpha = 0.7f),
+                                    focusedLabelColor = GoldPrimary,
+                                    unfocusedLabelColor = TextSecondary,
+                                    focusedTextColor = PureWhite,
+                                    unfocusedTextColor = PureWhite,
+                                )
+                            )
+
+                            if (errorMessage != null) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = errorMessage.orEmpty(),
+                                    color = BrandRed,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(14.dp))
+
+                            Button(
+                                onClick = {
+                                    if (enteredOtp == generatedOtp && generatedOtp.length == 6) {
+                                        errorMessage = null
+                                        val finalName = customerName.trim().ifEmpty { "Customer" }
+                                        onVerifiedLogin(mobileNumber, finalName, isStudent)
+                                    } else {
+                                        errorMessage = errInvalidOtp
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp)
+                                    .testTag("verify_otp_button"),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = GoldPrimary,
+                                    contentColor = RoyalDeep
+                                )
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_verify_otp),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 15.sp
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        otpStep = false
+                                        enteredOtp = ""
+                                        errorMessage = null
+                                    },
+                                    modifier = Modifier.testTag("change_number_button")
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.action_change_number),
+                                        color = TextSecondary
+                                    )
+                                }
+
+                                if (resendSeconds > 0) {
+                                    Text(
+                                        text = stringResource(R.string.otp_resend_in, resendSeconds),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TextSecondary
+                                    )
+                                } else {
+                                    TextButton(
+                                        onClick = { sendNewOtp() },
+                                        modifier = Modifier.testTag("resend_otp_button")
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.action_resend_otp),
+                                            color = GoldPrimary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+        }
+    }
+}
