@@ -713,18 +713,8 @@ private fun handleExternalUri(context: Context, uri: Uri): Boolean {
         return true
     }
 
-    val isGoogleWebAppHost =
-        host.endsWith("script.google.com") ||
-            host.endsWith("script.googleusercontent.com") ||
-            host.endsWith("googleusercontent.com") ||
-            host.endsWith("google.com")
-
-    return if (!isGoogleWebAppHost && (scheme == "http" || scheme == "https")) {
-        openExternalIntent(context, uri)
-        true
-    } else {
-        false
-    }
+    // Keep all http/https links strictly inside the app WebView (only tel/whatsapp/sms/mailto leave the app).
+    return false
 }
 
 private fun openDialer(context: Context, phone: String) {
