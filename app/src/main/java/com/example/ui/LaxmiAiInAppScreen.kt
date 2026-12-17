@@ -156,7 +156,10 @@ fun LaxmiAiInAppScreen(
 
     fun speakHindi(text: String) {
         if (ttsReady) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "laxmi_gemini_tts")
+            val clean = sanitizeForSpeech(text)
+            if (clean.isNotBlank()) {
+                tts.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "laxmi_gemini_tts")
+            }
         } else {
             Toast.makeText(context, "Phone me Hindi voice pack on karein", Toast.LENGTH_SHORT).show()
         }
@@ -659,6 +662,37 @@ private fun GeminiChatBubble(
             }
         }
     }
+}
+
+private fun sanitizeForSpeech(input: String): String {
+    // Keep letters (including Devanagari), digits, combining marks, spaces, and basic sentence pauses.
+    val noMarkdown = input
+        .replace(Regex("[*_~`#|\\\\<>\\[\\]{}()•▸→←↑↓✓✔✕✖✗★☆♦◆■□●○—–-]+"), " ")
+    val cleaned = StringBuilder(noMarkdown.length)
+    var i = 0
+    while (i < noMarkdown.length) {
+        val cp = noMarkdown.codePointAt(i)
+        val charCount = Character.charCount(cp)
+        val type = Character.getType(cp)
+        val isEmojiOrSymbol = type == Character.OTHER_SYMBOL.toInt() ||
+            type == Character.MATH_SYMBOL.toInt() ||
+            type == Character.CURRENCY_SYMBOL.toInt() ||
+            type == Character.MODIFIER_SYMBOL.toInt() ||
+            type == Character.SURROGATE.toInt() ||
+            type == Character.FORMAT.toInt() ||
+            cp in 0x1F000..0x1FFFF ||
+            cp in 0x2600..0x27BF ||
+            cp in 0xFE00..0xFE0F
+        if (isEmojiOrSymbol) {
+            cleaned.append(' ')
+        } else {
+            cleaned.appendCodePoint(cp)
+        }
+        i += charCount
+    }
+    return cleaned.toString()
+        .replace(Regex("\\s+"), " ")
+        .trim()
 }
 
 private fun loadBitmapFromUri(context: Context, uri: Uri): Bitmap? {
