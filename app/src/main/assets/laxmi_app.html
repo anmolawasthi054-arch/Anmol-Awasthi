@@ -84,25 +84,40 @@
     text-align: center; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
   }
 
-  /* BRAND HEADER MATCHING DESIGN */
+  /* 2-ROW BRAND HEADER SO "LAXMI MOBILE SHOP" DISPLAYS LARGE, BOLD & FULL-WIDTH */
   .brand-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    display: flex; flex-direction: column; gap: 7px;
     background: var(--bg-card-strong);
-    border: 1px solid var(--border-soft);
+    border: 1.5px solid var(--border-soft);
     border-radius: 18px;
-    padding: 8px 11px;
+    padding: 10px 12px;
     margin-bottom: 8px;
     backdrop-filter: blur(10px);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
   }
-  .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .brand-top-row { display: flex; align-items: center; gap: 10px; width: 100%; }
   .brand-logo-img {
-    width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
     border: 2px solid var(--lime); background: #07140E;
-    box-shadow: 0 0 14px rgba(196, 245, 66, 0.35);
+    box-shadow: 0 0 16px rgba(196, 245, 66, 0.42);
   }
-  .brand-title { font-size: 14.5px; font-weight: 900; letter-spacing: 0.4px; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .brand-sub { font-size: 10px; color: var(--lime); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-title-wrap { flex: 1; min-width: 0; }
+  .brand-title {
+    font-size: 20px; font-weight: 900; letter-spacing: 0.6px; color: #FFFFFF;
+    line-height: 1.15; white-space: normal; word-break: break-word;
+    text-shadow: 0 2px 10px rgba(196, 245, 66, 0.25);
+  }
+  .brand-addr {
+    font-size: 10.5px; color: var(--gold); font-weight: 800; margin-top: 2px;
+  }
+  .brand-bottom-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    border-top: 1px solid rgba(196, 245, 66, 0.16); padding-top: 6px;
+  }
+  .brand-sub {
+    font-size: 10.5px; color: var(--lime); font-weight: 700; min-width: 0; flex: 1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 
   .top-pill-bar {
     display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
@@ -116,7 +131,7 @@
   .top-pill-btn {
     flex: 1 0 auto; border: 0; border-radius: 999px; padding: 7px 11px;
     font-size: 11px; font-weight: 800; color: #07140E; background: transparent; cursor: pointer;
-    min-height: 34px; white-space: nowrap;
+    min-height: 36px; white-space: nowrap;
   }
   .top-pill-btn.active { background: #07140E; color: var(--lime); }
 
@@ -165,9 +180,10 @@
     width: 112px; height: 112px; border-radius: 18px; object-fit: cover; flex-shrink: 0;
     border: 1.5px solid rgba(196, 245, 66, 0.55);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    background: #0C2117;
   }
-  .em-kicker { font-size: 9.5px; letter-spacing: 1.1px; font-weight: 900; color: var(--lime); text-transform: uppercase; }
-  .em-h1 { font-size: 22px; line-height: 1.12; font-weight: 900; color: #FFFFFF; margin: 4px 0 6px; }
+  .em-kicker { font-size: 9.5px; letter-spacing: 1px; font-weight: 900; color: var(--lime); }
+  .em-h1 { font-size: 21px; line-height: 1.15; font-weight: 900; color: #FFFFFF; margin: 4px 0 6px; }
   .em-h1 span { color: var(--lime); font-style: italic; text-decoration: underline; text-decoration-color: rgba(196, 245, 66, 0.55); }
   .em-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 11px; line-height: 1.45; }
 
@@ -196,7 +212,7 @@
   .em-trust-item { font-size: 9.5px; color: #E2E8F0; text-align: center; line-height: 1.25; }
   .em-trust-item b { display: block; color: var(--lime); font-size: 10.5px; }
 
-  /* SHOP BY CATEGORY PHOTO CAROUSEL (EXACT SCREENSHOT STYLE) */
+  /* SHOP BY CATEGORY PHOTO CAROUSEL */
   .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 7px; font-size: 13.5px; font-weight: 900; color: #FFFFFF; }
   .sec-link { font-size: 11px; color: var(--lime); font-weight: 800; cursor: pointer; }
   .cat-photo-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
@@ -218,7 +234,12 @@
     padding: 13px; margin-bottom: 11px; display: flex; align-items: center; justify-content: space-between; gap: 11px;
     backdrop-filter: blur(8px);
   }
-  .spotlight-img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--lime); flex-shrink: 0; }
+  .spotlight-img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--lime); flex-shrink: 0; background: #0C2117; }
+
+  .banner-strip-img {
+    width: 100%; height: 118px; object-fit: cover; border-radius: 12px;
+    border: 1px solid var(--border-gold); margin-bottom: 8px; background: #0C2117;
+  }
 
   /* GRIDS & GLASS CARDS */
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
@@ -511,9 +532,9 @@
 
 <!-- ALL PAGES SLOW-MOTION AI REPAIRING "WE WORK" BACKGROUND SLIDESHOW -->
 <div class="repair-bg">
-  <img src="img/repair_work_1.jpg" alt="" class="ai-work-slide ai-slide-1">
-  <img src="img/repair_work_2.jpg" alt="" class="ai-work-slide ai-slide-2">
-  <img src="img/repair_work_3.jpg" alt="" class="ai-work-slide ai-slide-3">
+  <img src="img/repair_work_1.jpg?v=5" alt="" class="ai-work-slide ai-slide-1" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+  <img src="img/repair_work_2.jpg?v=5" alt="" class="ai-work-slide ai-slide-2" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+  <img src="img/repair_work_3.jpg?v=5" alt="" class="ai-work-slide ai-slide-3" onerror="window.lmsFixImg && window.lmsFixImg(this)">
   <div class="repair-scrim"></div>
   <div class="bg-grid"></div>
 </div>
@@ -522,35 +543,38 @@
 <div id="splashScreen"></div>
 
 <div id="appShell">
-  <!-- TOP HEADER WITH REAL LAXMI MOBILE SHOP LOGO -->
+  <!-- TOP HEADER WITH FULL-WIDTH LARGE "LAXMI MOBILE SHOP" & REAL CIRCULAR LOGO -->
   <header class="brand-header">
-    <div class="brand-left">
-      <img src="img/laxmi_logo.jpg" alt="Laxmi Mobile Shop Logo" class="brand-logo-img">
-      <div style="min-width:0;">
+    <div class="brand-top-row">
+      <img src="img/laxmi_logo.jpg?v=5" alt="Laxmi Mobile Shop Logo" class="brand-logo-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <div class="brand-title-wrap">
         <div class="brand-title">LAXMI MOBILE SHOP</div>
-        <div class="brand-sub" id="homeUserGreeting">Digital Showroom &amp; Repair Lab</div>
+        <div class="brand-addr">लक्ष्मी मोबाइल शॉप • महादेवा, बाराबंकी</div>
       </div>
     </div>
-    <div class="top-btns">
-      <button type="button" class="chip-lime" onclick="goPage('student')">🎓 Student 20%</button>
-      <button type="button" class="chip-dark" onclick="goPage('owner')">⚙️ Owner</button>
+    <div class="brand-bottom-row">
+      <div class="brand-sub" id="homeUserGreeting">Namaste Customer • डिजिटल शोरूम व रिपेयर लैब</div>
+      <div class="top-btns">
+        <button type="button" class="chip-lime" onclick="goPage('student')">🎓 छात्र 20%</button>
+        <button type="button" class="chip-dark" onclick="goPage('owner')">⚙️ दुकानदार</button>
+      </div>
     </div>
   </header>
 
-  <!-- TOP WHITE PILL MENU MATCHING DESIGN -->
+  <!-- TOP WHITE PILL MENU (GRAMIN HINGLISH) -->
   <div class="top-pill-bar" id="topPillBar">
-    <button type="button" class="top-pill-btn active" data-top="home" onclick="goPage('home', this)">🏠 Home</button>
-    <button type="button" class="top-pill-btn" data-top="store" onclick="goPage('store', this)">🛍️ Electronics</button>
-    <button type="button" class="top-pill-btn" data-top="repair" onclick="goPage('repair', this)">🔧 Repair</button>
-    <button type="button" class="top-pill-btn" data-top="student" onclick="goPage('student', this)">🎓 Student</button>
-    <button type="button" class="top-pill-btn" data-top="videos" onclick="goPage('videos', this)">🎬 Videos</button>
-    <button type="button" class="top-pill-btn" data-top="profile" onclick="goPage('profile', this)">👤 Profile</button>
+    <button type="button" class="top-pill-btn active" data-top="home" onclick="goPage('home', this)">🏠 होम</button>
+    <button type="button" class="top-pill-btn" data-top="store" onclick="goPage('store', this)">🛍️ सामान</button>
+    <button type="button" class="top-pill-btn" data-top="repair" onclick="goPage('repair', this)">🔧 रिपेयर</button>
+    <button type="button" class="top-pill-btn" data-top="student" onclick="goPage('student', this)">🎓 छात्र छूट</button>
+    <button type="button" class="top-pill-btn" data-top="videos" onclick="goPage('videos', this)">🎬 वीडियो</button>
+    <button type="button" class="top-pill-btn" data-top="profile" onclick="goPage('profile', this)">👤 प्रोफ़ाइल</button>
   </div>
 
   <!-- SUBTLE LIVE WORKSHOP INDICATOR -->
   <div class="ai-work-ribbon">
-    <span><span class="pulse-dot"></span><b>We Work Live:</b> Chip-Level IC &amp; Display Repairing Lab</span>
-    <span style="color:var(--gold);font-weight:800;">90 Min Express</span>
+    <span><span class="pulse-dot"></span><b>We Work Live:</b> चिप-लेवल IC व डिस्प्ले रिपेयरिंग लैब</span>
+    <span style="color:var(--gold);font-weight:800;">90 मिनट एक्सप्रेस</span>
   </div>
 
   <!-- ==================== 1. HOME ==================== -->
@@ -558,73 +582,74 @@
     <div class="em-hero">
       <div class="hero-flex">
         <div>
-          <div class="em-kicker">NEXT-GEN GADGETS &amp; PRO REPAIR</div>
-          <h1 class="em-h1">Apne Phone Ko Banayein <span>Super Smart!</span></h1>
-          <p class="em-sub">Branded Audio, Smartwatch, 5G Phones aur 90-Minute Chip-Level Repair • Lodheshwar Dham Mahadeva, Barabanki</p>
+          <div class="em-kicker">असली ब्रांडेड सामान व भरोसेमंद रिपेयरिंग</div>
+          <h1 class="em-h1">अपने फोन को बनाएं <span>एकदम नया!</span></h1>
+          <p class="em-sub">ब्रांडेड ईयरबड्स, स्मार्टवॉच, 5G फोन और 90 मिनट में तेज रिपेयरिंग • लोधेश्वर धाम महादेवा, बाराबंकी</p>
         </div>
-        <img src="img/hero_showcase.jpg" alt="Branded Studio Headphones" class="hero-photo-thumb">
+        <img src="img/hero_showcase.jpg?v=5" alt="ब्रांडेड हेडफोन और गैजेट" class="hero-photo-thumb" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       </div>
       <div class="em-cta-row">
-        <button type="button" class="em-btn-primary" onclick="goPage('store')">SHOP NOW →</button>
+        <button type="button" class="em-btn-primary" onclick="goPage('store')">सामान खरीदें →</button>
         <button type="button" class="em-btn-play" onclick="openFirstAiVideo()">
           <span class="play-circle-ico">▶</span>
-          <span>Watch Lab Video<br><span style="font-size:9px;color:#94A3B8;">Play AI Video</span></span>
+          <span>लैब वीडियो देखें<br><span style="font-size:9px;color:#94A3B8;">AI वीडियो चलाएं</span></span>
         </button>
-        <button type="button" class="em-btn-ghost" onclick="openNativeAi('mic')">🎙️ AI Voice</button>
+        <button type="button" class="em-btn-ghost" onclick="openNativeAi('mic')">🎙️ AI से बोलें</button>
       </div>
       <div class="em-trust-row">
-        <div class="em-trust-item"><b>100% Genuine</b>Branded Quality</div>
-        <div class="em-trust-item"><b>1 Year</b>Digital Warranty</div>
-        <div class="em-trust-item"><b>90 Min</b>Fast Repair</div>
-        <div class="em-trust-item"><b>Golden Card</b>QR &amp; Scratch</div>
+        <div class="em-trust-item"><b>100% असली</b>ब्रांडेड क्वालिटी</div>
+        <div class="em-trust-item"><b>1 साल</b>डिजिटल गारंटी</div>
+        <div class="em-trust-item"><b>90 मिनट</b>तेज रिपेयर</div>
+        <div class="em-trust-item"><b>गोल्डन कार्ड</b>QR व स्क्रैच</div>
       </div>
     </div>
 
     <!-- SHOP BY CATEGORY PHOTO CAROUSEL -->
     <div class="sec-head">
-      <span>Shop By Category</span>
-      <span class="sec-link" onclick="goPage('store')">View All Gadgets →</span>
+      <span>सामान की कैटेगरी चुनें</span>
+      <span class="sec-link" onclick="goPage('store')">पूरा स्टोर देखें →</span>
     </div>
     <div id="homeCategoryCarousel" class="cat-photo-scroll"></div>
 
     <!-- NEW ARRIVAL SPOTLIGHT -->
     <div class="em-spotlight">
       <div>
-        <div class="em-kicker" style="color:var(--gold);">NEW ARRIVAL • STUDIO EDITION</div>
-        <div style="font-size:16px;font-weight:900;color:#FFFFFF;margin:3px 0;">Chhota Size, <span style="color:var(--lime);font-style:italic;">Bada Dhamaka!</span></div>
-        <div style="font-size:11px;color:#CBD5E1;margin-bottom:8px;">AirPods Max Pod TWS, AMOLED Smartwatch aur 33W SuperVOOC ready hai.</div>
-        <button type="button" class="em-btn-primary" style="padding:8px 14px;font-size:11px;" onclick="goPage('store')">SHOP NOW →</button>
+        <div class="em-kicker" style="color:var(--gold);">नया स्टॉक • धमाकेदार ऑफर</div>
+        <div style="font-size:16px;font-weight:900;color:#FFFFFF;margin:3px 0;">छोटा साइज, <span style="color:var(--lime);font-style:italic;">बड़ा धमाका!</span></div>
+        <div style="font-size:11px;color:#CBD5E1;margin-bottom:8px;">AirPods TWS, AMOLED स्मार्टवॉच और 33W फास्ट चार्जर अब दुकान पर तैयार हैं।</div>
+        <button type="button" class="em-btn-primary" style="padding:8px 14px;font-size:11px;" onclick="goPage('store')">अभी बुक करें →</button>
       </div>
-      <img src="img/prod_earbuds.jpg" alt="New Arrival Earbuds" class="spotlight-img">
+      <img src="img/prod_earbuds.jpg?v=5" alt="नया ईयरबड्स स्टॉक" class="spotlight-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
     </div>
 
     <div class="grid-2">
       <div class="srv-card" onclick="goPage('store')">
         <div class="srv-ico">🎧</div>
-        <div class="srv-title">Branded Electronics Store</div>
-        <div class="srv-sub">AI Studio photo catalog, 100% original gadgets &amp; instant order</div>
+        <div class="srv-title">ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</div>
+        <div class="srv-sub">असली गैजेट की फोटो देखें और तुरंत ऑर्डर करें</div>
       </div>
       <div class="srv-card" onclick="goPage('repair')">
         <div class="srv-ico">🛠️</div>
-        <div class="srv-title">Repairing &amp; Spare Parts</div>
-        <div class="srv-sub">18+ Brands, 15+ Genuine Parts, transparent counter rates</div>
+        <div class="srv-title">मोबाइल रिपेयर व पार्ट्स</div>
+        <div class="srv-sub">18+ कंपनी, 15+ असली पार्ट्स और साफ-सुथरा रेट</div>
       </div>
       <div class="srv-card" onclick="goPage('student')">
         <div class="srv-ico">🎓</div>
-        <div class="srv-title">Student Club (20% Off)</div>
-        <div class="srv-sub">ID upload + AI verification se turant Student Pass pao</div>
+        <div class="srv-title">छात्र छूट (20% Off)</div>
+        <div class="srv-sub">स्कूल/कॉलेज ID कार्ड लगाएं और भारी छूट पाएं</div>
       </div>
       <div class="srv-card" onclick="openNativeAi('chat')">
         <div class="srv-ico">🤖</div>
-        <div class="srv-title">Laxmi AI Assistant</div>
-        <div class="srv-sub">Hinglish voice help &amp; photo se phone problem check karein</div>
+        <div class="srv-title">लक्ष्मी AI मददगार</div>
+        <div class="srv-sub">बोलकर या फोन की फोटो भेजकर रिपेयर रेट पूछें</div>
       </div>
     </div>
 
     <!-- ACTIVE MOBILE EXCHANGE CALCULATOR -->
     <div class="card-em" id="mobileExchangeHighlight">
-      <h3>♻️ Live Mobile Exchange &amp; Upgrade Calculator</h3>
-      <p class="hint">Neeche quick phone tap karein ya apna model dalein — AI aapko best showroom exchange value aur ₹500 bonus batayega!</p>
+      <img src="img/banner_exchange.jpg?v=5" alt="Mobile Exchange Offer" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <h3>♻️ पुराना फोन बदलें (Live Exchange Rate)</h3>
+      <p class="hint">नीचे अपना पुराना फोन चुनें या नाम लिखें — AI आपको सही कीमत और ₹500 एक्स्ट्रा बोनस तुरंत बताएगा!</p>
 
       <div class="ex-chip-row">
         <button type="button" class="ex-quick-chip" onclick="quickFillExchange('Samsung','Galaxy A54 5G')">Samsung A54</button>
@@ -635,63 +660,63 @@
       </div>
 
       <div class="grid-2" style="margin-bottom:4px;">
-        <div class="field"><label>Old Phone Brand</label><input type="text" id="exBrand" placeholder="Jaise: Samsung / Vivo / Redmi"></div>
-        <div class="field"><label>Exact Model</label><input type="text" id="exModel" placeholder="Jaise: Redmi Note 11"></div>
+        <div class="field"><label>पुराने फोन की कंपनी</label><input type="text" id="exBrand" placeholder="जैसे: Samsung / Vivo / Redmi"></div>
+        <div class="field"><label>फोन का मॉडल</label><input type="text" id="exModel" placeholder="जैसे: Redmi Note 11"></div>
       </div>
       <div class="grid-2" style="margin-bottom:4px;">
         <div class="field">
-          <label>Phone Condition</label>
+          <label>फोन की हालत कैसी है?</label>
           <select id="exCondition">
-            <option value="Like New">Bilkul Naya Jaisa (Like New)</option>
-            <option value="Good" selected>Good Condition (Normal Use)</option>
-            <option value="Average">Average (Minor Scratches)</option>
-            <option value="Cracked / Issue">Cracked Screen / Issue Hai</option>
+            <option value="Like New">बिल्कुल नया जैसा (Like New)</option>
+            <option value="Good" selected>अच्छी हालत (Normal Use)</option>
+            <option value="Average">ठीक-ठाक (हल्की खरोंच)</option>
+            <option value="Cracked / Issue">स्क्रीन टूटी या खराबी है</option>
           </select>
         </div>
         <div class="field">
-          <label>Kitna Purana Hai?</label>
+          <label>कितना पुराना है?</label>
           <select id="exAge">
-            <option value="Under 6 Months">6 Months se kam</option>
-            <option value="6-12 Months">6 se 12 Months</option>
-            <option value="1-2 Years" selected>1 se 2 Years</option>
-            <option value="2+ Years">2 Years se zyada</option>
+            <option value="Under 6 Months">6 महीने से कम</option>
+            <option value="6-12 Months">6 से 12 महीने</option>
+            <option value="1-2 Years" selected>1 से 2 साल</option>
+            <option value="2+ Years">2 साल से ज़्यादा</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label>Naya Phone Upgrade (Optional)</label>
+        <label>बदले में कौन सा नया फोन लेना है?</label>
         <select id="exUpgradeTarget">
-          <option value="0">Sirf purane phone ki price check karein</option>
+          <option value="0">सिर्फ पुराने फोन की कीमत चेक करें</option>
           <option value="12999">Samsung Galaxy A16 5G (₹12,999)</option>
           <option value="9499">Redmi Note 13 / 13C 5G (₹9,499)</option>
           <option value="16999">Vivo T3 / OnePlus Nord 5G (~₹16,999)</option>
         </select>
       </div>
-      <div class="field"><label>Koi Problem Ho To Likhein</label><input type="text" id="exProblems" placeholder="Jaise: Sab OK hai / Battery weak hai"></div>
+      <div class="field"><label>कोई खराबी हो तो लिखें</label><input type="text" id="exProblems" placeholder="जैसे: सब सही है / बैटरी कम चलती है"></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#E2E8F0;margin-bottom:9px;cursor:pointer;">
-        <input type="checkbox" id="exHasBill" checked> Original Bill aur Box available hai (Zyada price milegi)
+        <input type="checkbox" id="exHasBill" checked> पक्का बिल और डिब्बा साथ है (ज़्यादा दाम मिलेगा)
       </label>
-      <button type="button" class="btn-lime" onclick="runExchangeEvaluation()">⚡ Abhi Exchange Price Check Karein</button>
+      <button type="button" class="btn-lime" onclick="runExchangeEvaluation()">⚡ अभी एक्सचेंज रेट चेक करें</button>
       <div id="exchangeResultBox" style="display:none;margin-top:10px;background:rgba(7,20,14,0.88);border:1.5px solid var(--lime);border-radius:12px;padding:10px;"></div>
     </div>
 
     <div class="grid-3">
-      <div class="stat-box"><div class="stat-num" id="homeStatBookings">1</div><div class="stat-lbl">Total Bookings</div></div>
-      <div class="stat-box"><div class="stat-num" id="homeStatProducts">8+</div><div class="stat-lbl">Branded Gadgets</div></div>
-      <div class="stat-box"><div class="stat-num" id="homeStatOffers">3</div><div class="stat-lbl">Active Offers</div></div>
+      <div class="stat-box"><div class="stat-num" id="homeStatBookings">1</div><div class="stat-lbl">कुल बुकिंग</div></div>
+      <div class="stat-box"><div class="stat-num" id="homeStatProducts">8+</div><div class="stat-lbl">ब्रांडेड सामान</div></div>
+      <div class="stat-box"><div class="stat-num" id="homeStatOffers">3</div><div class="stat-lbl">खास ऑफर</div></div>
     </div>
 
     <div class="card">
-      <img src="img/shop_banner.jpg" alt="Laxmi Mobile Shop Banner" style="width:100%;height:124px;object-fit:cover;border-radius:12px;border:1px solid var(--border-gold);margin-bottom:8px;">
-      <h3>🏆 Hamari Dukan Online Store Se Alag Kyun Hai?</h3>
+      <img src="img/shop_banner.jpg?v=5" alt="Laxmi Mobile Shop Banner" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <h3>🏆 हमारी दुकान ऑनलाइन साइट से अलग क्यों है?</h3>
       <div class="hint" style="margin-bottom:8px;">
-        • <b>Golden Bank Digital Card:</b> Har booking par QR verified Digital Card + Scratch offer aur seedha WhatsApp par receipt.<br>
-        • <b>90-Minute Counter Repair:</b> Online courier wait nahi — Technician Rakesh Yadav ke samne live testing aur OCA fitting.<br>
-        • <b>Student Club Extra Bachat:</b> Verified students ko repair, tempered glass aur gadgets par special discount!
+        • <b>गोल्डन डिजिटल कार्ड:</b> हर रिपेयर पर QR वाला पक्का डिजिटल कार्ड + स्क्रैच इनाम और सीधे WhatsApp पर पर्ची।<br>
+        • <b>90 मिनट में सामने रिपेयरिंग:</b> ऑनलाइन कोरियर का इंतजार नहीं — मिस्त्री राकेश यादव के सामने लाइव जांच व OCA फिटिंग।<br>
+        • <b>छात्र विशेष छूट:</b> स्कूल/कॉलेज ID वाले छात्रों को डिस्प्ले, टेंपर्ड ग्लास और सामान पर खास छूट!
       </div>
       <div class="grid-2" style="margin-bottom:0;">
-        <button type="button" class="btn-green" onclick="callShop()">📞 Call: 7607278574</button>
-        <button type="button" class="btn-wa" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop, mujhe store & repair offer ki jankari chahiye.')">💬 WhatsApp Help</button>
+        <button type="button" class="btn-green" onclick="callShop()">📞 कॉल करें: 7607278574</button>
+        <button type="button" class="btn-wa" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop, mujhe store aur repair offer ki jankari chahiye.')">💬 WhatsApp मदद</button>
       </div>
     </div>
   </section>
@@ -699,65 +724,65 @@
   <!-- ==================== 2. BRANDED ELECTRONICS STORE ==================== -->
   <section id="page-store" class="page">
     <div class="card-em">
-      <h3>⚡ Branded Electronics Store</h3>
-      <p class="hint">Clean studio photo catalog — Category chunein ya product search karein. Student Pass members ko 10% extra off!</p>
+      <h3>⚡ ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</h3>
+      <p class="hint">साफ-सुथरी फोटो के साथ असली सामान देखें — कैटेगरी चुनें या नाम लिखकर खोजें। छात्र पास वालों को 10% एक्स्ट्रा छूट!</p>
       <div class="field" style="margin-bottom:6px;">
-        <input type="text" id="storeSearchInput" placeholder="Search: boAt, AirPods, Watch, Samsung, Gaming, Charger..." oninput="filterStoreProducts()">
+        <input type="text" id="storeSearchInput" placeholder="खोजें: boAt, AirPods, Watch, Samsung, Gaming, Charger..." oninput="filterStoreProducts()">
       </div>
-      <div class="sec-head" style="margin-top:4px;"><span>Shop By Category</span><span class="sec-link" onclick="setStoreCategory('all')">View All →</span></div>
+      <div class="sec-head" style="margin-top:4px;"><span>सामान की कैटेगरी</span><span class="sec-link" onclick="setStoreCategory('all')">सब देखें →</span></div>
       <div id="storeCategoryCarousel" class="cat-photo-scroll"></div>
       <div id="storeProductGrid" class="em-prod-grid"></div>
     </div>
 
     <div class="card-em" id="storeCheckoutBox" style="display:none;border-color:var(--gold);">
-      <h3>🛒 Instant Order Confirm Karein</h3>
-      <img id="storeCheckoutImg" src="img/prod_phone.jpg" alt="Selected Product" style="width:100%;max-height:155px;object-fit:cover;border-radius:11px;margin-bottom:8px;border:1px solid var(--border-soft);display:none;">
-      <div style="font-size:13.5px;font-weight:900;color:#FFFFFF;" id="storeCheckoutTitle">Product</div>
+      <h3>🛒 अभी ऑर्डर पक्का करें</h3>
+      <img id="storeCheckoutImg" src="img/prod_phone.jpg?v=5" alt="चयनित सामान" style="width:100%;max-height:155px;object-fit:cover;border-radius:11px;margin-bottom:8px;border:1px solid var(--border-soft);display:none;" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <div style="font-size:13.5px;font-weight:900;color:#FFFFFF;" id="storeCheckoutTitle">सामान</div>
       <div style="font-size:12.5px;color:var(--gold);font-weight:800;margin-bottom:8px;" id="storeCheckoutPrice">₹0</div>
-      <div class="field"><label>Customer Name</label><input type="text" id="storeOrdName" placeholder="Apna naam likhein"></div>
-      <div class="field"><label>Mobile Number</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="10-digit WhatsApp number"></div>
-      <div class="field"><label>Pickup / Delivery Note</label><input type="text" id="storeOrdNote" placeholder="Jaise: Aaj shop se pickup karunga"></div>
-      <button type="button" class="btn-gold" onclick="submitStoreOrder()">✅ Order Confirm Karein &amp; WhatsApp Bhejein</button>
+      <div class="field"><label>ग्राहक का नाम</label><input type="text" id="storeOrdName" placeholder="अपना नाम लिखें"></div>
+      <div class="field"><label>WhatsApp मोबाइल नंबर</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="10 अंकों का नंबर"></div>
+      <div class="field"><label>सामान लेने का समय / नोट</label><input type="text" id="storeOrdNote" placeholder="जैसे: आज दुकान से आकर लूंगा"></div>
+      <button type="button" class="btn-gold" onclick="submitStoreOrder()">✅ ऑर्डर पक्का करें व WhatsApp भेजें</button>
     </div>
   </section>
 
   <!-- ==================== 3. REPAIRING STORE ==================== -->
   <section id="page-repair" class="page">
     <div class="card">
-      <h3>📱 Step 1: Apna Phone Brand Chunein</h3>
-      <p class="hint">Apple, Samsung, Vivo, Oppo, Realme, Xiaomi, OnePlus, Infinix, Google, Motorola sahit 18+ brands:</p>
-      <div class="field"><input type="text" id="repairBrandSearch" placeholder="🔍 Brand search karein..." oninput="filterRepairBrands()"></div>
+      <h3>📱 स्टेप 1: अपने फोन की कंपनी चुनें</h3>
+      <p class="hint">Apple, Samsung, Vivo, Oppo, Realme, Redmi, OnePlus, Infinix, Google, Motorola समेत 18+ कंपनियां:</p>
+      <div class="field"><input type="text" id="repairBrandSearch" placeholder="🔍 कंपनी का नाम खोजें..." oninput="filterRepairBrands()"></div>
       <div id="repairBrandGrid" class="brand-grid"></div>
     </div>
 
     <div class="card" id="repairModelSection" style="display:none;">
-      <h3>🧩 Step 2: Model Chunein Ya Likhein</h3>
+      <h3>🧩 स्टेप 2: फोन का मॉडल चुनें या लिखें</h3>
       <div id="repairModelPills" class="model-pills"></div>
-      <div class="field"><label>Exact Phone Model</label><input type="text" id="repModelInput" placeholder="Model likhein (Jaise: Vivo V29e 5G)"></div>
+      <div class="field"><label>सही फोन मॉडल</label><input type="text" id="repModelInput" placeholder="मॉडल लिखें (जैसे: Vivo V29e 5G)"></div>
     </div>
 
     <div class="card">
-      <h3>🔧 Step 3: Genuine Spare Parts &amp; Transparent Rate</h3>
-      <p class="hint">Jo bhi part lagwana ho us par tap karein (Original &amp; Tested rates):</p>
+      <h3>🔧 स्टेप 3: असली पार्ट्स व पक्का रेट चुनें</h3>
+      <p class="hint">जो भी पार्ट लगवाना हो उस पर दबाएं (टेस्टेड व साफ-सुथरे दुकान रेट):</p>
       <div id="sparePartsList"></div>
     </div>
 
     <div class="card">
-      <h3>📸 Step 4: Problem Photo Upload &amp; Auto-AI Booking</h3>
+      <h3>📸 स्टेप 4: खराबी की फोटो लगाएं व बुकिंग करें</h3>
       <div class="upload-box" onclick="document.getElementById('repPhotoFile').click()">
-        <div style="font-size:12.5px;font-weight:800;color:var(--lime);">📷 Phone Ki Kharabi Ki Photo Upload Karein</div>
-        <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="repPhotoStatus">Tooti screen, water damage ya charging jack ki photo chunein</div>
-        <img id="repPhotoPreview" class="photo-prev" alt="Repair Problem Preview">
+        <div style="font-size:12.5px;font-weight:800;color:var(--lime);">📷 खराब फोन की फोटो अपलोड करें</div>
+        <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="repPhotoStatus">टूटी स्क्रीन, पानी जाने या चार्जिंग पिन की फोटो चुनें</div>
+        <img id="repPhotoPreview" class="photo-prev" alt="खराबी की फोटो">
       </div>
       <input type="file" id="repPhotoFile" accept="image/*" style="display:none;" onchange="handleRepairPhoto(this)">
 
-      <div class="field"><label>Customer Name</label><input type="text" id="repCustName" placeholder="Apna naam likhein"></div>
-      <div class="field"><label>WhatsApp Mobile Number</label><input type="tel" id="repCustMob" maxlength="10" placeholder="10-digit number"></div>
-      <div class="field"><label>Problem Details / Note</label><textarea id="repIssueNote" rows="2" placeholder="Jaise: Touch work nahi kar raha ya charging slow hai"></textarea></div>
+      <div class="field"><label>ग्राहक का नाम</label><input type="text" id="repCustName" placeholder="अपना नाम लिखें"></div>
+      <div class="field"><label>WhatsApp मोबाइल नंबर</label><input type="tel" id="repCustMob" maxlength="10" placeholder="10 अंकों का नंबर"></div>
+      <div class="field"><label>क्या दिक्कत आ रही है?</label><textarea id="repIssueNote" rows="2" placeholder="जैसे: टच काम नहीं कर रहा या चार्जिंग धीरे हो रही है"></textarea></div>
 
       <div id="repairSelectionSummary" style="background:rgba(7,20,14,0.86);border:1px solid var(--border-soft);border-radius:10px;padding:9px;font-size:11.5px;line-height:1.5;margin-bottom:9px;"></div>
 
-      <button type="button" class="btn-gold" onclick="submitRepairBooking()">🚀 Repair Book Karein &amp; WhatsApp Bhejein</button>
+      <button type="button" class="btn-gold" onclick="submitRepairBooking()">🚀 रिपेयर बुक करें व WhatsApp भेजें</button>
       <div id="repairAiRoutingBox" class="confirm-box"></div>
     </div>
   </section>
@@ -765,34 +790,35 @@
   <!-- ==================== 4. STUDENT CLUB PAGE ==================== -->
   <section id="page-student" class="page">
     <div class="em-hero">
-      <div class="em-kicker" style="color:var(--gold);">LAXMI STUDENT CLUB — SPECIAL PASS</div>
-      <h1 class="em-h1">Students Ko <span>20% Tak Off!</span></h1>
-      <p class="em-sub">Display Combo, Battery, Tempered Glass aur Study Accessories par khaas Student Discount! Apna School/College ID upload karein — AI ya Owner turant verify karenge.</p>
+      <img src="img/banner_student.jpg?v=5" alt="Student Club Banner" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <div class="em-kicker" style="color:var(--gold);">लक्ष्मी छात्र क्लब — खास पास</div>
+      <h1 class="em-h1">पढ़ने वाले छात्रों को <span>20% तक छूट!</span></h1>
+      <p class="em-sub">डिस्प्ले कॉम्बो, बैटरी, टेंपर्ड ग्लास और पढ़ाई के सामान पर खास छात्र छूट! अपना स्कूल या कॉलेज ID कार्ड अपलोड करें — AI या दुकानदार तुरंत पास चालू कर देंगे।</p>
     </div>
 
     <div class="card">
-      <h3>🎁 Active Student &amp; Shop Offers</h3>
+      <h3>🎁 अभी चल रहे छात्र व दुकान ऑफर</h3>
       <div id="studentOffersWrap"></div>
     </div>
 
     <div class="card">
-      <h3>🪪 Student ID Upload &amp; AI Verification</h3>
-      <p class="hint">ID Card ki clear photo upload karein. Agar AI server busy hua to bhi aapka photo seedha Owner ke Student Folder mein save ho jayega!</p>
-      <div class="field"><label>Student Full Name</label><input type="text" id="stuName" placeholder="Apna poora naam likhein"></div>
-      <div class="field"><label>WhatsApp Mobile Number</label><input type="tel" id="stuMob" maxlength="10" placeholder="10-digit mobile number"></div>
+      <h3>🪪 छात्र ID कार्ड अपलोड व AI जांच</h3>
+      <p class="hint">ID कार्ड की साफ फोटो लगाएं। अगर AI सर्वर व्यस्त हो तब भी आपकी फोटो सीधे दुकानदार के Student Folder में सेव हो जाएगी!</p>
+      <div class="field"><label>छात्र का पूरा नाम</label><input type="text" id="stuName" placeholder="अपना पूरा नाम लिखें"></div>
+      <div class="field"><label>WhatsApp मोबाइल नंबर</label><input type="tel" id="stuMob" maxlength="10" placeholder="10 अंकों का नंबर"></div>
       <div class="grid-2" style="margin-bottom:4px;">
-        <div class="field"><label>School / College Name</label><input type="text" id="stuCollege" placeholder="School / College name"></div>
-        <div class="field"><label>Roll Number / Class</label><input type="text" id="stuRoll" placeholder="Roll No. / Class"></div>
+        <div class="field"><label>स्कूल / कॉलेज का नाम</label><input type="text" id="stuCollege" placeholder="स्कूल या कॉलेज नाम"></div>
+        <div class="field"><label>रोल नंबर / कक्षा</label><input type="text" id="stuRoll" placeholder="रोल नं. / क्लास"></div>
       </div>
 
       <div class="upload-box" onclick="document.getElementById('stuIdFile').click()">
-        <div style="font-size:12.5px;font-weight:800;color:var(--gold);">🪪 School / College ID Card Photo Upload Karein</div>
-        <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="stuIdHint">Tap karein aur Gallery/Camera se clear ID photo chunein</div>
-        <img id="stuIdPreview" class="photo-prev" alt="Student ID Preview">
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold);">🪪 स्कूल / कॉलेज ID कार्ड फोटो चुनें</div>
+        <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="stuIdHint">दबाएं और गैलरी या कैमरे से साफ ID फोटो लगाएं</div>
+        <img id="stuIdPreview" class="photo-prev" alt="छात्र ID फोटो">
       </div>
       <input type="file" id="stuIdFile" accept="image/*" style="display:none;" onchange="handleStudentIdPhoto(this)">
 
-      <button type="button" class="btn-lime" onclick="submitStudentVerification()">🤖 AI Se Student ID Verify Karein &amp; Pass Lein</button>
+      <button type="button" class="btn-lime" onclick="submitStudentVerification()">🤖 AI से छात्र ID जांचें व पास पाएं</button>
       <div id="stuVerifyStatus" style="display:none;margin-top:9px;background:rgba(7,20,14,0.88);border:1.5px solid var(--lime);border-radius:11px;padding:10px;font-size:11.5px;line-height:1.45;"></div>
     </div>
   </section>
@@ -800,14 +826,14 @@
   <!-- ==================== 5. AI VIDEOS & SOCIAL HUB ==================== -->
   <section id="page-videos" class="page">
     <div class="card">
-      <h3>🎬 AI Workshop Videos &amp; Live Proof</h3>
-      <p class="hint">Har video par tap karke HD AI Video + Hindi/English narration chalayein aur poora description padhein! Owner apni gallery se real videos bhi upload kar sakte hain.</p>
+      <h3>🎬 दुकान के वीडियो व लाइव काम का सबूत</h3>
+      <p class="hint">किसी भी वीडियो पर दबाकर AI वीडियो व हिंदी आवाज के साथ पूरी जानकारी देखें! दुकानदार अपनी गैलरी से असली वीडियो भी डाल सकते हैं।</p>
       <div id="videoCategoryTabs" class="v-tabs"></div>
       <div id="videos-container"></div>
     </div>
 
     <div class="card">
-      <h3>🌐 Connected Social Accounts &amp; Store Location</h3>
+      <h3>🌐 दुकान के सोशल मीडिया व लोकेशन</h3>
       <div id="connected-accounts-list"></div>
     </div>
   </section>
@@ -817,44 +843,44 @@
     <div class="card">
       <div class="prof-hero-row">
         <div class="prof-avatar-wrap" onclick="document.getElementById('profAvatarInput').click()">
-          <img id="profAvatarImg" src="img/laxmi_logo.jpg" alt="Customer Avatar" class="prof-avatar-img">
+          <img id="profAvatarImg" src="img/laxmi_logo.jpg?v=5" alt="ग्राहक फोटो" class="prof-avatar-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
           <div class="prof-avatar-cam">📷</div>
         </div>
         <input type="file" id="profAvatarInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(this)">
         <div style="flex:1;min-width:0;">
-          <div style="font-size:15.5px;font-weight:900;color:#FFFFFF;" id="profName">Customer</div>
-          <div style="font-size:11.5px;color:var(--lime);font-weight:700;" id="profMob">Logged-in Number</div>
+          <div style="font-size:15.5px;font-weight:900;color:#FFFFFF;" id="profName">VIP ग्राहक</div>
+          <div style="font-size:11.5px;color:var(--lime);font-weight:700;" id="profMob">लॉग-इन नंबर</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
-            <span id="profRoleBadge" style="display:inline-block;background:rgba(245,197,66,0.2);color:var(--gold);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;">⭐ VIP Store Member</span>
+            <span id="profRoleBadge" style="display:inline-block;background:rgba(245,197,66,0.2);color:var(--gold);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;">⭐ VIP ग्राहक सदस्य</span>
             <span id="profCustIdBadge" style="display:inline-block;background:rgba(196,245,66,0.16);color:var(--lime);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;">🆔 LMS-VIP</span>
           </div>
         </div>
       </div>
-      <div style="font-size:10px;color:#94A3B8;margin-top:7px;">💡 Photo par tap karke apna avatar lagayein — wahi photo aapke Golden Bank Digital Card par dikhega!</div>
+      <div style="font-size:10px;color:#94A3B8;margin-top:7px;">💡 फोटो पर दबाकर अपनी फोटो लगाएं — यही फोटो आपके गोल्डन डिजिटल कार्ड पर भी दिखेगी!</div>
     </div>
 
     <!-- RESTORED OLD PROFILE QUICK ACTIONS -->
     <div class="card-em">
-      <h3>⚡ Profile Quick Options</h3>
+      <h3>⚡ प्रोफ़ाइल की जरूरी सुविधाएं</h3>
       <div class="grid-2" style="margin-bottom:0;">
-        <button type="button" class="btn-green" onclick="callShop()">📞 Call Technician</button>
-        <button type="button" class="btn-wa" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop, mujhe apni booking/profile ke bare mein baat karni hai.')">💬 WhatsApp Support</button>
-        <button type="button" class="chip-lime" style="width:100%;min-height:42px;border-radius:10px;" onclick="goPage('student')">🎓 Student Club Pass</button>
-        <button type="button" class="chip-gold" style="width:100%;min-height:42px;border-radius:10px;" onclick="goPage('home');setTimeout(function(){document.getElementById('mobileExchangeHighlight').scrollIntoView({behavior:'smooth'});},120)">♻️ Mobile Exchange</button>
-        <button type="button" class="chip-dark" style="width:100%;min-height:42px;border-radius:10px;" onclick="openNativeAi('chat')">🤖 Laxmi AI Help</button>
-        <button type="button" class="chip-dark" style="width:100%;min-height:42px;border-radius:10px;color:#FCA5A5;border-color:#EF4444;" onclick="window.showSplashAgain && window.showSplashAgain()">🚪 Account Change</button>
+        <button type="button" class="btn-green" onclick="callShop()">📞 मिस्त्री को कॉल करें</button>
+        <button type="button" class="btn-wa" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop, mujhe apni booking/profile ke bare mein baat karni hai.')">💬 WhatsApp मदद</button>
+        <button type="button" class="chip-lime" style="width:100%;min-height:42px;border-radius:10px;" onclick="goPage('student')">🎓 छात्र छूट पास</button>
+        <button type="button" class="chip-gold" style="width:100%;min-height:42px;border-radius:10px;" onclick="goPage('home');setTimeout(function(){document.getElementById('mobileExchangeHighlight').scrollIntoView({behavior:'smooth'});},120)">♻️ पुराना फोन बदलें</button>
+        <button type="button" class="chip-dark" style="width:100%;min-height:42px;border-radius:10px;" onclick="openNativeAi('chat')">🤖 लक्ष्मी AI मदद</button>
+        <button type="button" class="chip-dark" style="width:100%;min-height:42px;border-radius:10px;color:#FCA5A5;border-color:#EF4444;" onclick="window.showSplashAgain && window.showSplashAgain()">🚪 नंबर बदलें</button>
       </div>
     </div>
 
     <!-- SAVED GOLDEN DIGITAL CARDS VAULT -->
     <div class="card">
-      <h3>🏆 Mere Golden Digital Cards Vault</h3>
-      <p class="hint">Aapke sabhi Digital Warranty Cards aur QR slips yahan surakshit save rehte hain:</p>
+      <h3>🏆 मेरे गोल्डन डिजिटल कार्ड (सेव कार्ड)</h3>
+      <p class="hint">आपके सभी डिजिटल गारंटी कार्ड और QR पर्चियां यहां सुरक्षित सेव रहती हैं:</p>
       <div id="profileDigitalCardsList"></div>
     </div>
 
     <div class="card">
-      <h3>📦 Meri Bookings &amp; Live 7-Step Tracker</h3>
+      <h3>📦 मेरी बुकिंग व काम की लाइव स्थिति</h3>
       <div id="profileBookingsList"></div>
     </div>
   </section>
@@ -862,240 +888,279 @@
   <!-- ==================== 7. OWNER CONTROL DASHBOARD ==================== -->
   <section id="page-owner" class="page">
     <div class="card" id="owner-auth-box">
-      <h3>🔐 Owner Control Login</h3>
-      <p class="hint">Owner Dashboard mein bookings, Digital ID cards, Student approvals, Store products, Photo/Video upload aur OTP settings manage karein.</p>
+      <h3>🔐 दुकानदार लॉगिन (Owner Control)</h3>
+      <p class="hint">यहां से बुकिंग, डिजिटल ID कार्ड, छात्र पास मंजूरी, स्टोर रेट, फोटो/वीडियो, PDF बुक लॉकर और OTP सेटिंग्स चलाएं।</p>
       <div class="field">
-        <label>Secret Owner PIN</label>
-        <input type="password" id="owner-pin-input" maxlength="6" inputmode="numeric" placeholder="Apna secret Owner PIN dalein">
+        <label>गुप्त Owner PIN</label>
+        <input type="password" id="owner-pin-input" maxlength="6" inputmode="numeric" placeholder="अपना गुप्त Owner PIN डालें">
       </div>
-      <button type="button" class="btn-gold" onclick="unlockOwner()">🔓 Dashboard Open Karein</button>
+      <button type="button" class="btn-gold" onclick="unlockOwner()">🔓 डैशबोर्ड खोलें</button>
     </div>
 
     <div id="owner-panel" style="display:none;">
       <div class="grid-4">
-        <div class="stat-box"><div class="stat-num" id="ownStatBookings">0</div><div class="stat-lbl">Bookings</div></div>
-        <div class="stat-box"><div class="stat-num" id="ownStatCards">0</div><div class="stat-lbl">Digital IDs</div></div>
-        <div class="stat-box"><div class="stat-num" id="ownStatStudents">0</div><div class="stat-lbl">Students</div></div>
-        <div class="stat-box"><div class="stat-num" id="ownStatRevenue">₹0</div><div class="stat-lbl">Total Revenue</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatBookings">0</div><div class="stat-lbl">बुकिंग्स</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatCards">0</div><div class="stat-lbl">डिजिटल ID</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatStudents">0</div><div class="stat-lbl">छात्र</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatRevenue">₹0</div><div class="stat-lbl">कुल कमाई</div></div>
       </div>
 
-      <!-- GOOGLE DRIVE FOLDER & MASTER GOOGLE SHEET LINK + DIRECT SAVE PANEL -->
+      <!-- GOOGLE DRIVE FOLDER & 9-TAB MASTER GOOGLE SHEET + CSV FALLBACK -->
       <div class="card-em" id="ownerWorkspaceCard" style="border:1.5px solid var(--border-gold);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
-          <h3 style="margin:0;">☁️ Google Drive &amp; Master Sheet</h3>
-          <span id="wsStatusBadge" style="font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(245,197,66,0.16);color:var(--gold);">⚪ Link Nahi Hai</span>
+          <h3 style="margin:0;">☁️ Google Drive व Master Sheet</h3>
+          <span id="wsStatusBadge" style="font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(245,197,66,0.16);color:var(--gold);">⚪ अभी लिंक नहीं है</span>
         </div>
         <div id="wsLinkedMeta" style="font-size:11px;color:#CBD5E1;line-height:1.45;margin-bottom:8px;">
-          Gemini AI ki madad se aapke Google Drive mein naya folder aur 8-tab Master Google Sheet banayein jahan Bookings, Cards, Students, Store, Videos, Offers aur Hisab sab alag-alag columns mein save hoga.
+          Gemini AI की मदद से अपने Google Drive में नया फोल्डर और 9-tab Master Google Sheet बनाएं — जहां बुकिंग, कार्ड, छात्र, सामान, वीडियो, ऑफर, हिसाब और PDF बुक लॉकर सब अलग कॉलम में सेव होगा।
         </div>
         <div id="wsAiSummaryNote" style="display:none;font-size:10.5px;color:var(--lime);background:rgba(7,20,14,0.86);border:1px solid var(--border-soft);border-radius:9px;padding:8px;margin-bottom:8px;line-height:1.45;"></div>
         <div class="grid-2" style="margin-bottom:7px;">
-          <button type="button" class="btn-gold" onclick="createDriveFolderAndSheet()">🚀 Folder + Master Sheet Banayein</button>
-          <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet Me Save Karein</button>
+          <button type="button" class="btn-gold" onclick="createDriveFolderAndSheet()">🚀 फोल्डर + शीट बनाएं</button>
+          <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet में सेव करें</button>
         </div>
+        <button type="button" class="chip-lime" style="width:100%;min-height:40px;border-radius:10px;margin-bottom:7px;" onclick="exportMasterCsvFallback()">📥 CSV / Sheet Export (Direct Save / Share)</button>
         <div id="wsQuickOpenRow" class="grid-2" style="display:none;margin-bottom:8px;">
-          <button type="button" id="wsOpenFolderBtn" class="chip-lime" style="width:100%;min-height:40px;border-radius:10px;" onclick="openLinkedDriveFolder()">📂 Drive Folder Kholen</button>
-          <button type="button" id="wsOpenSheetBtn" class="chip-gold" style="width:100%;min-height:40px;border-radius:10px;" onclick="openLinkedGoogleSheet()">📊 Google Sheet Kholen</button>
+          <button type="button" id="wsOpenFolderBtn" class="chip-lime" style="width:100%;min-height:40px;border-radius:10px;" onclick="openLinkedDriveFolder()">📂 ड्राइव फोल्डर खोलें</button>
+          <button type="button" id="wsOpenSheetBtn" class="chip-gold" style="width:100%;min-height:40px;border-radius:10px;" onclick="openLinkedGoogleSheet()">📊 Google Sheet खोलें</button>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:11px;color:#E2E8F0;margin-bottom:8px;cursor:pointer;">
-          <input type="checkbox" id="wsAutoSyncChk" checked onchange="toggleSheetAutoSync(this.checked)"> Har update par automatic Google Sheet mein save karein
+          <input type="checkbox" id="wsAutoSyncChk" checked onchange="toggleSheetAutoSync(this.checked)"> हर अपडेट पर अपने आप Google Sheet में सेव करें
         </label>
         <div style="display:flex;gap:6px;align-items:center;">
-          <input type="text" id="wsManualSheetInput" placeholder="Purani Google Sheet URL / ID link karein (Optional)" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid #1B4D36;background:#07140E;color:#FFFFFF;font-size:11px;">
-          <button type="button" class="chip-dark" style="min-height:38px;white-space:nowrap;" onclick="linkManualGoogleSheet()">🔗 Link</button>
+          <input type="text" id="wsManualSheetInput" placeholder="पुरानी Google Sheet लिंक या ID चिपकाएं (जरूरत हो तो)" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid #1B4D36;background:#07140E;color:#FFFFFF;font-size:11px;">
+          <button type="button" class="chip-dark" style="min-height:38px;white-space:nowrap;" onclick="linkManualGoogleSheet()">🔗 लिंक करें</button>
         </div>
       </div>
 
       <div class="own-tabs">
-        <button type="button" class="own-tab-btn active" data-tab="bookings" onclick="switchOwnerTab('bookings')">📋 Bookings</button>
-        <button type="button" class="own-tab-btn" data-tab="cards" onclick="switchOwnerTab('cards')">🪪 Digital IDs</button>
-        <button type="button" class="own-tab-btn" data-tab="students" onclick="switchOwnerTab('students')">🎓 Students</button>
-        <button type="button" class="own-tab-btn" data-tab="accounts" onclick="switchOwnerTab('accounts')">📊 Accounts</button>
-        <button type="button" class="own-tab-btn" data-tab="catalog" onclick="switchOwnerTab('catalog')">🛍️ Store &amp; Media</button>
-        <button type="button" class="own-tab-btn" data-tab="settings" onclick="switchOwnerTab('settings')">⚙️ PIN, OTP &amp; Social</button>
+        <button type="button" class="own-tab-btn active" data-tab="bookings" onclick="switchOwnerTab('bookings')">📋 बुकिंग्स</button>
+        <button type="button" class="own-tab-btn" data-tab="cards" onclick="switchOwnerTab('cards')">🪪 डिजिटल ID</button>
+        <button type="button" class="own-tab-btn" data-tab="students" onclick="switchOwnerTab('students')">🎓 छात्र फोल्डर</button>
+        <button type="button" class="own-tab-btn" data-tab="books" onclick="switchOwnerTab('books')">📚 PDF बुक लॉकर</button>
+        <button type="button" class="own-tab-btn" data-tab="accounts" onclick="switchOwnerTab('accounts')">📊 हिसाब-किताब</button>
+        <button type="button" class="own-tab-btn" data-tab="catalog" onclick="switchOwnerTab('catalog')">🛍️ सामान व वीडियो</button>
+        <button type="button" class="own-tab-btn" data-tab="settings" onclick="switchOwnerTab('settings')">⚙️ PIN, OTP व लिंक</button>
       </div>
 
       <!-- TAB 1: BOOKINGS -->
       <div id="own-pane-bookings" class="own-pane card">
-        <h3>📋 Sabhi Customer Bookings</h3>
+        <h3>📋 सभी ग्राहकों की बुकिंग</h3>
         <div id="ownerBookingsList"></div>
       </div>
 
       <!-- TAB 2: SAVED GOLDEN DIGITAL IDS -->
       <div id="own-pane-cards" class="own-pane card" style="display:none;">
-        <h3>🪪 Owner Golden Digital Cards &amp; Customer IDs</h3>
-        <p class="hint">Har jari kiya gaya Customer Digital Card (Customer ID, Date, Paisa aur Problem) yahan automatically save hota hai.</p>
+        <h3>🪪 गोल्डन डिजिटल कार्ड व ग्राहक ID रिकॉर्ड</h3>
+        <p class="hint">हर ग्राहक का डिजिटल कार्ड (ग्राहक ID, तारीख, पैसा व खराबी) यहां सुरक्षित सेव रहता है।</p>
         <div id="ownerDigitalCardsList"></div>
       </div>
 
       <!-- TAB 3: STUDENTS FOLDER WITH 1-TAP APPROVAL -->
       <div id="own-pane-students" class="own-pane card" style="display:none;">
-        <h3>🎓 Student Folder (Uploaded IDs &amp; Approvals)</h3>
+        <h3>🎓 छात्र फोल्डर (ID फोटो व मंजूरी)</h3>
         <div id="ownerStudentFolderList"></div>
       </div>
 
-      <!-- TAB 4: ACCOUNTS & AI AUDIT -->
+      <!-- TAB 4: PIN-LOCKED PDF BOOK LOCKER (GOOGLE DRIVE PDF VAULT) -->
+      <div id="own-pane-books" class="own-pane card" style="display:none;">
+        <img src="img/banner_exchange.jpg?v=5" alt="PDF Book Locker Vault" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+        <h3>📚 गुप्त PDF बुक लॉकर (PIN से सुरक्षित)</h3>
+        <p class="hint">यहां आप Google Drive से बनी PDF किताब, रिपेयर डायग्राम, स्कीमैटिक या हिसाब PDF लॉक करके रख सकते हैं। लॉक की गई बुक खोलने के लिए आपका गुप्त Owner PIN मांगा जाएगा!</p>
+
+        <div class="field"><label>बुक / PDF का नाम</label><input type="text" id="ownBookTitle" placeholder="जैसे: iPhone Charging IC Repair Book PDF"></div>
+        <div class="grid-2" style="margin-bottom:4px;">
+          <div class="field">
+            <label>किताब की कैटेगरी</label>
+            <select id="ownBookCat">
+              <option value="Repair Guide">रिपेयर गाइड बुक</option>
+              <option value="Diagram / Schematic">डायग्राम / स्कीमैटिक</option>
+              <option value="Hisaab PDF">हिसाब-किताब PDF</option>
+              <option value="Rate List">सामान व रिपेयर रेट लिस्ट</option>
+              <option value="Other">अन्य PDF</option>
+            </select>
+          </div>
+          <div class="field"><label>Google Drive PDF लिंक (यदि हो)</label><input type="url" id="ownBookDriveUrl" placeholder="https://drive.google.com/file/d/..."></div>
+        </div>
+
+        <div class="upload-box" onclick="document.getElementById('ownBookFile').click()">
+          <div style="font-size:11.5px;font-weight:800;color:var(--gold);">📄 फोन से PDF फाइल चुनें (या Google Drive पर चढ़ाएं)</div>
+          <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="ownBookFileStatus">दबाकर अपने फोन से PDF चुनें (12 MB तक)</div>
+        </div>
+        <input type="file" id="ownBookFile" accept="application/pdf" style="display:none;" onchange="handleOwnerBookPdfSelect(this)">
+
+        <div class="field"><label>जरूरी नोट (Optional)</label><input type="text" id="ownBookNotes" placeholder="जैसे: चैप्टर 4 में नेटवर्क IC की पूरी जानकारी है"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gold);font-weight:800;margin-bottom:9px;cursor:pointer;">
+          <input type="checkbox" id="ownBookLockedChk" checked> 🔐 इस बुक को Owner PIN से लॉक रखें (सिर्फ आप खोल सकें)
+        </label>
+        <button type="button" class="btn-gold" onclick="addOwnerPdfBook()" style="margin-bottom:12px;">📚 लॉकर में सेव करें</button>
+
+        <h3 style="margin-top:4px;">🔒 लॉकर में सेव PDF किताबें</h3>
+        <div id="ownerBookLockerList"></div>
+      </div>
+
+      <!-- TAB 5: ACCOUNTS & AI AUDIT -->
       <div id="own-pane-accounts" class="own-pane card" style="display:none;">
-        <h3>📊 Shop Hisab &amp; Gemini AI Audit</h3>
+        <h3>📊 दुकान हिसाब व Gemini AI जांच</h3>
         <div class="grid-3">
-          <div class="stat-box"><div class="stat-num" id="accGrossIncome">₹0</div><div class="stat-lbl">Total Income</div></div>
-          <div class="stat-box"><div class="stat-num" id="accTotalExpense" style="color:#F87171;">₹0</div><div class="stat-lbl">Total Kharch</div></div>
-          <div class="stat-box"><div class="stat-num" id="accNetProfit" style="color:var(--gold);">₹0</div><div class="stat-lbl">Net Profit</div></div>
+          <div class="stat-box"><div class="stat-num" id="accGrossIncome">₹0</div><div class="stat-lbl">कुल आमदनी</div></div>
+          <div class="stat-box"><div class="stat-num" id="accTotalExpense" style="color:#F87171;">₹0</div><div class="stat-lbl">कुल खर्च</div></div>
+          <div class="stat-box"><div class="stat-num" id="accNetProfit" style="color:var(--gold);">₹0</div><div class="stat-lbl">शुद्ध बचत</div></div>
         </div>
         <div class="grid-3">
-          <div class="stat-box"><div class="stat-num" id="accDailyVal">₹0</div><div class="stat-lbl">Daily Est.</div></div>
-          <div class="stat-box"><div class="stat-num" id="accWeeklyVal">₹0</div><div class="stat-lbl">Weekly Est.</div></div>
-          <div class="stat-box"><div class="stat-num" id="accMonthlyVal">₹0</div><div class="stat-lbl">Monthly Est.</div></div>
+          <div class="stat-box"><div class="stat-num" id="accDailyVal">₹0</div><div class="stat-lbl">रोज का अनुमान</div></div>
+          <div class="stat-box"><div class="stat-num" id="accWeeklyVal">₹0</div><div class="stat-lbl">हफ्ते का अनुमान</div></div>
+          <div class="stat-box"><div class="stat-num" id="accMonthlyVal">₹0</div><div class="stat-lbl">महीने का अनुमान</div></div>
         </div>
         <div class="grid-2" style="margin-bottom:4px;">
           <div class="field">
-            <label>Entry Type</label>
-            <select id="ledType"><option value="Income">Cash Income (+)</option><option value="Expense">Shop / Parts Kharch (-)</option></select>
+            <label>एंट्री का प्रकार</label>
+            <select id="ledType"><option value="Income">नकद आमदनी (+)</option><option value="Expense">दुकान / पार्ट्स खर्च (-)</option></select>
           </div>
-          <div class="field"><label>Amount (₹)</label><input type="number" id="ledAmount" placeholder="500"></div>
+          <div class="field"><label>रकम (₹)</label><input type="number" id="ledAmount" placeholder="500"></div>
         </div>
-        <div class="field"><label>Note</label><input type="text" id="ledNote" placeholder="Jaise: Display folder wholesale kharid"></div>
-        <button type="button" class="btn-green" onclick="addLedgerEntry()" style="margin-bottom:8px;">➕ Hisab Mein Entry Karein</button>
-        <button type="button" class="btn-lime" onclick="runAiAccountAudit()">🤖 Gemini AI Se Hisab Check Karein</button>
+        <div class="field"><label>विवरण लिखें</label><input type="text" id="ledNote" placeholder="जैसे: डिस्प्ले फोल्डर थोक खरीद"></div>
+        <button type="button" class="btn-green" onclick="addLedgerEntry()" style="margin-bottom:8px;">➕ हिसाब में जोड़ें</button>
+        <button type="button" class="btn-lime" onclick="runAiAccountAudit()">🤖 Gemini AI से हिसाब चेक कराएं</button>
         <div id="aiAuditOutput" style="display:none;margin-top:8px;background:rgba(7,20,14,0.88);border:1px solid var(--lime);border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-line;line-height:1.45;"></div>
-        <h3 style="margin-top:12px;">📒 Recent Ledger Entries</h3>
+        <h3 style="margin-top:12px;">📒 हाल की हिसाब एंट्री</h3>
         <div id="ownerLedgerList"></div>
       </div>
 
-      <!-- TAB 5: STORE LIVE EDITOR + PHOTO/VIDEO UPLOADS -->
+      <!-- TAB 6: STORE LIVE EDITOR + PHOTO/VIDEO UPLOADS -->
       <div id="own-pane-catalog" class="own-pane" style="display:none;">
         <div class="card">
-          <h3>✏️ Live Store Products Control (Turant Active)</h3>
-          <p class="hint">Kisi bhi product ka naam, brand, rate ya photo badlein — "Save Live" dabate hi Store mein turant update ho jayega!</p>
+          <h3>✏️ लाइव स्टोर सामान बदलाव (तुरंत लागू)</h3>
+          <p class="hint">किसी भी सामान का नाम, कंपनी, दाम या फोटो बदलें — "Save Live" दबाते ही दुकान में तुरंत बदल जाएगा!</p>
           <div id="ownerCatalogEditorList"></div>
         </div>
 
         <div class="card">
-          <h3>➕ Naya Branded Product Add Karein</h3>
-          <div class="field"><label>Product Name</label><input type="text" id="ownProdName" placeholder="Jaise: Realme Buds Air 6"></div>
+          <h3>➕ नया ब्रांडेड सामान जोड़ें</h3>
+          <div class="field"><label>सामान का नाम</label><input type="text" id="ownProdName" placeholder="जैसे: Realme Buds Air 6"></div>
           <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><label>Brand</label><input type="text" id="ownProdBrand" placeholder="Realme / boAt / Apple"></div>
+            <div class="field"><label>कंपनी / ब्रांड</label><input type="text" id="ownProdBrand" placeholder="Realme / boAt / Apple"></div>
             <div class="field">
-              <label>Category</label>
+              <label>कैटेगरी</label>
               <select id="ownProdCat">
-                <option value="Audio">Audio &amp; Buds</option>
-                <option value="Smartwatches">Smartwatches</option>
-                <option value="Phones">5G Phones</option>
-                <option value="Accessories">Accessories</option>
-                <option value="Gaming">Gaming Gear</option>
-                <option value="Chargers">Fast Chargers</option>
+                <option value="Audio">ऑडियो व बड्स</option>
+                <option value="Smartwatches">स्मार्टवॉच</option>
+                <option value="Phones">5G फोन</option>
+                <option value="Accessories">एक्सेसरीज़</option>
+                <option value="Gaming">गेमिंग</option>
+                <option value="Chargers">फास्ट चार्जर</option>
               </select>
             </div>
           </div>
           <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><label>Selling Price (₹)</label><input type="number" id="ownProdPrice" placeholder="999"></div>
+            <div class="field"><label>दुकान का दाम (₹)</label><input type="number" id="ownProdPrice" placeholder="999"></div>
             <div class="field"><label>MRP (₹)</label><input type="number" id="ownProdMrp" placeholder="1999"></div>
           </div>
           <div class="upload-box" onclick="document.getElementById('ownProdPhotoFile').click()">
-            <div style="font-size:11.5px;font-weight:800;color:var(--lime);">📷 Apne Phone Se Product Photo Upload Karein (Optional)</div>
-            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownProdPhotoHint">Ya neeche studio image path select rehne dein</div>
-            <img id="ownProdPhotoPrev" class="photo-prev" alt="Product Photo Preview">
+            <div style="font-size:11.5px;font-weight:800;color:var(--lime);">📷 अपने फोन से सामान की फोटो लगाएं</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownProdPhotoHint">या नीचे AI स्टूडियो फोटो चुनें</div>
+            <img id="ownProdPhotoPrev" class="photo-prev" alt="सामान फोटो">
           </div>
           <input type="file" id="ownProdPhotoFile" accept="image/*" style="display:none;" onchange="handleOwnerNewProductPhoto(this)">
           <div class="field">
-            <label>Preset AI Photo (Agar custom upload nahi karna)</label>
+            <label>बनी-बनाई AI स्टूडियो फोटो चुनें</label>
             <select id="ownProdImg">
-              <option value="img/prod_earbuds.jpg">AI Earbuds Studio</option>
-              <option value="img/prod_headphones.jpg">AI Headphones Studio</option>
-              <option value="img/prod_smartwatch.jpg">AI Smartwatch Studio</option>
-              <option value="img/prod_phone.jpg">AI 5G Phone Studio</option>
-              <option value="img/prod_gaming.jpg">AI Gaming Controller Studio</option>
-              <option value="img/prod_charger.jpg">AI Powerbank &amp; Charger Studio</option>
+              <option value="img/prod_earbuds.jpg?v=5">AI ईयरबड्स फोटो</option>
+              <option value="img/prod_headphones.jpg?v=5">AI हेडफोन फोटो</option>
+              <option value="img/prod_smartwatch.jpg?v=5">AI स्मार्टवॉच फोटो</option>
+              <option value="img/prod_phone.jpg?v=5">AI 5G फोन फोटो</option>
+              <option value="img/prod_gaming.jpg?v=5">AI गेमिंग कंट्रोलर फोटो</option>
+              <option value="img/prod_charger.jpg?v=5">AI पावरबैंक व चार्जर फोटो</option>
             </select>
           </div>
-          <button type="button" class="btn-lime" onclick="addOwnerProduct()">➕ Store Mein Turant Add Karein</button>
+          <button type="button" class="btn-lime" onclick="addOwnerProduct()">➕ दुकान में तुरंत जोड़ें</button>
         </div>
 
         <div class="card">
-          <h3>🎬 Owner Photo &amp; Video Upload Control</h3>
-          <p class="hint">Apne phone se asli repairing/unboxing video (MP4) ya photo seedhe Video Gallery mein upload karein — app mein live chalega!</p>
-          <div class="field"><label>Video Title</label><input type="text" id="ownVidTitle" placeholder="Jaise: iPhone 14 Display OCA Fitting Live"></div>
+          <h3>🎬 दुकानदार फोटो व वीडियो अपलोड</h3>
+          <p class="hint">अपने फोन से असली रिपेयरिंग या अनबॉक्सिंग वीडियो (MP4) सीधे वीडियो पेज पर डालें — ऐप में तुरंत चलेगा!</p>
+          <div class="field"><label>वीडियो का नाम</label><input type="text" id="ownVidTitle" placeholder="जैसे: iPhone 14 डिस्प्ले OCA फिटिंग लाइव"></div>
           <div class="grid-2" style="margin-bottom:4px;">
             <div class="field">
-              <label>Category</label>
+              <label>कैटेगरी</label>
               <select id="ownVidCat">
-                <option value="Repair Proof">Repair Proof</option>
-                <option value="Micro-Soldering">Micro-Soldering</option>
-                <option value="Unboxing">Unboxing</option>
-                <option value="AI Guide">AI Guide</option>
+                <option value="Repair Proof">रिपेयर सबूत</option>
+                <option value="Micro-Soldering">IC सोल्डरिंग</option>
+                <option value="Unboxing">सामान अनबॉक्सिंग</option>
+                <option value="AI Guide">AI जानकारी</option>
               </select>
             </div>
-            <div class="field"><label>Duration</label><input type="text" id="ownVidDur" placeholder="02:10"></div>
+            <div class="field"><label>समय (Duration)</label><input type="text" id="ownVidDur" placeholder="02:10"></div>
           </div>
           <div class="upload-box" onclick="document.getElementById('ownVidFile').click()">
-            <div style="font-size:11.5px;font-weight:800;color:var(--gold);">🎥 Phone Gallery Se Video Upload Karein (MP4 / WebM)</div>
-            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownVidFileStatus">Tap karke apne phone se video chunein</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold);">🎥 फोन गैलरी से वीडियो चुनें (MP4 / WebM)</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownVidFileStatus">दबाकर अपने फोन से वीडियो चुनें</div>
           </div>
           <input type="file" id="ownVidFile" accept="video/*" style="display:none;" onchange="handleOwnerVideoFileSelect(this)">
           <div class="upload-box" onclick="document.getElementById('ownVidThumbFile').click()">
-            <div style="font-size:11.5px;font-weight:800;color:var(--lime);">🖼️ Video Poster Photo Upload Karein (Optional)</div>
-            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownVidThumbStatus">Custom thumbnail photo chunein</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--lime);">🖼️ वीडियो पोस्टर फोटो लगाएं (Optional)</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownVidThumbStatus">पोस्टर फोटो चुनें</div>
           </div>
           <input type="file" id="ownVidThumbFile" accept="image/*" style="display:none;" onchange="handleOwnerVideoThumbSelect(this)">
-          <div class="field"><label>Ya YouTube / Video Link (Optional)</label><input type="url" id="ownVidUrl" placeholder="https://youtube.com/..."></div>
-          <div class="field"><label>Video Description (Full Details)</label><textarea id="ownVidDesc" rows="2" placeholder="Video mein kya work dikhaya gaya hai uski poori jankari likhein..."></textarea></div>
-          <button type="button" class="btn-gold" onclick="addOwnerVideo()" style="margin-bottom:10px;">🎬 Video Gallery Mein Publish Karein</button>
+          <div class="field"><label>या YouTube / वीडियो लिंक डालें</label><input type="url" id="ownVidUrl" placeholder="https://youtube.com/..."></div>
+          <div class="field"><label>वीडियो की पूरी जानकारी (Description)</label><textarea id="ownVidDesc" rows="2" placeholder="वीडियो में क्या काम दिखाया गया है साफ शब्दों में लिखें..."></textarea></div>
+          <button type="button" class="btn-gold" onclick="addOwnerVideo()" style="margin-bottom:10px;">🎬 वीडियो पेज पर पब्लिश करें</button>
           <div id="ownerVideosManageList"></div>
         </div>
 
         <div class="card">
-          <h3>🏷️ Student / Shop Offer Add Karein</h3>
-          <div class="field"><label>Offer Title</label><input type="text" id="ownOfferTitle" placeholder="Jaise: Sunday Charger Dhamaka"></div>
-          <div class="field"><label>Coupon Code</label><input type="text" id="ownOfferCode" placeholder="LAXMI15"></div>
-          <div class="field"><label>Description</label><input type="text" id="ownOfferDesc" placeholder="Offer ki poori jankari"></div>
-          <button type="button" class="btn-green" onclick="addOwnerOffer()">🎁 Offer Publish Karein</button>
+          <h3>🏷️ नया छात्र या दुकान ऑफर डालें</h3>
+          <div class="field"><label>ऑफर का नाम</label><input type="text" id="ownOfferTitle" placeholder="जैसे: संडे चार्जर धमाका"></div>
+          <div class="field"><label>कूपन कोड</label><input type="text" id="ownOfferCode" placeholder="LAXMI15"></div>
+          <div class="field"><label>ऑफर विवरण</label><input type="text" id="ownOfferDesc" placeholder="ऑफर की पूरी जानकारी"></div>
+          <button type="button" class="btn-green" onclick="addOwnerOffer()">🎁 ऑफर चालू करें</button>
         </div>
       </div>
 
-      <!-- TAB 6: SECRET PIN, OTP & SOCIAL SETTINGS -->
+      <!-- TAB 7: SECRET PIN, OTP & SOCIAL SETTINGS -->
       <div id="own-pane-settings" class="own-pane" style="display:none;">
         <div class="card">
-          <h3>🔑 Secret Owner PIN Change Karein</h3>
-          <p class="hint">Aapka PIN kahin screen par likha nahi dikhega. Zaroorat padne par yahan se naya 4-6 digit PIN set karein:</p>
-          <div class="field"><label>Naya Secret PIN (4–6 Digits)</label><input type="password" id="ownNewPinInput" maxlength="6" inputmode="numeric" placeholder="Naya PIN dalein"></div>
-          <button type="button" class="btn-gold" onclick="changeOwnerSecretPin()">🔐 Naya PIN Save Karein</button>
+          <h3>🔑 गुप्त Owner PIN बदलें</h3>
+          <p class="hint">आपका PIN कहीं स्क्रीन पर लिखा नहीं दिखता है। जरूरत पड़ने पर यहां से नया 4-6 अंकों का PIN बदलें:</p>
+          <div class="field"><label>नया गुप्त PIN (4–6 अंक)</label><input type="password" id="ownNewPinInput" maxlength="6" inputmode="numeric" placeholder="नया PIN डालें"></div>
+          <button type="button" class="btn-gold" onclick="changeOwnerSecretPin()">🔐 नया PIN सेव करें</button>
         </div>
 
         <div class="card">
-          <h3>📲 OTP Login Settings (Original SMS Webhook / Master OTP)</h3>
+          <h3>📲 OTP लॉगिन सेटिंग (असली SMS API / Webhook)</h3>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#E2E8F0;margin-bottom:8px;cursor:pointer;">
-            <input type="checkbox" id="otp-enabled-chk" checked> Customer Login Par OTP Verification Chalu Rakhein
+            <input type="checkbox" id="otp-enabled-chk" checked> ग्राहक लॉगिन पर OTP जांच चालू रखें
           </label>
           <div class="field">
-            <label>OTP Delivery Mode</label>
+            <label>OTP भेजने का तरीका</label>
             <select id="otp-mode-sel">
-              <option value="preview">Instant On-Screen Demo OTP (Free)</option>
-              <option value="webhook">Live SMS Webhook (Fast2SMS / MSG91 Apps Script)</option>
-              <option value="master">Fixed Master OTP Code</option>
+              <option value="preview">तुरंत स्क्रीन वाला Demo OTP (फ्री)</option>
+              <option value="webhook">असली SMS Webhook (Fast2SMS / MSG91 Apps Script)</option>
+              <option value="master">तय Master OTP कोड</option>
             </select>
           </div>
-          <div class="field"><label>Live SMS Webhook URL (Original SMS OTP ke liye)</label><input type="url" id="otp-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div class="field"><label>Live SMS Webhook URL (असली मोबाइल SMS OTP के लिए)</label><input type="url" id="otp-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
           <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><label>Master OTP (Optional)</label><input type="text" id="otp-master-code" maxlength="6" placeholder="4-6 digit code"></div>
-            <div class="field"><label>Resend Wait (Sec)</label><input type="number" id="otp-resend-sec" min="10" max="120" value="30"></div>
+            <div class="field"><label>Master OTP (Optional)</label><input type="text" id="otp-master-code" maxlength="6" placeholder="4-6 अंक"></div>
+            <div class="field"><label>दोबारा OTP समय (सेकंड)</label><input type="number" id="otp-resend-sec" min="10" max="120" value="30"></div>
           </div>
-          <button type="button" class="btn-lime" onclick="saveOwnerOtpSettings()">💾 OTP Settings Save Karein</button>
+          <button type="button" class="btn-lime" onclick="saveOwnerOtpSettings()">💾 OTP सेटिंग सेव करें</button>
         </div>
 
         <div class="card">
-          <h3>🌐 Social Accounts, Google Maps &amp; Sheet Sync</h3>
-          <p class="hint">Koi bhi account pehle se bhara nahi hai. Apni shop ke asli links dalein tabhi customer ko dikhenge:</p>
-          <div class="field"><label>Instagram URL</label><input type="url" id="set-insta" placeholder="https://instagram.com/..."></div>
-          <div class="field"><label>Facebook Page URL</label><input type="url" id="set-fb" placeholder="https://facebook.com/..."></div>
-          <div class="field"><label>WhatsApp Channel URL</label><input type="url" id="set-wa" placeholder="https://whatsapp.com/channel/..."></div>
-          <div class="field"><label>YouTube Channel URL</label><input type="url" id="set-yt" placeholder="https://youtube.com/@..."></div>
-          <div class="field"><label>Google Maps Shop Link</label><input type="url" id="set-maps" placeholder="https://maps.google.com/..."></div>
-          <div class="field"><label>Google Apps Script Sync URL</label><input type="url" id="set-webapp" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <h3>🌐 सोशल मीडिया, Google Maps व Sheet लिंक</h3>
+          <p class="hint">कोई भी पुराना खाता पहले से भरा नहीं है। अपनी दुकान का असली लिंक डालेंगे तभी ग्राहक को दिखेगा:</p>
+          <div class="field"><label>Instagram लिंक</label><input type="url" id="set-insta" placeholder="https://instagram.com/..."></div>
+          <div class="field"><label>Facebook पेज लिंक</label><input type="url" id="set-fb" placeholder="https://facebook.com/..."></div>
+          <div class="field"><label>WhatsApp चैनल लिंक</label><input type="url" id="set-wa" placeholder="https://whatsapp.com/channel/..."></div>
+          <div class="field"><label>YouTube चैनल लिंक</label><input type="url" id="set-yt" placeholder="https://youtube.com/@..."></div>
+          <div class="field"><label>Google Maps दुकान लोकेशन</label><input type="url" id="set-maps" placeholder="https://maps.google.com/..."></div>
+          <div class="field"><label>Google Apps Script बैकअप URL</label><input type="url" id="set-webapp" placeholder="https://script.google.com/macros/s/.../exec"></div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#E2E8F0;margin-bottom:9px;cursor:pointer;">
-            <input type="checkbox" id="set-welcome-sound" checked> Swagat mein Hindi Voice Assistant chalu rakhein
+            <input type="checkbox" id="set-welcome-sound" checked> स्वागत में हिंदी आवाज चालू रखें
           </label>
-          <button type="button" class="btn-gold" onclick="saveSocialSettings()" style="margin-bottom:7px;">💾 Social &amp; Shop Links Save Karein</button>
-          <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet Me Save Karein</button>
+          <button type="button" class="btn-gold" onclick="saveSocialSettings()" style="margin-bottom:7px;">💾 सोशल व दुकान लिंक सेव करें</button>
+          <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet में सेव करें</button>
         </div>
       </div>
     </div>
@@ -1105,12 +1170,11 @@
 <!-- BRANDED GOLDEN BANK DIGITAL CARD + BALANCED SCRATCH + FULL QR VERIFICATION SLIP MODAL -->
 <div id="digitalCardModal" class="modal-backdrop">
   <div class="dc-bank-shell">
-    <!-- BANK-STYLE METALLIC GOLDEN CARD (SHOWS ONLY CUSTOMER PHOTO, CUSTOMER ID, DATE & SCANNER) -->
     <div class="dc-golden-card">
       <div class="dc-bank-watermark">LAXMI MOBILE SHOP</div>
       <div class="dc-bank-top">
         <div style="display:flex;align-items:center;gap:7px;">
-          <img src="img/laxmi_logo.jpg" alt="Logo" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #07140E;object-fit:cover;">
+          <img src="img/laxmi_logo.jpg?v=5" alt="Logo" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #07140E;object-fit:cover;" onerror="window.lmsFixImg && window.lmsFixImg(this)">
           <div style="font-size:11px;font-weight:900;letter-spacing:0.6px;color:#07140E;">LAXMI PRIVILEGE CARD</div>
         </div>
         <div class="dc-emv-chip"></div>
@@ -1118,20 +1182,20 @@
 
       <div class="dc-face-grid">
         <div class="dc-avatar-box">
-          <img id="dcAvatarImg" src="img/laxmi_logo.jpg" alt="Customer Avatar" class="dc-avatar-photo">
+          <img id="dcAvatarImg" src="img/laxmi_logo.jpg?v=5" alt="Customer Avatar" class="dc-avatar-photo" onerror="window.lmsFixImg && window.lmsFixImg(this)">
           <span style="font-size:8.5px;font-weight:900;background:#07140E;color:#F5C542;padding:2px 7px;border-radius:999px;">VERIFIED</span>
         </div>
 
         <div class="dc-mid-meta">
-          <div class="dc-lbl-dark">Customer ID</div>
+          <div class="dc-lbl-dark">ग्राहक ID (Customer ID)</div>
           <div class="dc-val-dark" id="dcCustId">LMS-0000</div>
-          <div class="dc-lbl-dark">Issue Date</div>
+          <div class="dc-lbl-dark">जारी तारीख (Date)</div>
           <div class="dc-val-dark" style="font-size:13.5px;margin-bottom:0;" id="dcDateOnly">--/--/----</div>
         </div>
 
-        <div class="dc-qr-click" onclick="lmsToggleQrSlipDetails()" title="QR Scan / Tap for Full Slip">
+        <div class="dc-qr-click" onclick="lmsToggleQrSlipDetails()" title="QR दबाकर पूरी पर्ची देखें">
           <div id="dcQrWrap"></div>
-          <div class="dc-qr-hint">📷 Scan / Tap Slip</div>
+          <div class="dc-qr-hint">📷 QR स्कैन / दबाएं</div>
         </div>
       </div>
     </div>
@@ -1139,30 +1203,30 @@
     <!-- EXPANDABLE QR VERIFICATION SLIP (SHOWS ALL DETAILS ON SCAN/TAP) -->
     <div id="dcQrSlipBox" class="dc-qr-slip">
       <div style="font-size:11.5px;font-weight:900;color:var(--gold);margin-bottom:6px;border-bottom:1px solid var(--border-gold);padding-bottom:4px;">
-        🧾 QR Verified Digital Receipt — Laxmi Mobile Shop
+        🧾 QR पक्की रसीद — लक्ष्मी मोबाइल शॉप
       </div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Shop Name:</span><b>Laxmi Mobile Shop (Mahadeva)</b></div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Customer:</span><b id="qrSlipCustName">--</b></div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Customer ID / Ticket:</span><b id="qrSlipCustId" style="color:var(--lime);">--</b></div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Booking Date:</span><b id="qrSlipBookingDate">--</b></div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Pickup Date:</span><b id="qrSlipPickupDate">--</b></div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Kitna Paisa Laga:</span><b id="qrSlipAmount" style="color:var(--gold);">₹0</b></div>
-      <div class="dc-slip-row"><span style="color:#94A3B8;">Problem / Service:</span><b id="qrSlipProblem" style="text-align:right;max-width:58%;">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">दुकान का नाम:</span><b>लक्ष्मी मोबाइल शॉप (महादेवा)</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">ग्राहक का नाम:</span><b id="qrSlipCustName">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">ग्राहक ID / टिकट:</span><b id="qrSlipCustId" style="color:var(--lime);">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">बुकिंग तारीख:</span><b id="qrSlipBookingDate">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">वापसी (Pickup) तारीख:</span><b id="qrSlipPickupDate">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">कुल कितना पैसा लगा:</span><b id="qrSlipAmount" style="color:var(--gold);">₹0</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">कौन सी खराबी / काम था:</span><b id="qrSlipProblem" style="text-align:right;max-width:58%;">--</b></div>
     </div>
 
     <!-- BALANCED SHOPKEEPER-FRIENDLY SCRATCH OFFER -->
     <div class="dc-scratch-box">
-      <div style="font-size:14px;font-weight:900;color:var(--gold);" id="dcRewardTitle">Scratch Karein</div>
-      <div style="font-size:10.5px;color:#E2E8F0;margin-top:2px;" id="dcRewardDesc">Shop offer check karein</div>
+      <div style="font-size:14px;font-weight:900;color:var(--gold);" id="dcRewardTitle">उंगली से स्क्रैच करें</div>
+      <div style="font-size:10.5px;color:#E2E8F0;margin-top:2px;" id="dcRewardDesc">दुकान ऑफर देखें</div>
       <canvas id="dcScratchCanvas" width="320" height="78"></canvas>
     </div>
-    <div id="dcScratchStatus" style="font-size:10.5px;color:var(--lime);text-align:center;margin:5px 0 9px;">Luck check karne ke liye scratch karein →</div>
+    <div id="dcScratchStatus" style="font-size:10.5px;color:var(--lime);text-align:center;margin:5px 0 9px;">इनाम देखने के लिए ऊपर स्क्रैच करें →</div>
 
     <div style="display:flex;flex-direction:column;gap:7px;">
-      <button type="button" id="dcSendCustWaBtn" class="btn-wa">📲 Customer WhatsApp Par Bhejein</button>
+      <button type="button" id="dcSendCustWaBtn" class="btn-wa">📲 ग्राहक के WhatsApp पर भेजें</button>
       <div style="display:flex;gap:7px;">
-        <button type="button" id="dcShareWaBtn" class="btn-green" style="flex:1;">🏪 Shop Copy</button>
-        <button type="button" class="chip-dark" style="flex:1;min-height:42px;border-radius:10px;color:#FFFFFF;" onclick="closeDigitalCardModal()">Band Karein ✕</button>
+        <button type="button" id="dcShareWaBtn" class="btn-green" style="flex:1;">🏪 दुकान कॉपी</button>
+        <button type="button" class="chip-dark" style="flex:1;min-height:42px;border-radius:10px;color:#FFFFFF;" onclick="closeDigitalCardModal()">बंद करें ✕</button>
       </div>
     </div>
   </div>
@@ -1172,10 +1236,10 @@
 <div id="videoPreviewModal" class="modal-backdrop">
   <div class="vp-shell">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <span id="vpCategory" style="font-size:10.5px;font-weight:900;color:var(--lime);">AI VIDEO</span>
+      <span id="vpCategory" style="font-size:10.5px;font-weight:900;color:var(--lime);">AI वीडियो</span>
       <button type="button" class="chip-dark" style="min-height:32px;padding:4px 10px;" onclick="closeVideoPreview()">✕</button>
     </div>
-    <h3 id="vpTitle" style="margin:0 0 8px;font-size:15px;color:#FFFFFF;">Video Title</h3>
+    <h3 id="vpTitle" style="margin:0 0 8px;font-size:15px;color:#FFFFFF;">वीडियो नाम</h3>
 
     <div class="vp-stage">
       <canvas id="vpCanvasPlayer" width="480" height="270"></canvas>
@@ -1183,29 +1247,45 @@
     </div>
 
     <div id="vpAiControlsWrap" class="vp-controls">
-      <button type="button" id="vpPlayPauseBtn" class="chip-lime" style="min-height:36px;" onclick="toggleVideoPlayPause()">⏸ Pause</button>
+      <button type="button" id="vpPlayPauseBtn" class="chip-lime" style="min-height:36px;" onclick="toggleVideoPlayPause()">⏸ रोकें</button>
       <input type="range" id="vpSeekBar" class="vp-seek" min="0" max="100" value="0" oninput="seekAiVideo(this.value)">
       <span id="vpTimeLabel" style="font-size:10px;color:#CBD5E1;font-weight:700;">0:00</span>
-      <button type="button" id="vpVoiceBtn" class="chip-gold" style="min-height:36px;" onclick="toggleVideoVoice()">🔊 Voice</button>
+      <button type="button" id="vpVoiceBtn" class="chip-gold" style="min-height:36px;" onclick="toggleVideoVoice()">🔊 बोलकर सुनें</button>
     </div>
 
     <div id="vpDesc" style="font-size:12px;color:#E2E8F0;line-height:1.5;background:rgba(12,33,23,0.9);border:1px solid var(--border-soft);border-radius:11px;padding:10px;margin-bottom:10px;"></div>
-    <button type="button" class="btn-lime" onclick="closeVideoPreview()">Band Karein</button>
+    <button type="button" class="btn-lime" onclick="closeVideoPreview()">बंद करें</button>
+  </div>
+</div>
+
+<!-- CUSTOM PIN UNLOCK MODAL FOR PDF BOOK LOCKER (AVOIDS window.prompt IN WEBVIEW) -->
+<div id="bookPinUnlockModal" class="modal-backdrop">
+  <div class="dc-bank-shell" style="max-width:360px;">
+    <h3 style="margin:0 0 6px;color:var(--gold);font-size:15.5px;">🔐 लॉक की गई PDF बुक खोलें</h3>
+    <p class="hint" id="bookPinModalSubtitle">इस PDF को खोलने या शेयर करने के लिए अपना गुप्त Owner PIN डालें:</p>
+    <div class="field">
+      <label>गुप्त Owner PIN</label>
+      <input type="password" id="bookPinInput" maxlength="6" inputmode="numeric" placeholder="गुप्त PIN डालें">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button type="button" class="btn-gold" style="flex:1;" onclick="confirmBookPinUnlock()">🔓 खोलें</button>
+      <button type="button" class="chip-dark" style="min-height:44px;border-radius:10px;padding:0 14px;" onclick="closeBookPinModal()">रद्द करें</button>
+    </div>
   </div>
 </div>
 
 <!-- BOTTOM NAVIGATION -->
 <nav class="nav" id="bottomNav">
-  <button type="button" class="active" data-page="home" onclick="goPage('home', this)">🏠<span>Home</span></button>
-  <button type="button" data-page="store" onclick="goPage('store', this)">🛍️<span>Store</span></button>
-  <button type="button" data-page="repair" onclick="goPage('repair', this)">🔧<span>Repair</span></button>
-  <button type="button" data-page="videos" onclick="goPage('videos', this)">🎬<span>Videos</span></button>
-  <button type="button" data-page="ai" onclick="openNativeAi('chat')">🤖<span>AI</span></button>
-  <button type="button" data-page="profile" onclick="goPage('profile', this)">👤<span>Profile</span></button>
+  <button type="button" class="active" data-page="home" onclick="goPage('home', this)">🏠<span>होम</span></button>
+  <button type="button" data-page="store" onclick="goPage('store', this)">🛍️<span>दुकान</span></button>
+  <button type="button" data-page="repair" onclick="goPage('repair', this)">🔧<span>रिपेयर</span></button>
+  <button type="button" data-page="videos" onclick="goPage('videos', this)">🎬<span>वीडियो</span></button>
+  <button type="button" data-page="ai" onclick="openNativeAi('chat')">🤖<span>AI मदद</span></button>
+  <button type="button" data-page="profile" onclick="goPage('profile', this)">👤<span>खाता</span></button>
 </nav>
 
-<script src="laxmi_catalog.js"></script>
-<script src="laxmi_digital_card.js"></script>
-<script src="laxmi_core.js"></script>
+<script src="laxmi_catalog.js?v=5"></script>
+<script src="laxmi_digital_card.js?v=5"></script>
+<script src="laxmi_core.js?v=5"></script>
 </body>
 </html>

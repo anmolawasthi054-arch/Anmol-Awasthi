@@ -758,7 +758,7 @@ fun LaxmiOtpLoginScreen(
                 )
                 Spacer(modifier = Modifier.size(6.dp))
                 Text(
-                    text = "Owner OTP Settings",
+                    text = "दुकानदार OTP सेटिंग्स",
                     color = TextSecondary,
                     style = MaterialTheme.typography.labelMedium
                 )
@@ -784,18 +784,18 @@ fun LaxmiOtpLoginScreen(
             containerColor = RoyalNavy,
             titleContentColor = GoldPrimary,
             textContentColor = PureWhite,
-            title = { Text("Owner OTP Settings") },
+            title = { Text("दुकानदार OTP सेटिंग्स") },
             text = {
                 if (!pinUnlocked) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Settings kholne ke liye apna secret Owner PIN enter karein:")
+                        Text("सेटिंग्स खोलने के लिए अपना गुप्त Owner PIN डालें:")
                         OutlinedTextField(
                             value = pinInput,
                             onValueChange = {
                                 pinInput = it.filter(Char::isDigit).take(6)
                                 pinError = null
                             },
-                            label = { Text("Secret Owner PIN") },
+                            label = { Text("गुप्त Owner PIN") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             singleLine = true,
                         )
@@ -810,7 +810,7 @@ fun LaxmiOtpLoginScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("OTP Login Verification ON", fontWeight = FontWeight.Bold)
+                            Text("OTP लॉगिन जांच चालू रखें", fontWeight = FontWeight.Bold)
                             Switch(checked = editEnabled, onCheckedChange = { editEnabled = it })
                         }
                         Row(
@@ -818,25 +818,25 @@ fun LaxmiOtpLoginScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Real SMS Webhook Mode", fontWeight = FontWeight.Bold)
+                            Text("असली SMS Webhook मोड", fontWeight = FontWeight.Bold)
                             Switch(checked = editWebhookMode, onCheckedChange = { editWebhookMode = it })
                         }
                         OutlinedTextField(
                             value = editMaster,
                             onValueChange = { editMaster = it.filter(Char::isDigit).take(6) },
-                            label = { Text("Master OTP (6 digit optional)") },
+                            label = { Text("Master OTP (6 अंक, जरूरत हो तो)") },
                             singleLine = true,
                         )
                         OutlinedTextField(
                             value = editWebhook,
                             onValueChange = { editWebhook = it },
-                            label = { Text("SMS API / Apps Script Webhook URL") },
+                            label = { Text("SMS API / Apps Script Webhook लिंक") },
                             singleLine = true,
                         )
                         OutlinedTextField(
                             value = editResend,
                             onValueChange = { editResend = it.filter(Char::isDigit).take(3) },
-                            label = { Text("Resend Timer (seconds)") },
+                            label = { Text("दोबारा OTP समय (सेकंड)") },
                             singleLine = true,
                         )
                     }
@@ -849,9 +849,9 @@ fun LaxmiOtpLoginScreen(
                             pinUnlocked = true
                             pinError = null
                         } else {
-                            pinError = "Galat PIN! Kripya sahi PIN daalein."
+                            pinError = "गलत PIN! कृपया सही गुप्त PIN डालें।"
                         }
-                    }) { Text("Unlock", color = GoldPrimary) }
+                    }) { Text("खोलें", color = GoldPrimary) }
                 } else {
                     TextButton(onClick = {
                         val modeStr = if (editWebhookMode) "webhook" else "preview"
@@ -869,12 +869,12 @@ fun LaxmiOtpLoginScreen(
                         otpMasterCode = editMaster.filter(Char::isDigit).take(6)
                         otpCooldownSec = sec
                         showOtpSettingsDialog = false
-                    }) { Text("Settings Save Karein", color = GoldPrimary) }
+                    }) { Text("सेटिंग सेव करें", color = GoldPrimary) }
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showOtpSettingsDialog = false }) {
-                    Text("Close", color = TextSecondary)
+                    Text("बंद करें", color = TextSecondary)
                 }
             }
         )

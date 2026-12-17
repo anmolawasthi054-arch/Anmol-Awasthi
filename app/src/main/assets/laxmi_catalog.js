@@ -1,24 +1,24 @@
-// Laxmi Mobile Shop — Branded Electronics Store, 18+ Repair Brands, 15 Spare Parts & AI Media Scenes (Hindi-English Mix)
+// Laxmi Mobile Shop — Branded Electronics Store, 18+ Repair Brands, 15 Spare Parts (Gramin Hinglish + Cache-Busted Assets)
 
 window.LMS_CATEGORIES = [
-  { id: 'all', name: 'All Gadgets', tag: 'Sab Dekhein', icon: '⚡', image: 'img/hero_showcase.jpg' },
-  { id: 'Audio', name: 'Audio & Buds', tag: 'Shop Now →', icon: '🎧', image: 'img/prod_earbuds.jpg' },
-  { id: 'Smartwatches', name: 'Smartwatches', tag: 'Shop Now →', icon: '⌚', image: 'img/prod_smartwatch.jpg' },
-  { id: 'Phones', name: '5G Phones', tag: 'Shop Now →', icon: '📱', image: 'img/prod_phone.jpg' },
-  { id: 'Accessories', name: 'Accessories', tag: 'Shop Now →', icon: '🔋', image: 'img/prod_charger.jpg' },
-  { id: 'Gaming', name: 'Gaming Gear', tag: 'Shop Now →', icon: '🎮', image: 'img/prod_gaming.jpg' },
-  { id: 'Chargers', name: 'Fast Chargers', tag: 'Shop Now →', icon: '🔌', image: 'img/prod_charger.jpg' }
+  { id: 'all', name: 'सारा सामान', tag: 'सब देखें →', icon: '⚡', image: 'img/hero_showcase.jpg?v=5' },
+  { id: 'Audio', name: 'इयरबड्स व हेडफोन', tag: 'खरीदें →', icon: '🎧', image: 'img/prod_earbuds.jpg?v=5' },
+  { id: 'Smartwatches', name: 'स्मार्ट घड़ी', tag: 'खरीदें →', icon: '⌚', image: 'img/prod_smartwatch.jpg?v=5' },
+  { id: 'Phones', name: 'नए 5G फ़ोन', tag: 'खरीदें →', icon: '📱', image: 'img/prod_phone.jpg?v=5' },
+  { id: 'Accessories', name: 'पावरबैंक व अन्य', tag: 'खरीदें →', icon: '🔋', image: 'img/prod_charger.jpg?v=5' },
+  { id: 'Gaming', name: 'गेमिंग कंट्रोलर', tag: 'खरीदें →', icon: '🎮', image: 'img/prod_gaming.jpg?v=5' },
+  { id: 'Chargers', name: 'तेज़ चार्जर', tag: 'खरीदें →', icon: '🔌', image: 'img/prod_charger.jpg?v=5' }
 ];
 
 window.LMS_DEFAULT_PRODUCTS = [
-  { id: 'P101', category: 'Audio', name: 'boAt Nirvana Studio ANC Headphones', brand: 'boAt', price: 1499, mrp: 2999, badge: '50% OFF', warranty: '1 Year Brand Warranty', stock: 8, svgType: 'headphones', image: 'img/prod_headphones.jpg' },
-  { id: 'P102', category: 'Audio', name: 'AirPods Pro Max TWS Earbuds', brand: 'Apple / OEM', price: 699, mrp: 1599, badge: 'NEW ARRIVAL', warranty: '6 Month Shop Warranty', stock: 14, svgType: 'earbuds', image: 'img/prod_earbuds.jpg' },
-  { id: 'P103', category: 'Smartwatches', name: 'Fire-Boltt AMOLED Calling Watch', brand: 'Fire-Boltt', price: 1299, mrp: 2499, badge: '48% OFF', warranty: '1 Year Brand Warranty', stock: 6, svgType: 'watch', image: 'img/prod_smartwatch.jpg' },
-  { id: 'P104', category: 'Accessories', name: 'Mi 20000mAh 33W Fast Powerbank', brand: 'Xiaomi / Mi', price: 899, mrp: 1699, badge: 'BESTSELLER', warranty: '1 Year Warranty', stock: 10, svgType: 'powerbank', image: 'img/prod_charger.jpg' },
-  { id: 'P105', category: 'Phones', name: 'Samsung Galaxy A16 5G (128GB)', brand: 'Samsung', price: 12999, mrp: 15499, badge: 'EXCHANGE DEAL', warranty: '1 Year Company Warranty', stock: 4, svgType: 'phone', image: 'img/prod_phone.jpg' },
-  { id: 'P106', category: 'Phones', name: 'Redmi Note 13 / 13C 5G Phone', brand: 'Redmi / Xiaomi', price: 9499, mrp: 10999, badge: 'STUDENT PICK', warranty: '1 Year Company Warranty', stock: 5, svgType: 'phone', image: 'img/prod_phone.jpg' },
-  { id: 'P107', category: 'Gaming', name: 'EvoFox Pro Wireless Gaming Controller', brand: 'EvoFox', price: 999, mrp: 1899, badge: 'GAMING PRO', warranty: '6 Month Warranty', stock: 7, svgType: 'gamepad', image: 'img/prod_gaming.jpg' },
-  { id: 'P108', category: 'Chargers', name: 'OnePlus / Realme 33W SuperVOOC Charger', brand: 'Original OEM', price: 349, mrp: 799, badge: '56% OFF', warranty: '6 Month Replacement', stock: 25, svgType: 'charger', image: 'img/prod_charger.jpg' }
+  { id: 'P101', category: 'Audio', name: 'boAt Nirvana ANC हेडफ़ोन (Original)', brand: 'boAt', price: 1499, mrp: 2999, badge: '50% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 8, svgType: 'headphones', image: 'img/prod_headphones.jpg?v=5' },
+  { id: 'P102', category: 'Audio', name: 'AirPods Pro Max TWS इयरबड्स', brand: 'Apple / OEM', price: 699, mrp: 1599, badge: 'नया स्टॉक', warranty: '6 महीने दुकान वारंटी', stock: 14, svgType: 'earbuds', image: 'img/prod_earbuds.jpg?v=5' },
+  { id: 'P103', category: 'Smartwatches', name: 'Fire-Boltt कॉलिंग स्मार्टवॉच', brand: 'Fire-Boltt', price: 1299, mrp: 2499, badge: '48% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 6, svgType: 'watch', image: 'img/prod_smartwatch.jpg?v=5' },
+  { id: 'P104', category: 'Accessories', name: 'Mi 20000mAh 33W पावरबैंक', brand: 'Xiaomi / Mi', price: 899, mrp: 1699, badge: 'बढ़िया मांग', warranty: '1 साल वारंटी', stock: 10, svgType: 'powerbank', image: 'img/prod_charger.jpg?v=5' },
+  { id: 'P105', category: 'Phones', name: 'Samsung Galaxy A16 5G (128GB)', brand: 'Samsung', price: 12999, mrp: 15499, badge: 'एक्सचेंज डील', warranty: '1 साल कंपनी वारंटी', stock: 4, svgType: 'phone', image: 'img/prod_phone.jpg?v=5' },
+  { id: 'P106', category: 'Phones', name: 'Redmi Note 13 / 13C 5G फ़ोन', brand: 'Redmi / Xiaomi', price: 9499, mrp: 10999, badge: 'छात्र पसंद', warranty: '1 साल कंपनी वारंटी', stock: 5, svgType: 'phone', image: 'img/prod_phone.jpg?v=5' },
+  { id: 'P107', category: 'Gaming', name: 'EvoFox वायरलेस गेमिंग रिमोट', brand: 'EvoFox', price: 999, mrp: 1899, badge: 'गेमिंग प्रो', warranty: '6 महीने वारंटी', stock: 7, svgType: 'gamepad', image: 'img/prod_gaming.jpg?v=5' },
+  { id: 'P108', category: 'Chargers', name: '33W SuperVOOC फास्ट चार्जर', brand: 'Original OEM', price: 349, mrp: 799, badge: '56% छूट', warranty: '6 महीने बदली वारंटी', stock: 25, svgType: 'charger', image: 'img/prod_charger.jpg?v=5' }
 ];
 
 window.LMS_REPAIR_BRANDS = [
@@ -43,21 +43,21 @@ window.LMS_REPAIR_BRANDS = [
 ];
 
 window.LMS_SPARE_PARTS = [
-  { id: 'SP01', group: 'Display & Screen', name: 'Display Combo Folder (Original)', price: 1450, note: 'Original / Diamond OLED & IPS clarity', svg: 'display', colors: [] },
-  { id: 'SP02', group: 'Display & Screen', name: 'Front Glass Only (OCA Fitting)', price: 550, note: 'Zero-bubble vacuum OCA lamination', svg: 'glass', colors: [] },
-  { id: 'SP03', group: 'Body & Housing', name: 'Back Cover Panel', price: 420, note: 'Original showroom fitting finish', svg: 'backcover', colors: ['#dc2626', '#2563eb', '#111827'] },
-  { id: 'SP04', group: 'Body & Housing', name: 'Camera Lens Glass', price: 180, note: 'Scratch-proof optical lens ring', svg: 'camlens', colors: [] },
-  { id: 'SP05', group: 'Body & Housing', name: 'Volume / Side Button Set', price: 150, note: 'Strong tactile outer button keys', svg: 'volbtn', colors: ['#111827', '#2563eb'] },
-  { id: 'SP06', group: 'Battery & Power', name: 'Original Battery Replacement', price: 780, note: 'Tested real mAh + 6 month warranty', svg: 'battery', colors: [] },
-  { id: 'SP07', group: 'Battery & Power', name: 'Charging PCB Board (CC Sub-Board)', price: 450, note: 'Fast charging IC + clear mic board', svg: 'pcb', colors: [] },
-  { id: 'SP08', group: 'Camera & Audio', name: 'Front Selfie Camera Module', price: 520, note: 'HD sharp selfie camera sensor', svg: 'camera', colors: [] },
-  { id: 'SP09', group: 'Camera & Audio', name: 'Back Main Camera Module', price: 890, note: 'Primary optical sensor module', svg: 'camera', colors: [] },
-  { id: 'SP10', group: 'Camera & Audio', name: 'Ringer / Loud Speaker Box', price: 280, note: 'Clear crystal loud sound box', svg: 'ringer', colors: [] },
-  { id: 'SP11', group: 'Flex & Internal IC', name: 'Power / Fingerprint Flex Strip', price: 260, note: 'Original power key ribbon flex', svg: 'flex', colors: [] },
-  { id: 'SP12', group: 'Flex & Internal IC', name: 'Dual Sim Tray Holder', price: 140, note: 'Exact color matched sim slot', svg: 'simtray', colors: ['#2563eb', '#dc2626', '#111827'] },
-  { id: 'SP13', group: 'Flex & Internal IC', name: 'LCD Display Connector Flex', price: 380, note: 'Main display data patta', svg: 'flex', colors: [] },
-  { id: 'SP14', group: 'Flex & Internal IC', name: 'Main Board To Sub-Board Flex', price: 390, note: 'Network & charging bridge flex', svg: 'flex', colors: [] },
-  { id: 'SP15', group: 'Flex & Internal IC', name: 'Middle Frame & Micro-IC Repair', price: 650, note: 'CPU/EMMC reballing & dead phone fix', svg: 'ic', colors: [] }
+  { id: 'SP01', group: 'स्क्रीन व डिस्प्ले', name: 'डिस्प्ले कॉम्बो फोल्डर (Original)', price: 1450, note: 'असली चमकदार डिस्प्ले व तेज़ टच क्वालिटी', svg: 'display', colors: [] },
+  { id: 'SP02', group: 'स्क्रीन व डिस्प्ले', name: 'सिर्फ़ ऊपर का ग्लास (OCA फिटिंग)', price: 550, note: 'बबल-फ्री मशीन से असली ग्लास बदली', svg: 'glass', colors: [] },
+  { id: 'SP03', group: 'बॉडी व कवर', name: 'पीछे का बैक पैनल (Back Cover)', price: 420, note: 'शोरूम जैसी नई फिनिशिंग वाला ढक्कन', svg: 'backcover', colors: ['#dc2626', '#2563eb', '#111827'] },
+  { id: 'SP04', group: 'बॉडी व कवर', name: 'कैमरा लेंस ग्लास', price: 180, note: 'साफ़ फ़ोटो के लिए नया कैमरा शीशा', svg: 'camlens', colors: [] },
+  { id: 'SP05', group: 'बॉडी व कवर', name: 'आवाज़ / साइड बटन सेट', price: 150, note: 'मज़बूत वॉल्यूम व पावर बटन', svg: 'volbtn', colors: ['#111827', '#2563eb'] },
+  { id: 'SP06', group: 'बैटरी व चार्जिंग', name: 'असली बैटरी बदली (6 माह गारंटी)', price: 780, note: 'लंबे बैकअप वाली ओरिजिनल बैटरी', svg: 'battery', colors: [] },
+  { id: 'SP07', group: 'बैटरी व चार्जिंग', name: 'चार्जिंग पिन व सब-बोर्ड (CC Board)', price: 450, note: 'फास्ट चार्जिंग पिन व साफ़ माइक बोर्ड', svg: 'pcb', colors: [] },
+  { id: 'SP08', group: 'कैमरा व स्पीकर', name: 'आगे का सेल्फ़ी कैमरा', price: 520, note: 'साफ़ और चमकदार सेल्फ़ी कैमरा', svg: 'camera', colors: [] },
+  { id: 'SP09', group: 'कैमरा व स्पीकर', name: 'पीछे का मेन कैमरा', price: 890, note: 'ओरिजिनल बड़ा कैमरा लेंस', svg: 'camera', colors: [] },
+  { id: 'SP10', group: 'कैमरा व स्पीकर', name: 'रिंगर / लाउड स्पीकर बॉक्स', price: 280, note: 'तेज़ व साफ़ आवाज़ वाला स्पीकर', svg: 'ringer', colors: [] },
+  { id: 'SP11', group: 'पत्ता व अंदरूनी IC', name: 'पावर / फिंगरप्रिंट पत्ता', price: 260, note: 'असली पावर बटन व फिंगर सेंसर पत्ता', svg: 'flex', colors: [] },
+  { id: 'SP12', group: 'पत्ता व अंदरूनी IC', name: 'डुअल सिम ट्रे होल्डर', price: 140, note: 'फ़ोन के रंग से मिलता सिम ट्रे', svg: 'simtray', colors: ['#2563eb', '#dc2626', '#111827'] },
+  { id: 'SP13', group: 'पत्ता व अंदरूनी IC', name: 'डिस्प्ले कनेक्टर पत्ता', price: 380, note: 'मेन स्क्रीन सप्लाई पत्ता', svg: 'flex', colors: [] },
+  { id: 'SP14', group: 'पत्ता व अंदरूनी IC', name: 'मेन बोर्ड से सब-बोर्ड पत्ता', price: 390, note: 'नेटवर्क और चार्जिंग सप्लाई पत्ता', svg: 'flex', colors: [] },
+  { id: 'SP15', group: 'पत्ता व अंदरूनी IC', name: 'डेड फ़ोन / CPU-IC रिपेयरिंग', price: 650, note: 'माइक्रोस्कोप से पानी या बंद फ़ोन चालू करना', svg: 'ic', colors: [] }
 ];
 
 window.lmsProductSvg = function(type) {

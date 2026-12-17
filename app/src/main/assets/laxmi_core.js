@@ -17,74 +17,74 @@
   ];
 
   var DEFAULT_OFFERS = [
-    { id: 'OF1', title: 'Student Club Combo 20% Off', code: 'STUDENT20', desc: 'Display Combo + 11D Tempered Glass + Back Skin par 20% tak Student Discount!', badge: 'Student Special' },
-    { id: 'OF2', title: 'Mobile Exchange Bonus ₹500', code: 'EXCHANGE500', desc: 'Purana phone exchange karke naya 5G phone lene par ₹500 extra exchange bonus!', badge: 'Exchange Offer' },
-    { id: 'OF3', title: '90-Min Express Repair', code: 'EXPRESS90', desc: 'Same-day fast Display & Battery repair ke saath Golden Bank Digital Card free!', badge: 'Express Lab' }
+    { id: 'OF1', title: 'छात्र क्लब कॉम्बो 20% छूट', code: 'STUDENT20', desc: 'डिस्प्ले कॉम्बो + 11D ग्लास + बैक स्किन पर 20% तक छात्र छूट!', badge: 'छात्र खास' },
+    { id: 'OF2', title: 'पुराना फोन बदलें बोनस ₹500', code: 'EXCHANGE500', desc: 'पुराना फोन बदलकर नया 5G फोन लेने पर ₹500 एक्स्ट्रा बोनस!', badge: 'एक्सचेंज ऑफर' },
+    { id: 'OF3', title: '90 मिनट तेज रिपेयरिंग', code: 'EXPRESS90', desc: 'उसी दिन डिस्प्ले व बैटरी रिपेयर के साथ गोल्डन डिजिटल कार्ड फ्री!', badge: 'फास्ट लैब' }
   ];
 
   var DEFAULT_VIDEOS = [
     {
       id: 'V1',
       category: 'Repair Proof',
-      title: 'Live Display Combo Fitting & OCA Lamination Lab',
+      title: 'लाइव डिस्प्ले कॉम्बो फिटिंग व OCA मशीन लैब',
       duration: '00:24',
       views: '4.8K',
-      thumb: 'img/repair_work_1.jpg',
-      desc: 'Dekhein kaise technician Rakesh Yadav bina dust aur zero-bubble ke OCA vacuum machine se original diamond-quality display fitting aur touch testing karte hain. Har repair ke baad Golden QR Warranty Card milta hai.',
+      thumb: 'img/repair_work_1.jpg?v=5',
+      desc: 'देखें कैसे मिस्त्री राकेश यादव बिना धूल और बिना बबल के OCA मशीन से असली क्वालिटी डिस्प्ले फिटिंग और टच जांच करते हैं। हर रिपेयर के बाद गोल्डन QR गारंटी कार्ड मिलता है।',
       scenes: [
-        { img: 'img/repair_work_1.jpg', caption: 'Step 1: Dust-Free Workbench Par Purani Tooti Screen Hatana' },
-        { img: 'img/repair_work_2.jpg', caption: 'Step 2: Motherboard Connector & Flex Strip Ki Safai aur Testing' },
-        { img: 'img/repair_work_3.jpg', caption: 'Step 3: Vacuum OCA Fitting & Touch Brightness Final Quality Check' },
-        { img: 'img/shop_banner.jpg', caption: 'Laxmi Mobile Shop — Lodheshwar Dham Mahadeva Counter Ready!' }
+        { img: 'img/repair_work_1.jpg?v=5', caption: 'स्टेप 1: साफ वर्कबेंच पर पुरानी टूटी स्क्रीन अलग करना' },
+        { img: 'img/repair_work_2.jpg?v=5', caption: 'स्टेप 2: मदरबोर्ड कनेक्टर व पत्ते की सफाई और जांच' },
+        { img: 'img/repair_work_3.jpg?v=5', caption: 'स्टेप 3: OCA मशीन फिटिंग और टच ब्राइटनेस फाइनल टेस्ट' },
+        { img: 'img/shop_banner.jpg?v=5', caption: 'लक्ष्मी मोबाइल शॉप — लोधेश्वर धाम महादेवा काउंटर तैयार!' }
       ]
     },
     {
       id: 'V2',
       category: 'Micro-Soldering',
-      title: 'Charging IC, Network & Dead Phone Motherboard Repair',
+      title: 'चार्जिंग IC, नेटवर्क व बंद फोन मदरबोर्ड रिपेयर',
       duration: '00:24',
       views: '6.2K',
-      thumb: 'img/repair_work_2.jpg',
-      desc: 'Microscope ke neeche SMD micro-soldering aur CPU/PMIC IC reballing ka live workshop demo. Paani gaye hue ya dead phones ka data safe rakhte hue chip-level repair sirf hamari lab mein.',
+      thumb: 'img/repair_work_2.jpg?v=5',
+      desc: 'माइक्रोस्कोप के नीचे बारीक IC सोल्डरिंग और CPU/चार्जिंग IC रिपेयर का लाइव वीडियो। पानी गए या बंद पड़े फोन का डेटा सुरक्षित रखते हुए चिप-लेवल रिपेयर।',
       scenes: [
-        { img: 'img/repair_work_2.jpg', caption: 'Microscope Vision: Short Circuit aur Charging IC Line Check' },
-        { img: 'img/repair_work_3.jpg', caption: 'Precision Hot-Air Rework & Original Charging Sub-Board Fitting' },
-        { img: 'img/repair_work_1.jpg', caption: 'Ampere Meter Par Fast Charging & Network Signal Verification' }
+        { img: 'img/repair_work_2.jpg?v=5', caption: 'माइक्रोस्कोप जांच: शॉर्ट सर्किट और चार्जिंग IC लाइन चेक' },
+        { img: 'img/repair_work_3.jpg?v=5', caption: 'सही हीट गन सोल्डरिंग और असली चार्जिंग बोर्ड फिटिंग' },
+        { img: 'img/repair_work_1.jpg?v=5', caption: 'मीटर पर फास्ट चार्जिंग व नेटवर्क सिग्नल पक्की जांच' }
       ]
     },
     {
       id: 'V3',
       category: 'Unboxing',
-      title: 'Branded ANC Headphones, TWS Buds & Gaming Gear Showcase',
+      title: 'ब्रांडेड हेडफोन, ईयरबड्स व गेमिंग सामान देखें',
       duration: '00:24',
       views: '3.5K',
-      thumb: 'img/hero_showcase.jpg',
-      desc: 'Laxmi Mobile Shop Electronics Store ke branded studio gadgets ka unboxing video: boAt ANC Headphones, AirPods Pro Max TWS, Fire-Boltt AMOLED Watch aur EvoFox Wireless Gaming Controller counter price aur warranty ke saath.',
+      thumb: 'img/hero_showcase.jpg?v=5',
+      desc: 'लक्ष्मी मोबाइल शॉप इलेक्ट्रॉनिक्स स्टोर के असली सामान की अनबॉक्सिंग: boAt ANC हेडफोन, AirPods TWS बड्स, Fire-Boltt स्मार्टवॉच और गेमिंग कंट्रोलर पक्की वारंटी के साथ।',
       scenes: [
-        { img: 'img/hero_showcase.jpg', caption: 'boAt Nirvana Studio ANC Headphones — Deep Bass & 1 Year Warranty' },
-        { img: 'img/prod_earbuds.jpg', caption: 'AirPods Pro Max TWS — Chhota Size, Crystal Clear Sound!' },
-        { img: 'img/prod_smartwatch.jpg', caption: 'Fire-Boltt AMOLED Calling Watch — Bright Display & Metal Build' },
-        { img: 'img/prod_gaming.jpg', caption: 'EvoFox Wireless Gaming Controller — BGMI & Free Fire Pro Control' }
+        { img: 'img/hero_showcase.jpg?v=5', caption: 'boAt स्टूडियो ANC हेडफोन — शानदार आवाज व 1 साल वारंटी' },
+        { img: 'img/prod_earbuds.jpg?v=5', caption: 'AirPods Pro Max TWS — छोटा साइज, दमदार साउंड!' },
+        { img: 'img/prod_smartwatch.jpg?v=5', caption: 'Fire-Boltt AMOLED कॉलिंग वॉच — चमकदार स्क्रीन व मजबूत बॉडी' },
+        { img: 'img/prod_gaming.jpg?v=5', caption: 'EvoFox वायरलेस गेमिंग कंट्रोलर — गेम खेलने का असली मजा' }
       ]
     },
     {
       id: 'V4',
       category: 'AI Guide',
-      title: 'Golden Digital Card, QR Slip Scanner & Mobile Exchange Guide',
+      title: 'गोल्डन डिजिटल कार्ड, QR पर्ची व फोन एक्सचेंज जानकारी',
       duration: '00:20',
       views: '5.4K',
-      thumb: 'img/shop_banner.jpg',
-      desc: 'Online websites aur Laxmi Mobile Shop mein farq: har repair par Golden Bank Digital Card, QR scan par booking/pickup date aur kharch slip, WhatsApp copy aur purane phone par ₹500 extra exchange bonus.',
+      thumb: 'img/shop_banner.jpg?v=5',
+      desc: 'ऑनलाइन साइट और लक्ष्मी मोबाइल शॉप में फर्क: हर काम पर गोल्डन डिजिटल कार्ड, QR स्कैन करने पर बुकिंग/वापसी तारीख और खर्च की पर्ची, WhatsApp कॉपी व पुराने फोन पर ₹500 एक्स्ट्रा बोनस।',
       scenes: [
-        { img: 'img/shop_banner.jpg', caption: 'Laxmi Mobile Shop — Lodheshwar Dham Mahadeva, Barabanki' },
-        { img: 'img/prod_phone.jpg', caption: 'Purana Phone Exchange Karein — Best Price + ₹500 Extra Bonus' },
-        { img: 'img/repair_work_1.jpg', caption: 'QR Verified Golden Card & Scratch Offer Seedha WhatsApp Par!' }
+        { img: 'img/shop_banner.jpg?v=5', caption: 'लक्ष्मी मोबाइल शॉप — लोधेश्वर धाम महादेवा, बाराबंकी' },
+        { img: 'img/banner_exchange.jpg?v=5', caption: 'पुराना फोन बदलें — बढ़िया दाम + ₹500 दुकान बोनस' },
+        { img: 'img/banner_student.jpg?v=5', caption: 'छात्रों को 20% छूट + गोल्डन QR कार्ड सीधे WhatsApp पर!' }
       ]
     }
   ];
 
   var state = {
-    user: { mob: '', name: 'Customer', isStudent: false },
+    user: { mob: '', name: 'ग्राहक', isStudent: false },
     activeCategory: 'all',
     selectedProduct: null,
     selectedBrand: null,
@@ -101,8 +101,53 @@
     ownerTab: 'bookings',
     ownerNewProdPhotoUrl: '',
     ownerPendingVideoFile: null,
-    ownerPendingVideoThumb: ''
+    ownerPendingVideoThumb: '',
+    ownerPendingBookDataUrl: '',
+    ownerPendingBookName: '',
+    pendingBookAction: null
   };
+
+  // ==================== ASSET RECOVERY HELPERS (WEBVIEW + BASE64 FALLBACK) ====================
+  window.lmsResolveAssetUrl = function(src) {
+    var s = String(src || '').trim();
+    if (!s) return 'img/laxmi_logo.jpg?v=5';
+    if (s.indexOf('data:') === 0 || s.indexOf('blob:') === 0 || s.indexOf('http://') === 0 || s.indexOf('https://') === 0) {
+      return s;
+    }
+    return s.indexOf('?') >= 0 ? s : (s + '?v=5');
+  };
+
+  window.lmsFixImg = function(imgEl) {
+    if (!imgEl || imgEl.dataset.fixed === '1') return;
+    var rawSrc = imgEl.getAttribute('src') || '';
+    if (!rawSrc || rawSrc.indexOf('data:') === 0 || rawSrc.indexOf('blob:') === 0) return;
+    var cleanPath = rawSrc.replace(/^https?:\/\/[^/]+\/assets\//i, '').split('?')[0].split('#')[0].replace(/^\/+/, '');
+    if (window.LaxmiNative && typeof window.LaxmiNative.getAssetDataUri === 'function' && cleanPath) {
+      try {
+        var dataUri = window.LaxmiNative.getAssetDataUri(cleanPath);
+        if (dataUri && dataUri.indexOf('data:') === 0) {
+          imgEl.dataset.fixed = '1';
+          imgEl.src = dataUri;
+        }
+      } catch (e) {}
+    }
+  };
+
+  function repairAllDomImages() {
+    var imgs = document.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i];
+      if (!im.dataset.lmsErrWired) {
+        im.dataset.lmsErrWired = '1';
+        im.addEventListener('error', function() {
+          window.lmsFixImg(this);
+        });
+      }
+      if (im.complete && im.naturalWidth === 0 && im.getAttribute('src')) {
+        window.lmsFixImg(im);
+      }
+    }
+  }
 
   // ==================== STORAGE HELPERS (LocalStorage + IndexedDB for Videos/Photos) ====================
   function loadJson(key, fallback) {
@@ -294,6 +339,14 @@
     return loadJson('lms_ledger', []);
   }
 
+  function getPdfBooks() {
+    return loadJson('lms_pdf_books', []);
+  }
+
+  function savePdfBooks(list) {
+    saveJson('lms_pdf_books', Array.isArray(list) ? list : []);
+  }
+
   function loadOtpConfigSnapshot() {
     var cfg = { enabled: true, mode: 'preview', webhookUrl: '', masterOtp: '', resendSeconds: 30 };
     try {
@@ -317,6 +370,7 @@
       videos: getVideos(),
       offers: getOffers(),
       ledger: getLedger(),
+      pdfBooks: getPdfBooks(),
       social: getSocialSettings(),
       otp: loadOtpConfigSnapshot()
     };
@@ -425,6 +479,8 @@
     renderVideosAndSocial();
     renderProfilePage();
     renderOwnerDashboard();
+    setTimeout(repairAllDomImages, 150);
+    setTimeout(repairAllDomImages, 900);
   };
 
   window.goPage = function(pageId, btnEl) {
@@ -452,32 +508,33 @@
     if (pageId === 'videos') renderVideosAndSocial();
     if (pageId === 'owner') renderOwnerDashboard();
     if (pageId === 'store' || pageId === 'home') renderStoreCatalog();
+    setTimeout(repairAllDomImages, 120);
   };
 
   function updateProfileHeader() {
-    var displayName = (!state.user.name || state.user.name === 'Customer') ? 'VIP Customer' : state.user.name;
+    var displayName = (!state.user.name || state.user.name === 'Customer') ? 'VIP ग्राहक' : state.user.name;
     var tail = String(state.user.mob || '8574').replace(/\D/g, '').slice(-4) || '8574';
     var custCode = 'LMS-' + tail;
 
     setText('profName', displayName);
-    setText('profMob', state.user.mob ? ('+91 ' + state.user.mob) : 'Verified Guest');
-    setText('profRoleBadge', state.user.isStudent ? '🎓 Student Pass Active (20% Off)' : '⭐ VIP Store Member');
+    setText('profMob', state.user.mob ? ('+91 ' + state.user.mob) : 'सत्यापित ग्राहक');
+    setText('profRoleBadge', state.user.isStudent ? '🎓 छात्र छूट पास चालू (20% Off)' : '⭐ VIP ग्राहक सदस्य');
     setText('profCustIdBadge', '🆔 ' + custCode);
-    setText('homeUserGreeting', 'Namaste, ' + displayName + ' • Mahadeva, Barabanki');
+    setText('homeUserGreeting', 'नमस्ते ' + displayName + ' • डिजिटल शोरूम व लैब');
 
     var avatarImg = document.getElementById('profAvatarImg');
     var savedAvatar = '';
     try { savedAvatar = localStorage.getItem('lms_customer_avatar') || ''; } catch (e) {}
-    if (avatarImg) avatarImg.src = savedAvatar || 'img/laxmi_logo.jpg';
+    if (avatarImg) avatarImg.src = savedAvatar || 'img/laxmi_logo.jpg?v=5';
 
     var inpName = document.getElementById('repCustName');
     var inpMob = document.getElementById('repCustMob');
-    if (inpName && !inpName.value && displayName !== 'VIP Customer') inpName.value = displayName;
+    if (inpName && !inpName.value && displayName !== 'VIP ग्राहक') inpName.value = displayName;
     if (inpMob && !inpMob.value && state.user.mob) inpMob.value = state.user.mob;
 
     var stName = document.getElementById('stuName');
     var stMob = document.getElementById('stuMob');
-    if (stName && !stName.value && displayName !== 'VIP Customer') stName.value = displayName;
+    if (stName && !stName.value && displayName !== 'VIP ग्राहक') stName.value = displayName;
     if (stMob && !stMob.value && state.user.mob) stMob.value = state.user.mob;
   }
 
@@ -487,7 +544,7 @@
       try { localStorage.setItem('lms_customer_avatar', dataUrl); } catch (e) {}
       var avatarImg = document.getElementById('profAvatarImg');
       if (avatarImg) avatarImg.src = dataUrl;
-      window.showToast('Profile Avatar save ho gaya! Ab yeh Golden Digital Card par bhi dikhega.');
+      window.showToast('आपकी फोटो सेव हो गई! अब यही गोल्डन डिजिटल कार्ड पर भी दिखेगी।');
     });
   };
 
@@ -513,7 +570,7 @@
         ? 'selectHomeCategory(\'' + c.id + '\')'
         : 'setStoreCategory(\'' + c.id + '\')';
       ch += '<button type="button" class="cat-photo-card ' + (isAct ? 'active' : '') + '" onclick="' + clickFn + '">' +
-        '<img class="cat-photo-img" src="' + escapeHtml(c.image || 'img/hero_showcase.jpg') + '" alt="' + escapeHtml(c.name) + '">' +
+        '<img class="cat-photo-img" src="' + escapeHtml(window.lmsResolveAssetUrl(c.image || 'img/hero_showcase.jpg')) + '" alt="' + escapeHtml(c.name) + '" onerror="window.lmsFixImg && window.lmsFixImg(this)">' +
         '<div class="cat-photo-name">' + escapeHtml(c.name) + '</div>' +
         '<div class="cat-photo-tag">' + escapeHtml(c.tag) + '</div>' +
       '</button>';
@@ -544,7 +601,7 @@
       });
 
       if (!filtered.length) {
-        prodWrap.innerHTML = '<div class="em-empty">Is category mein abhi koi product nahi mila — "All Gadgets" tap karein.</div>';
+        prodWrap.innerHTML = '<div class="em-empty">इस कैटेगरी में अभी कोई सामान नहीं मिला — "सब देखें" पर दबाएं।</div>';
         return;
       }
 
@@ -553,25 +610,26 @@
         var item = filtered[j];
         var svgHtml = typeof window.lmsProductSvg === 'function' ? window.lmsProductSvg(item.svgType || 'phone') : '📱';
         var artHtml = item.image
-          ? '<img class="em-prod-photo" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" onerror="this.style.display=\'none\'">'
+          ? '<img class="em-prod-photo" src="' + escapeHtml(window.lmsResolveAssetUrl(item.image)) + '" alt="' + escapeHtml(item.name) + '" onerror="window.lmsFixImg && window.lmsFixImg(this)">'
           : svgHtml;
         var discPct = item.mrp && item.mrp > item.price ? Math.round(((item.mrp - item.price) / item.mrp) * 100) : 0;
         ph += '<div class="em-prod-card" onclick="selectStoreProduct(\'' + escapeHtml(item.id) + '\')">' +
           '<div class="em-prod-top">' +
-            '<span class="em-badge">' + escapeHtml(item.badge || (discPct > 0 ? discPct + '% OFF' : 'IN STOCK')) + '</span>' +
-            '<span class="em-stock">Stock: ' + (item.stock || 5) + '</span>' +
+            '<span class="em-badge">' + escapeHtml(item.badge || (discPct > 0 ? discPct + '% छूट' : 'स्टॉक में')) + '</span>' +
+            '<span class="em-stock">स्टॉक: ' + (item.stock || 5) + '</span>' +
           '</div>' +
           '<div class="em-prod-art">' + artHtml + '</div>' +
-          '<div class="em-prod-brand">' + escapeHtml(item.brand || 'Branded') + '</div>' +
+          '<div class="em-prod-brand">' + escapeHtml(item.brand || 'ब्रांडेड') + '</div>' +
           '<div class="em-prod-title">' + escapeHtml(item.name) + '</div>' +
-          '<div class="em-prod-warr">✓ ' + escapeHtml(item.warranty || 'Shop Warranty') + '</div>' +
+          '<div class="em-prod-warr">✓ ' + escapeHtml(item.warranty || 'दुकान गारंटी') + '</div>' +
           '<div class="em-prod-price-row">' +
             '<div><span class="em-price">₹' + item.price + '</span> ' + (item.mrp ? '<span class="em-mrp">₹' + item.mrp + '</span>' : '') + '</div>' +
-            '<button type="button" class="em-buy-btn">Book →</button>' +
+            '<button type="button" class="em-buy-btn">बुक करें →</button>' +
           '</div>' +
         '</div>';
       }
       prodWrap.innerHTML = ph;
+      setTimeout(repairAllDomImages, 80);
     }
   }
 
@@ -1282,13 +1340,17 @@
     var w = canvas.width;
     var h = canvas.height;
     var v = vpState.currentVideo;
-    var scenes = (v && v.scenes && v.scenes.length) ? v.scenes : [{ img: (v && v.thumb) || 'img/repair_work_1.jpg', caption: (v && v.title) || 'Laxmi Mobile Shop' }];
+    var scenes = (v && v.scenes && v.scenes.length) ? v.scenes : [{ img: (v && v.thumb) || 'img/repair_work_1.jpg?v=5', caption: (v && v.title) || 'लक्ष्मी मोबाइल शॉप' }];
     var count = scenes.length;
     var exact = Math.min(count - 0.0001, Math.max(0, progress01 * count));
     var idx = Math.floor(exact);
     var localT = exact - idx;
 
-    ctx.fillStyle = '#07140E';
+    // Studio Emerald-Gold animated backdrop so canvas is never blank
+    var bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.4, 20, w * 0.5, h * 0.5, w * 0.8);
+    bgGrad.addColorStop(0, '#174E33');
+    bgGrad.addColorStop(1, '#05120C');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
     var imgObj = vpState.loadedImgs[idx];
@@ -1298,31 +1360,52 @@
       var dw = w * scale;
       var dh = h * scale;
       ctx.drawImage(imgObj, (w - dw) / 2 + dx, (h - dh) / 2, dw, dh);
+    } else {
+      // Crisp animated lab pulse emblem while asset loads
+      ctx.strokeStyle = 'rgba(196, 245, 66, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2 - 12, 34 + Math.sin(localT * Math.PI * 2) * 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#F5C542';
+      ctx.font = 'bold 16px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('LAXMI MOBILE SHOP LAB', w / 2, h / 2 - 6);
+      ctx.textAlign = 'left';
     }
 
+    // Diagonal light shine beam
+    var beamX = -100 + localT * (w + 220);
+    var beamGrad = ctx.createLinearGradient(beamX, 0, beamX + 90, h);
+    beamGrad.addColorStop(0, 'rgba(255,255,255,0)');
+    beamGrad.addColorStop(0.5, 'rgba(196,245,66,0.12)');
+    beamGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(0, 0, w, h);
+
     // Subtle Emerald Cinema Gradient & Live Badge
-    var grad = ctx.createLinearGradient(0, h * 0.45, 0, h);
-    grad.addColorStop(0, 'rgba(7,20,14,0.05)');
-    grad.addColorStop(1, 'rgba(7,20,14,0.88)');
+    var grad = ctx.createLinearGradient(0, h * 0.42, 0, h);
+    grad.addColorStop(0, 'rgba(7,20,14,0.06)');
+    grad.addColorStop(1, 'rgba(7,20,14,0.92)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
     // Top Shop Watermark Pill
-    ctx.fillStyle = 'rgba(7,20,14,0.78)';
-    ctx.fillRect(12, 12, 178, 24);
+    ctx.fillStyle = 'rgba(7,20,14,0.82)';
+    ctx.fillRect(12, 12, 198, 24);
     ctx.fillStyle = '#C4F542';
     ctx.font = 'bold 11px Arial, sans-serif';
-    ctx.fillText('● LAXMI AI LAB • SCENE ' + (idx + 1) + '/' + count, 20, 28);
+    ctx.fillText('● लक्ष्मी AI लैब • दृश्य ' + (idx + 1) + '/' + count, 20, 28);
 
     // Bottom Subtitle Banner
     var cap = scenes[idx].caption || '';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 14px Arial, sans-serif';
-    ctx.fillText(cap.slice(0, 54), 14, h - 22);
-    if (cap.length > 54) {
+    ctx.font = 'bold 13.5px Arial, sans-serif';
+    ctx.fillText(cap.slice(0, 52), 14, h - 22);
+    if (cap.length > 52) {
       ctx.font = '12px Arial, sans-serif';
       ctx.fillStyle = '#F5C542';
-      ctx.fillText(cap.slice(54, 108), 14, h - 6);
+      ctx.fillText(cap.slice(52, 104), 14, h - 6);
     }
   }
 
@@ -1343,25 +1426,41 @@
     vpState.rafId = requestAnimationFrame(stepAiVideo);
   }
 
+  function preloadCanvasSceneImage(srcUrl) {
+    var im = new Image();
+    var resolved = window.lmsResolveAssetUrl(srcUrl || 'img/repair_work_1.jpg');
+    im.onerror = function() {
+      if (im.dataset.retried === '1') return;
+      im.dataset.retried = '1';
+      var clean = String(srcUrl || 'img/repair_work_1.jpg').split('?')[0].split('#')[0].replace(/^\/+/, '');
+      if (window.LaxmiNative && typeof window.LaxmiNative.getAssetDataUri === 'function') {
+        try {
+          var uri = window.LaxmiNative.getAssetDataUri(clean);
+          if (uri) im.src = uri;
+        } catch (e) {}
+      }
+    };
+    im.src = resolved;
+    return im;
+  }
+
   function startAiCanvasVideo(v) {
     vpState.currentVideo = v;
     vpState.progress = 0;
     vpState.lastTs = 0;
     vpState.playing = true;
-    var scenes = (v.scenes && v.scenes.length) ? v.scenes : [{ img: v.thumb || 'img/repair_work_1.jpg', caption: v.title }];
+    var scenes = (v.scenes && v.scenes.length) ? v.scenes : [{ img: v.thumb || 'img/repair_work_1.jpg?v=5', caption: v.title }];
     vpState.totalMs = Math.max(12000, scenes.length * 6000);
     vpState.loadedImgs = scenes.map(function(s) {
-      var im = new Image();
-      im.src = s.img || 'img/repair_work_1.jpg';
-      return im;
+      return preloadCanvasSceneImage(s.img || v.thumb || 'img/repair_work_1.jpg');
     });
-    setText('vpPlayPauseBtn', '⏸ Pause');
+    setText('vpPlayPauseBtn', '⏸ रोकें');
     vpState.rafId = requestAnimationFrame(stepAiVideo);
   }
 
   window.toggleVideoPlayPause = function() {
     vpState.playing = !vpState.playing;
-    setText('vpPlayPauseBtn', vpState.playing ? '⏸ Pause' : '▶ Play');
+    setText('vpPlayPauseBtn', vpState.playing ? '⏸ रोकें' : '▶ चलाएं');
     if (vpState.playing) {
       vpState.lastTs = 0;
       vpState.rafId = requestAnimationFrame(stepAiVideo);
@@ -1379,9 +1478,9 @@
     if (!v) return;
     if (window.LaxmiNative && typeof window.LaxmiNative.speakWelcome === 'function') {
       window.LaxmiNative.speakWelcome(v.title + '. ' + v.desc);
-      window.showToast('AI Voice Narration shuru ho gaya!');
+      window.showToast('AI आवाज में वीडियो जानकारी चल रही है!');
     } else {
-      window.showToast('Voice playback Android app ke andar chalti hai.');
+      window.showToast('आवाज Android ऐप के अंदर चलती है।');
     }
   };
 
@@ -1394,7 +1493,11 @@
     var v = getVideos().find(function(x) { return x.id === videoId; });
     if (!v) return;
     if (v.url && /^https?:\/\//i.test(v.url) && !v.mediaBlobKey) {
-      window.location.href = v.url;
+      if (window.LaxmiNative && typeof window.LaxmiNative.openExternalUrl === 'function') {
+        window.LaxmiNative.openExternalUrl(v.url);
+      } else {
+        window.location.href = v.url;
+      }
       return;
     }
 
@@ -1403,7 +1506,7 @@
     if (!modal) return;
     setText('vpTitle', v.title);
     setText('vpCategory', v.category + ' • ' + (v.duration || 'HD'));
-    setText('vpDesc', v.desc || 'Laxmi Mobile Shop — Genuine Video Showcase');
+    setText('vpDesc', v.desc || 'लक्ष्मी मोबाइल शॉप — असली काम का वीडियो');
 
     var canvasEl = document.getElementById('vpCanvasPlayer');
     var vidEl = document.getElementById('vpVideoEl');
@@ -1417,6 +1520,13 @@
           if (canvasEl) canvasEl.style.display = 'none';
           if (aiCtrl) aiCtrl.style.display = 'none';
           vidEl.style.display = 'block';
+          vidEl.onerror = function() {
+            vidEl.style.display = 'none';
+            if (canvasEl) canvasEl.style.display = 'block';
+            if (aiCtrl) aiCtrl.style.display = 'flex';
+            startAiCanvasVideo(v);
+            window.showToast('वीडियो फाइल AI प्लेयर में चल रही है।');
+          };
           var objUrl = URL.createObjectURL(blob);
           vpState.activeBlobUrl = objUrl;
           vidEl.src = objUrl;
@@ -1448,11 +1558,11 @@
     var listWrap = document.getElementById('videos-container');
 
     var cats = [
-      { id: 'All', lbl: 'All Videos' },
-      { id: 'Repair Proof', lbl: 'Repair Proof' },
-      { id: 'Micro-Soldering', lbl: 'Micro-Soldering' },
-      { id: 'Unboxing', lbl: 'Unboxing' },
-      { id: 'AI Guide', lbl: 'AI Guide' }
+      { id: 'All', lbl: 'सभी वीडियो' },
+      { id: 'Repair Proof', lbl: 'रिपेयर सबूत' },
+      { id: 'Micro-Soldering', lbl: 'IC सोल्डरिंग' },
+      { id: 'Unboxing', lbl: 'सामान अनबॉक्सिंग' },
+      { id: 'AI Guide', lbl: 'AI जानकारी' }
     ];
     if (filterWrap) {
       var ch = '';
@@ -1468,23 +1578,24 @@
       var vh = '';
       for (var j = 0; j < shown.length; j++) {
         var v = shown[j];
-        var thumbSrc = v.thumb || 'img/repair_work_1.jpg';
+        var thumbSrc = window.lmsResolveAssetUrl(v.thumb || 'img/repair_work_1.jpg');
         vh += '<div class="vid-card" onclick="openVideoPreview(\'' + escapeHtml(v.id) + '\')">' +
           '<div class="vid-thumb">' +
-            '<img src="' + escapeHtml(thumbSrc) + '" alt="' + escapeHtml(v.title) + '" class="vid-thumb-img">' +
+            '<img src="' + escapeHtml(thumbSrc) + '" alt="' + escapeHtml(v.title) + '" class="vid-thumb-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">' +
             '<div class="vid-thumb-scrim"></div>' +
             '<div class="vid-play">▶</div>' +
-            '<span class="vid-tag">' + escapeHtml(v.category) + (v.mediaBlobKey ? ' • Owner Video' : ' • AI Playable') + '</span>' +
+            '<span class="vid-tag">' + escapeHtml(v.category) + (v.mediaBlobKey ? ' • दुकानदार वीडियो' : ' • AI वीडियो') + '</span>' +
             '<span class="vid-dur">' + escapeHtml(v.duration || '00:24') + '</span>' +
           '</div>' +
           '<div class="vid-body">' +
             '<div class="vid-title">' + escapeHtml(v.title) + '</div>' +
             '<div class="vid-desc">' + escapeHtml(v.desc) + '</div>' +
-            '<div class="vid-meta">▶ Play Now • 👁️ ' + escapeHtml(v.views || 'New') + ' views</div>' +
+            '<div class="vid-meta">▶ अभी चलाएं • 👁️ ' + escapeHtml(v.views || 'नया') + ' बार देखा गया</div>' +
           '</div>' +
         '</div>';
       }
-      listWrap.innerHTML = vh || '<div class="hint">Is category mein abhi koi video nahi hai.</div>';
+      listWrap.innerHTML = vh || '<div class="hint">इस कैटेगरी में अभी कोई वीडियो नहीं है।</div>';
+      setTimeout(repairAllDomImages, 80);
     }
 
     renderSocialAccounts();
@@ -1794,13 +1905,17 @@
       }
     }
 
-    // Tab 5: Live Store Product Editor + Video Manager
+    // Tab 4: PIN-Locked PDF Book Locker
+    renderOwnerBookLocker();
+
+    // Tab 5 & 6: Live Store Product Editor + Video Manager
     renderOwnerWorkspacePanel();
     renderOwnerCatalogEditor();
     renderOwnerVideoManager();
 
     renderAccountingSummary(bookings, ledger);
     loadOwnerOtpSettings();
+    setTimeout(repairAllDomImages, 80);
   }
 
   function renderOwnerCatalogEditor() {
@@ -1813,7 +1928,7 @@
       var pid = p.id;
       h += '<div class="booking-item">' +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">' +
-          '<img src="' + escapeHtml(p.image || 'img/prod_phone.jpg') + '" alt="" style="width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--border-soft);">' +
+          '<img src="' + escapeHtml(window.lmsResolveAssetUrl(p.image || 'img/prod_phone.jpg')) + '" alt="" style="width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--border-soft);" onerror="window.lmsFixImg && window.lmsFixImg(this)">' +
           '<div style="flex:1;min-width:0;">' +
             '<div style="font-size:10px;color:var(--lime);font-weight:800;">ID: ' + escapeHtml(pid) + ' • ' + escapeHtml(p.category) + '</div>' +
             '<input type="text" id="ed-name-' + escapeHtml(pid) + '" value="' + escapeHtml(p.name) + '" style="width:100%;padding:6px;border-radius:7px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:11.5px;margin-top:2px;">' +
@@ -2245,27 +2360,27 @@
 
     if (info.linked) {
       if (badgeEl) {
-        badgeEl.textContent = '✅ Google Sheet Linked';
+        badgeEl.textContent = '✅ Google Sheet लिंक्ड है';
         badgeEl.style.background = 'rgba(34,197,94,0.22)';
         badgeEl.style.color = '#86EFAC';
       }
       if (metaEl) {
-        metaEl.innerHTML = '📁 <b>Drive Folder:</b> Laxmi Mobile Shop - Master Data<br>' +
-          '📊 <b>Linked Sheet:</b> ' + escapeHtml(info.sheetName || 'Master Database') +
+        metaEl.innerHTML = '📁 <b>ड्राइव फोल्डर:</b> Laxmi Mobile Shop - Master Data<br>' +
+          '📊 <b>लिंक्ड शीट:</b> ' + escapeHtml(info.sheetName || 'Master Database') +
           ' <span style="color:var(--lime);">(' + escapeHtml(String(info.sheetId || '').slice(0, 14)) + '...)</span><br>' +
-          '🕒 <b>Last Saved:</b> ' + escapeHtml(info.lastSyncAt || 'Abhi save karein');
+          '🕒 <b>आखिरी सेव:</b> ' + escapeHtml(info.lastSyncAt || 'अभी सेव करें');
       }
       if (quickRow) quickRow.style.display = 'grid';
       if (folderBtn) folderBtn.style.display = info.folderUrl ? 'block' : 'none';
       if (sheetBtn) sheetBtn.style.display = info.sheetUrl ? 'block' : 'none';
     } else {
       if (badgeEl) {
-        badgeEl.textContent = '⚪ Link Nahi Hai';
+        badgeEl.textContent = '⚪ अभी लिंक नहीं है';
         badgeEl.style.background = 'rgba(245,197,66,0.16)';
         badgeEl.style.color = 'var(--gold)';
       }
       if (metaEl) {
-        metaEl.textContent = 'Gemini AI ki madad se aapke Google Drive mein naya folder aur 8-tab Master Google Sheet banayein jahan Bookings, Cards, Students, Store, Videos, Offers aur Hisab sab alag-alag columns mein save hoga.';
+        metaEl.textContent = 'Gemini AI की मदद से अपने Google Drive में नया फोल्डर और 9-tab Master Google Sheet बनाएं — जहां बुकिंग, कार्ड, छात्र, सामान, वीडियो, ऑफर, हिसाब और PDF बुक लॉकर सब अलग कॉलम में सेव होगा।';
       }
       if (quickRow) quickRow.style.display = 'none';
     }
@@ -2273,7 +2388,7 @@
     if (aiEl) {
       if (info.aiSummary) {
         aiEl.style.display = 'block';
-        aiEl.innerHTML = '🤖 <b>Gemini AI Business Note:</b> ' + escapeHtml(info.aiSummary);
+        aiEl.innerHTML = '🤖 <b>Gemini AI दुकान रिपोर्ट:</b> ' + escapeHtml(info.aiSummary);
       } else {
         aiEl.style.display = 'none';
       }
@@ -2284,13 +2399,13 @@
     var payload = collectMasterAppPayload();
     var metaEl = document.getElementById('wsLinkedMeta');
     if (metaEl) {
-      metaEl.textContent = '🤖 Gemini AI + Google Drive Folder & 8-tab Master Sheet ban raha hai...';
+      metaEl.textContent = '🤖 Gemini AI + Google Drive फोल्डर व 9-tab Master Sheet बन रही है...';
     }
     if (window.LaxmiNative && typeof window.LaxmiNative.setupDriveAndSheet === 'function') {
       window.LaxmiNative.setupDriveAndSheet(JSON.stringify(payload));
-      window.showToast('Google Account allow karein — Folder aur Master Sheet ban rahi hai...');
+      window.showToast('Google खाता चुनें — फोल्डर और Master Sheet बन रही है...');
     } else {
-      window.showToast('Google Drive sync Android app ke andar chalta hai.', true);
+      window.showToast('Google Drive सेव Android ऐप के अंदर चलता है।', true);
     }
   };
 
@@ -2300,25 +2415,35 @@
     var info = getLinkedWorkspaceInfo();
     var metaEl = document.getElementById('wsLinkedMeta');
     if (metaEl) {
-      metaEl.textContent = '💾 Google Sheet mein sabhi 8 tabs ka data save ho raha hai...';
+      metaEl.textContent = '💾 Google Sheet में सभी 9 टैब का डेटा सेव हो रहा है...';
     }
     if (window.LaxmiNative) {
       if (info.linked && typeof window.LaxmiNative.saveAllToLinkedSheet === 'function') {
         window.LaxmiNative.saveAllToLinkedSheet(JSON.stringify(payload));
-        window.showToast('Linked Google Sheet mein data save ho raha hai...');
+        window.showToast('लिंक्ड Google Sheet में डेटा सेव हो रहा है...');
         return;
       }
       if (typeof window.LaxmiNative.setupDriveAndSheet === 'function') {
         window.LaxmiNative.setupDriveAndSheet(JSON.stringify(payload));
-        window.showToast('Pehli baar Drive Folder + Master Sheet banakar save kar rahe hain...');
+        window.showToast('पहली बार Drive फोल्डर व Master Sheet बनाकर सेव कर रहे हैं...');
         return;
       }
     }
-    window.showToast('Google Sheet sync Android app ke andar chalta hai.', true);
+    window.showToast('Google Sheet सेव Android ऐप के अंदर चलता है।', true);
   };
 
   window.syncAllToGoogleSheet = function() {
     window.saveAllToGoogleSheetDirect();
+  };
+
+  window.exportMasterCsvFallback = function() {
+    var payload = collectMasterAppPayload();
+    if (window.LaxmiNative && typeof window.LaxmiNative.exportCsvSheet === 'function') {
+      window.LaxmiNative.exportCsvSheet(JSON.stringify(payload));
+      window.showToast('CSV शीट तैयार हो गई — Google Sheets या Drive में सेव करें!');
+    } else {
+      window.showToast('CSV Export Android ऐप के अंदर चलता है।', true);
+    }
   };
 
   window.onNativeSheetSyncResult = function(jsonStr) {
@@ -2327,7 +2452,7 @@
     if (!res) return;
     renderOwnerWorkspacePanel(res.info || null);
     if (!res.silentAuto) {
-      window.showToast(res.message || (res.ok ? 'Google Sheet save ho gaya!' : 'Sheet sync fail hua.'), !res.ok);
+      window.showToast(res.message || (res.ok ? 'Google Sheet सेव हो गया!' : 'Sheet सेव में समस्या आई — CSV Export इस्तेमाल करें।'), !res.ok);
     }
   };
 
@@ -2335,13 +2460,13 @@
     if (window.LaxmiNative && typeof window.LaxmiNative.setSheetAutoSync === 'function') {
       window.LaxmiNative.setSheetAutoSync(Boolean(enabled));
     }
-    window.showToast(enabled ? 'Auto Google Sheet Sync chalu hai!' : 'Auto Google Sheet Sync band kiya gaya.');
+    window.showToast(enabled ? 'ऑटो Google Sheet सेव चालू है!' : 'ऑटो Google Sheet सेव बंद किया गया।');
   };
 
   window.linkManualGoogleSheet = function() {
     var raw = getVal('wsManualSheetInput');
     if (!raw) {
-      window.showToast('Kripya Google Sheet URL ya ID paste karein!', true);
+      window.showToast('कृपया Google Sheet लिंक या ID डालें!', true);
       return;
     }
     if (window.LaxmiNative && typeof window.LaxmiNative.linkExistingSheetId === 'function') {
@@ -2350,12 +2475,12 @@
         if (res && res.ok) {
           setVal('wsManualSheetInput', '');
           renderOwnerWorkspacePanel(res);
-          window.showToast(res.message || 'Google Sheet Owner Page se link ho gayi!');
+          window.showToast(res.message || 'Google Sheet दुकानदार पेज से जुड़ गई!');
         } else {
-          window.showToast((res && res.message) || 'Sahi Sheet URL ya ID dalein.', true);
+          window.showToast((res && res.message) || 'सही Sheet लिंक या ID डालें।', true);
         }
       } catch (e) {
-        window.showToast('Sheet link karne mein error aaya.', true);
+        window.showToast('Sheet लिंक करने में दिक्कत आई।', true);
       }
     }
   };
@@ -2365,7 +2490,7 @@
     if (info.folderUrl && window.LaxmiNative && typeof window.LaxmiNative.openExternalUrl === 'function') {
       window.LaxmiNative.openExternalUrl(info.folderUrl);
     } else {
-      window.showToast('Pehle Drive Folder + Master Sheet banayein.', true);
+      window.showToast('पहले Drive फोल्डर + Master Sheet बनाएं।', true);
     }
   };
 
@@ -2374,9 +2499,254 @@
     if (info.sheetUrl && window.LaxmiNative && typeof window.LaxmiNative.openExternalUrl === 'function') {
       window.LaxmiNative.openExternalUrl(info.sheetUrl);
     } else {
-      window.showToast('Abhi koi Google Sheet linked nahi hai.', true);
+      window.showToast('अभी कोई Google Sheet जुड़ी नहीं है।', true);
     }
   };
+
+  // ==================== 8. PIN-LOCKED PDF BOOK LOCKER (GOOGLE DRIVE PDF VAULT) ====================
+  window.handleOwnerBookPdfSelect = function(inputEl) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+    var f = inputEl.files[0];
+    if (f.size > 12 * 1024 * 1024) {
+      window.showToast('कृपया 12 MB से छोटी PDF चुनें (या Google Drive लिंक डालें)।', true);
+      return;
+    }
+    setText('ownBookFileStatus', '⏳ PDF पढ़ा जा रहा है...');
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      state.ownerPendingBookDataUrl = ev.target.result || '';
+      state.ownerPendingBookName = f.name || 'laxmi_book.pdf';
+      setText('ownBookFileStatus', '✓ PDF तैयार: ' + state.ownerPendingBookName);
+    };
+    reader.onerror = function() {
+      setText('ownBookFileStatus', '⚠️ PDF पढ़ा नहीं जा सका — फिर से चुनें');
+    };
+    reader.readAsDataURL(f);
+  };
+
+  window.addOwnerPdfBook = function() {
+    var title = getVal('ownBookTitle');
+    var cat = getVal('ownBookCat') || 'Repair Guide';
+    var driveUrl = getVal('ownBookDriveUrl');
+    var notes = getVal('ownBookNotes');
+    var lockedChk = document.getElementById('ownBookLockedChk');
+    var locked = lockedChk ? lockedChk.checked : true;
+
+    if (!title) {
+      window.showToast('कृपया बुक या PDF का नाम लिखें!', true);
+      return;
+    }
+    if (!driveUrl && !state.ownerPendingBookDataUrl) {
+      window.showToast('कृपया Google Drive PDF लिंक डालें या फोन से PDF चुनें!', true);
+      return;
+    }
+
+    var bookId = 'BK-' + String(Date.now()).slice(-6);
+    var hasLocalPdf = Boolean(state.ownerPendingBookDataUrl);
+    var rec = {
+      id: bookId,
+      title: title,
+      category: cat,
+      driveUrl: driveUrl,
+      fileName: state.ownerPendingBookName || (title.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf'),
+      mediaBlobKey: hasLocalPdf ? ('book_' + bookId) : '',
+      locked: locked,
+      notes: notes,
+      addedAt: new Date().toLocaleString('en-IN')
+    };
+
+    function finishBookSave() {
+      var list = getPdfBooks();
+      list.unshift(rec);
+      savePdfBooks(list);
+      state.ownerPendingBookDataUrl = '';
+      state.ownerPendingBookName = '';
+      setVal('ownBookTitle', '');
+      setVal('ownBookDriveUrl', '');
+      setVal('ownBookNotes', '');
+      setText('ownBookFileStatus', 'दबाकर अपने फोन से PDF चुनें (12 MB तक)');
+      renderOwnerBookLocker();
+      window.scheduleAutoSheetSync();
+      window.showToast('📚 PDF बुक लॉकर में सुरक्षित सेव हो गई!');
+    }
+
+    if (hasLocalPdf) {
+      putMediaBlob(rec.mediaBlobKey, state.ownerPendingBookDataUrl, function() {
+        finishBookSave();
+      });
+    } else {
+      finishBookSave();
+    }
+  };
+
+  function requestBookActionWithPin(bookId, actionType) {
+    var list = getPdfBooks();
+    var b = list.find(function(x) { return x.id === bookId; });
+    if (!b) return;
+    if (!b.locked) {
+      executeBookAction(b, actionType);
+      return;
+    }
+    state.pendingBookAction = { bookId: bookId, actionType: actionType };
+    setVal('bookPinInput', '');
+    setText('bookPinModalSubtitle', '"' + (b.title || 'PDF Book') + '" खोलने के लिए अपना गुप्त Owner PIN डालें:');
+    var modal = document.getElementById('bookPinUnlockModal');
+    if (modal) modal.classList.add('show');
+    var pinInput = document.getElementById('bookPinInput');
+    if (pinInput) setTimeout(function() { pinInput.focus(); }, 100);
+  }
+
+  window.closeBookPinModal = function() {
+    state.pendingBookAction = null;
+    setVal('bookPinInput', '');
+    var modal = document.getElementById('bookPinUnlockModal');
+    if (modal) modal.classList.remove('show');
+  };
+
+  window.confirmBookPinUnlock = function() {
+    var entered = getVal('bookPinInput');
+    var expected = resolveSecretOwnerPin();
+    if (!entered || entered !== expected) {
+      window.showToast('गलत PIN! कृपया अपना सही गुप्त Owner PIN डालें।', true);
+      return;
+    }
+    var pending = state.pendingBookAction;
+    window.closeBookPinModal();
+    if (!pending) return;
+    var b = getPdfBooks().find(function(x) { return x.id === pending.bookId; });
+    if (b) executeBookAction(b, pending.actionType);
+  };
+
+  function executeBookAction(b, actionType) {
+    if (actionType === 'toggleLock') {
+      var list = getPdfBooks();
+      var idx = list.findIndex(function(x) { return x.id === b.id; });
+      if (idx >= 0) {
+        list[idx].locked = !list[idx].locked;
+        savePdfBooks(list);
+        renderOwnerBookLocker();
+        window.scheduleAutoSheetSync();
+        window.showToast(list[idx].locked ? '🔐 PDF बुक लॉक कर दी गई!' : '🔓 PDF बुक अनलॉक हो गई!');
+      }
+      return;
+    }
+    if (actionType === 'open') {
+      if (b.driveUrl && /^https?:\/\//i.test(b.driveUrl)) {
+        if (window.LaxmiNative && typeof window.LaxmiNative.openExternalUrl === 'function') {
+          window.LaxmiNative.openExternalUrl(b.driveUrl);
+        } else {
+          window.location.href = b.driveUrl;
+        }
+        return;
+      }
+      if (b.mediaBlobKey) {
+        getMediaBlob(b.mediaBlobKey, function(dataUrl) {
+          if (dataUrl && window.LaxmiNative && typeof window.LaxmiNative.openLocalPdfBase64 === 'function') {
+            window.LaxmiNative.openLocalPdfBase64(dataUrl, b.fileName || 'book.pdf');
+          } else {
+            window.showToast('PDF फाइल नहीं मिली — Google Drive लिंक जोड़ें।', true);
+          }
+        });
+      }
+      return;
+    }
+    if (actionType === 'share') {
+      if (b.mediaBlobKey) {
+        getMediaBlob(b.mediaBlobKey, function(dataUrl) {
+          if (dataUrl && window.LaxmiNative && typeof window.LaxmiNative.sharePdfFile === 'function') {
+            window.LaxmiNative.sharePdfFile(dataUrl, b.fileName || 'book.pdf');
+          } else if (b.driveUrl) {
+            window.openWhatsAppChat('📚 ' + b.title + '\n' + b.driveUrl);
+          }
+        });
+      } else if (b.driveUrl) {
+        window.openWhatsAppChat('📚 ' + b.title + '\n' + b.driveUrl);
+      }
+      return;
+    }
+    if (actionType === 'uploadDrive') {
+      if (!b.mediaBlobKey) {
+        window.showToast('Drive पर चढ़ाने के लिए फोन से PDF चुनें (यह बुक पहले से लिंक है)।', true);
+        return;
+      }
+      getMediaBlob(b.mediaBlobKey, function(dataUrl) {
+        if (!dataUrl) {
+          window.showToast('PDF डेटा नहीं मिला!', true);
+          return;
+        }
+        if (window.LaxmiNative && typeof window.LaxmiNative.uploadPdfToDrive === 'function') {
+          window.LaxmiNative.uploadPdfToDrive(b.id, b.fileName || 'book.pdf', dataUrl);
+          window.showToast('☁️ PDF Google Drive फोल्डर में अपलोड हो रही है...');
+        } else {
+          window.showToast('Drive अपलोड Android ऐप के अंदर चलता है।', true);
+        }
+      });
+    }
+  }
+
+  window.openLockedPdfBook = function(bookId) { requestBookActionWithPin(bookId, 'open'); };
+  window.shareLockedBookPdf = function(bookId) { requestBookActionWithPin(bookId, 'share'); };
+  window.uploadBookToGoogleDrive = function(bookId) { requestBookActionWithPin(bookId, 'uploadDrive'); };
+  window.toggleBookPinLock = function(bookId) { requestBookActionWithPin(bookId, 'toggleLock'); };
+
+  window.deleteOwnerPdfBook = function(bookId) {
+    var list = getPdfBooks();
+    var found = list.find(function(x) { return x.id === bookId; });
+    if (found && found.mediaBlobKey) deleteMediaBlob(found.mediaBlobKey);
+    list = list.filter(function(x) { return x.id !== bookId; });
+    savePdfBooks(list);
+    renderOwnerBookLocker();
+    window.scheduleAutoSheetSync();
+    window.showToast('PDF बुक लॉकर से हटा दी गई।');
+  };
+
+  window.onNativePdfDriveResult = function(jsonStr) {
+    var res = null;
+    try { res = JSON.parse(jsonStr); } catch (e) {}
+    if (!res) return;
+    if (res.ok && res.bookId && res.driveUrl) {
+      var list = getPdfBooks();
+      var idx = list.findIndex(function(x) { return x.id === res.bookId; });
+      if (idx >= 0) {
+        list[idx].driveUrl = res.driveUrl;
+        savePdfBooks(list);
+        renderOwnerBookLocker();
+        window.scheduleAutoSheetSync();
+      }
+    }
+    window.showToast(res.message || (res.ok ? 'PDF Google Drive में सेव हो गई!' : 'Drive अपलोड नहीं हो पाया — Share बटन इस्तेमाल करें।'), !res.ok);
+  };
+
+  function renderOwnerBookLocker() {
+    var wrap = document.getElementById('ownerBookLockerList');
+    if (!wrap) return;
+    var books = getPdfBooks();
+    if (!books.length) {
+      wrap.innerHTML = '<div class="hint">अभी कोई PDF बुक लॉकर में सेव नहीं है। ऊपर अपनी Google Drive PDF लिंक या फोन की PDF जोड़ें!</div>';
+      return;
+    }
+    var bh = '';
+    for (var i = 0; i < books.length; i++) {
+      var b = books[i];
+      bh += '<div class="booking-item" style="border-color:' + (b.locked ? 'var(--gold)' : 'var(--border-soft)') + ';">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+          '<b style="color:var(--gold);">' + (b.locked ? '🔒 ' : '📖 ') + escapeHtml(b.title) + '</b>' +
+          '<span class="st-badge ' + (b.locked ? 'st-prog' : 'st-done') + '">' + (b.locked ? 'PIN Locked' : 'Unlocked') + '</span>' +
+        '</div>' +
+        '<div style="color:#CBD5E1;font-size:10.5px;margin:3px 0;">📂 ' + escapeHtml(b.category) + ' • 📅 ' + escapeHtml(b.addedAt || '') + '</div>' +
+        (b.notes ? '<div style="color:#94A3B8;font-size:10px;margin-bottom:4px;">📝 ' + escapeHtml(b.notes) + '</div>' : '') +
+        (b.driveUrl ? '<div style="color:var(--lime);font-size:10px;margin-bottom:5px;">☁️ Google Drive से जुड़ी है</div>' : '<div style="color:#F5C542;font-size:10px;margin-bottom:5px;">📱 फोन PDF लॉकर में सेव है</div>') +
+        '<div class="own-action-row">' +
+          '<button type="button" class="chip-gold" onclick="openLockedPdfBook(\'' + escapeHtml(b.id) + '\')">📖 खोलें</button>' +
+          (b.mediaBlobKey ? '<button type="button" class="chip-lime" onclick="uploadBookToGoogleDrive(\'' + escapeHtml(b.id) + '\')">☁️ Drive पर डालें</button>' : '') +
+          '<button type="button" class="chip-dark" onclick="shareLockedBookPdf(\'' + escapeHtml(b.id) + '\')">📤 शेयर</button>' +
+          '<button type="button" class="chip-dark" onclick="toggleBookPinLock(\'' + escapeHtml(b.id) + '\')">' + (b.locked ? '🔓 अनलॉक' : '🔐 लॉक') + '</button>' +
+          '<button type="button" class="btn-red" onclick="deleteOwnerPdfBook(\'' + escapeHtml(b.id) + '\')">🗑 हटाएं</button>' +
+        '</div>' +
+      '</div>';
+    }
+    wrap.innerHTML = bh;
+  }
 
   // Expose live render helpers for laxmi_digital_card.js cross-calls
   window.renderProfilePage = renderProfilePage;

@@ -1,16 +1,19 @@
 package com.example.drive
 
 import android.content.Context
+import android.util.Base64
 import android.util.Log
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -26,6 +29,14 @@ data class WorkspaceSyncResult(
     val sheetName: String = "",
     val rowsSynced: Int = 0,
     val aiSummary: String = "",
+)
+
+data class DrivePdfUploadResult(
+    val ok: Boolean,
+    val message: String,
+    val fileId: String = "",
+    val webViewLink: String = "",
+    val folderUrl: String = "",
 )
 
 object LaxmiGoogleWorkspaceManager {
@@ -45,15 +56,19 @@ object LaxmiGoogleWorkspaceManager {
     const val SCOPE_SPREADSHEETS = "https://www.googleapis.com/auth/spreadsheets"
 
     private const val DRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
+    private const val DRIVE_UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
     private const val SHEETS_BASE_URL = "https://sheets.googleapis.com/v4/spreadsheets"
 
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
+    private val PDF_MEDIA = "application/pdf".toMediaType()
 
     private val httpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(25, TimeUnit.SECONDS)
-            .writeTimeout(25, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(true)
             .build()
     }
 
@@ -66,6 +81,7 @@ object LaxmiGoogleWorkspaceManager {
         "Offers_Coupons",
         "Accounts_Ledger",
         "Settings_Links",
+        "PDF_Book_Locker",
     )
 
     fun getLinkedInfo(context: Context): JSONObject {
@@ -166,7 +182,7 @@ object LaxmiGoogleWorkspaceManager {
 
             WorkspaceSyncResult(
                 ok = true,
-                message = "Drive Folder + Master Google Sheet mein sabhi columns aur $rowsSynced rows save ho gaye!",
+                message = "Drive Folder + 9-tab Master Google Sheet mein $rowsSynced rows save ho gaye!",
                 folderId = folderId,
                 folderUrl = folderUrl,
                 sheetId = sheetId,
@@ -181,6 +197,226 @@ object LaxmiGoogleWorkspaceManager {
                 ok = false,
                 message = e.localizedMessage ?: "Google Drive / Sheet sync fail hua.",
             )
+        }
+    }
+
+    suspend fun uploadPdfToDriveFolder(
+        context: Context,
+        accessToken: String,
+        base64DataUrl: String,
+        fileName: String,
+    ): DrivePdfUploadResult = withContext(Dispatchers.IO) {
+        try {
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            var folderId = prefs.getString(KEY_FOLDER_ID, "").orEmpty()
+            var folderUrl = prefs.getString(KEY_FOLDER_URL, "").orEmpty()
+            if (folderId.isBlank()) {
+                val createdFolder = createDriveFolder(accessToken, "Laxmi Mobile Shop - Master Data")
+                folderId = createdFolder.first
+                folderUrl = createdFolder.second
+                prefs.edit {
+                    putString(KEY_FOLDER_ID, folderId)
+                    putString(KEY_FOLDER_URL, folderUrl)
+                }
+            }
+
+            val bytes = decodeBase64Bytes(base64DataUrl)
+                ?: return@withContext DrivePdfUploadResult(
+                    ok = false,
+                    message = "PDF file read nahi ho payi — kripya dubara chunein."
+                )
+
+            val cleanName = fileName.trim().ifBlank { "Laxmi_Shop_Book.pdf" }
+                .let { if (it.lowercase(Locale.ROOT).endsWith(".pdf")) it else "$it.pdf" }
+
+            val metadata = JSONObject().apply {
+                put("name", cleanName)
+                put("mimeType", "application/pdf")
+                if (folderId.isNotBlank()) {
+                    put("parents", JSONArray().put(folderId))
+                }
+            }
+
+            val multipartBody = MultipartBody.Builder("laxmi_pdf_boundary_${System.currentTimeMillis()}")
+                .setType("multipart/related".toMediaType())
+                .addPart(metadata.toString().toRequestBody(JSON_MEDIA))
+                .addPart(bytes.toRequestBody(PDF_MEDIA))
+                .build()
+
+            val request = Request.Builder()
+                .url("$DRIVE_UPLOAD_URL?uploadType=multipart&fields=id,name,webViewLink")
+                .header("Authorization", "Bearer $accessToken")
+                .post(multipartBody)
+                .build()
+
+            httpClient.newCall(request).execute().use { resp ->
+                val text = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    val errMsg = try {
+                        JSONObject(text).optJSONObject("error")?.optString("message").orEmpty()
+                    } catch (_: Exception) {
+                        ""
+                    }.ifBlank { "HTTP ${resp.code}: PDF Drive upload fail hua" }
+                    return@withContext DrivePdfUploadResult(ok = false, message = errMsg)
+                }
+                val json = JSONObject(text)
+                val fileId = json.optString("id")
+                val link = json.optString("webViewLink").ifBlank {
+                    "https://drive.google.com/file/d/$fileId/view"
+                }
+                DrivePdfUploadResult(
+                    ok = true,
+                    message = "PDF Book '$cleanName' aapke Google Drive folder mein save ho gayi!",
+                    fileId = fileId,
+                    webViewLink = link,
+                    folderUrl = folderUrl,
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "PDF Drive upload failed", e)
+            DrivePdfUploadResult(
+                ok = false,
+                message = e.localizedMessage ?: "Google Drive par PDF upload fail hua."
+            )
+        }
+    }
+
+    suspend fun syncViaAppsScriptFallback(
+        context: Context,
+        webAppUrl: String,
+        payloadJson: String,
+        aiSummaryNote: String,
+    ): WorkspaceSyncResult = withContext(Dispatchers.IO) {
+        try {
+            val cleanUrl = webAppUrl.trim()
+            if (!cleanUrl.startsWith("https://")) {
+                return@withContext WorkspaceSyncResult(
+                    ok = false,
+                    message = "Apps Script URL valid nahi hai."
+                )
+            }
+            val packet = JSONObject().apply {
+                put("action", "full_master_sync")
+                put("timestamp", SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date()))
+                put("aiSummary", aiSummaryNote)
+                put("payload", JSONObject(payloadJson))
+            }.toString()
+
+            val request = Request.Builder()
+                .url(cleanUrl)
+                .post(packet.toRequestBody(JSON_MEDIA))
+                .build()
+
+            httpClient.newCall(request).execute().use { resp ->
+                val bodyStr = resp.body?.string().orEmpty()
+                if (!resp.isSuccessful) {
+                    return@withContext WorkspaceSyncResult(
+                        ok = false,
+                        message = "Apps Script server HTTP ${resp.code} mila."
+                    )
+                }
+                val nowStr = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+                    putString(KEY_LAST_SYNC, "$nowStr (Apps Script)")
+                    if (aiSummaryNote.isNotBlank()) putString(KEY_AI_SUMMARY, aiSummaryNote)
+                }
+                WorkspaceSyncResult(
+                    ok = true,
+                    message = if (bodyStr.contains("ok", ignoreCase = true) || bodyStr.contains("success", ignoreCase = true)) {
+                        "Backup Apps Script Google Sheet par data save ho gaya!"
+                    } else {
+                        "Data Apps Script Sheet Webhook par bheja gaya!"
+                    },
+                    aiSummary = aiSummaryNote,
+                )
+            }
+        } catch (e: Exception) {
+            WorkspaceSyncResult(
+                ok = false,
+                message = e.localizedMessage ?: "Apps Script backup connect nahi ho paya."
+            )
+        }
+    }
+
+    fun saveBase64PdfToCache(context: Context, base64DataUrl: String, fileName: String): File? {
+        val bytes = decodeBase64Bytes(base64DataUrl) ?: return null
+        val dir = File(context.cacheDir, "books").apply { mkdirs() }
+        val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .ifBlank { "Laxmi_Book_${System.currentTimeMillis()}.pdf" }
+            .let { if (it.lowercase(Locale.ROOT).endsWith(".pdf")) it else "$it.pdf" }
+        val outFile = File(dir, safeName)
+        outFile.writeBytes(bytes)
+        return outFile
+    }
+
+    fun buildMasterCsvExportFile(context: Context, payloadJson: String): File {
+        val root = try {
+            JSONObject(payloadJson)
+        } catch (_: Exception) {
+            JSONObject()
+        }
+        val sb = StringBuilder()
+        sb.append('\uFEFF') // UTF-8 BOM so Hindi/₹ symbols open cleanly in Google Sheets & Excel
+
+        fun esc(v: Any?): String {
+            val s = v?.toString().orEmpty().replace("\"", "\"\"")
+            return "\"$s\""
+        }
+
+        fun addSection(title: String, headers: List<String>, rows: List<List<String>>) {
+            sb.append(esc("=== $title ===")).append('\n')
+            sb.append(headers.joinToString(",") { esc(it) }).append('\n')
+            for (r in rows) sb.append(r.joinToString(",") { esc(it) }).append('\n')
+            sb.append('\n')
+        }
+
+        val bookings = root.optJSONArray("bookings") ?: JSONArray()
+        val bRows = (0 until bookings.length()).mapNotNull { bookings.optJSONObject(it) }.map { b ->
+            listOf(
+                b.optString("Booking ID"), b.optString("CustomerId"), b.optString("Customer Name"),
+                b.optString("Mobile Number"), b.optString("Device / Product"), b.optString("Problem / Item"),
+                b.opt("Price")?.toString() ?: "0", b.optString("Status"), b.optString("Timestamp")
+            )
+        }
+        addSection("Bookings & Repairs", listOf("Booking ID", "Customer ID", "Customer Name", "Mobile", "Device", "Problem", "Amount (INR)", "Status", "Date"), bRows)
+
+        val cards = root.optJSONArray("digitalCards") ?: JSONArray()
+        val cRows = (0 until cards.length()).mapNotNull { cards.optJSONObject(it) }.map { c ->
+            listOf(c.optString("cardId"), c.optString("customerName"), c.optString("mobile"), c.optString("device"), c.optString("problem"), c.opt("amount")?.toString() ?: "0", c.optString("bookingDate"), c.optString("pickupDate"))
+        }
+        addSection("Golden Digital Cards", listOf("Card ID", "Customer Name", "Mobile", "Device", "Problem", "Amount", "Booking Date", "Pickup Date"), cRows)
+
+        val students = root.optJSONArray("students") ?: JSONArray()
+        val sRows = (0 until students.length()).mapNotNull { students.optJSONObject(it) }.map { s ->
+            listOf(s.optString("id"), s.optString("name"), s.optString("mobile"), s.optString("college"), s.optString("rollNo"), s.optString("status"), s.optString("timestamp"))
+        }
+        addSection("Student Club IDs", listOf("ID", "Name", "Mobile", "College", "Roll No", "Status", "Date"), sRows)
+
+        val products = root.optJSONArray("products") ?: JSONArray()
+        val pRows = (0 until products.length()).mapNotNull { products.optJSONObject(it) }.map { p ->
+            listOf(p.optString("id"), p.optString("category"), p.optString("name"), p.optString("brand"), p.opt("price")?.toString() ?: "0", p.opt("stock")?.toString() ?: "0")
+        }
+        addSection("Electronics Store", listOf("ID", "Category", "Product Name", "Brand", "Price", "Stock"), pRows)
+
+        val books = root.optJSONArray("pdfBooks") ?: JSONArray()
+        val bkRows = (0 until books.length()).mapNotNull { books.optJSONObject(it) }.map { bk ->
+            listOf(bk.optString("id"), bk.optString("title"), bk.optString("category"), if (bk.optBoolean("locked", true)) "PIN Locked" else "Unlocked", bk.optString("driveUrl"), bk.optString("fileName"), bk.optString("addedAt"))
+        }
+        addSection("PDF Book Locker", listOf("Book ID", "Title", "Category", "Lock Status", "Google Drive Link", "File Name", "Added At"), bkRows)
+
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val file = File(dir, "Laxmi_Mobile_Shop_Master_Sheet.csv")
+        file.writeText(sb.toString(), Charsets.UTF_8)
+        return file
+    }
+
+    private fun decodeBase64Bytes(raw: String): ByteArray? {
+        return try {
+            val comma = raw.indexOf(',')
+            val b64 = if (comma >= 0) raw.substring(comma + 1) else raw
+            Base64.decode(b64, Base64.DEFAULT)
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -248,7 +484,6 @@ object LaxmiGoogleWorkspaceManager {
         val requests = JSONArray()
         val createdTabIds = mutableListOf<Int>()
 
-        // Rename default Sheet1 -> Bookings_Repairs when fresh sheet is created
         if (firstSheetId != null && !existingTitles.contains(TAB_NAMES[0]) &&
             (firstSheetTitle == "Sheet1" || existingTitles.size == 1)
         ) {
@@ -306,7 +541,6 @@ object LaxmiGoogleWorkspaceManager {
             }
         }
 
-        // Format header row (Emerald background + Lime bold text) on newly configured tabs
         if (createdTabIds.isNotEmpty()) {
             val styleReqs = JSONArray()
             for (sid in createdTabIds) {
@@ -378,7 +612,6 @@ object LaxmiGoogleWorkspaceManager {
             JSONObject()
         }
 
-        // 1. Clear old rows cleanly before writing live state
         val clearRanges = JSONArray()
         for (tab in TAB_NAMES) clearRanges.put("'$tab'!A:Z")
         executeJsonRequest(
@@ -599,6 +832,29 @@ object LaxmiGoogleWorkspaceManager {
         }
         totalRows += setRows.size - 1
         valueRanges.put(makeValueRange("Settings_Links", setRows))
+
+        // Tab 9: PDF_Book_Locker
+        val bookRows = mutableListOf(
+            listOf("Book ID", "Title", "Category", "Lock Status", "Google Drive Link", "File Name", "Notes", "Added At")
+        )
+        val books = root.optJSONArray("pdfBooks") ?: JSONArray()
+        for (i in 0 until books.length()) {
+            val bk = books.optJSONObject(i) ?: continue
+            bookRows.add(
+                listOf(
+                    bk.optString("id"),
+                    bk.optString("title"),
+                    bk.optString("category"),
+                    if (bk.optBoolean("locked", true)) "PIN Locked" else "Unlocked",
+                    bk.optString("driveUrl"),
+                    bk.optString("fileName"),
+                    bk.optString("notes"),
+                    bk.optString("addedAt"),
+                )
+            )
+            totalRows++
+        }
+        valueRanges.put(makeValueRange("PDF_Book_Locker", bookRows))
 
         val batchBody = JSONObject().apply {
             put("valueInputOption", "USER_ENTERED")

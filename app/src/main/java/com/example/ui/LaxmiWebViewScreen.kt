@@ -89,6 +89,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.example.AppConfig
 import com.example.R
@@ -109,11 +110,19 @@ private sealed interface JsDialogState {
     data class Confirm(val message: String, val result: JsResult) : JsDialogState
 }
 
-private data class PendingDriveSyncAction(
-    val forceCreateNew: Boolean,
-    val payloadJson: String,
-    val silentAuto: Boolean,
-)
+private sealed interface PendingGoogleAuthTask {
+    data class SyncSheet(
+        val forceCreateNew: Boolean,
+        val payloadJson: String,
+        val silentAuto: Boolean,
+    ) : PendingGoogleAuthTask
+
+    data class UploadPdf(
+        val bookId: String,
+        val fileName: String,
+        val base64DataUrl: String,
+    ) : PendingGoogleAuthTask
+}
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -147,7 +156,7 @@ fun LaxmiWebViewScreen(
     var canGoBack by remember { mutableStateOf(false) }
     var filePathCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var jsDialogState by remember { mutableStateOf<JsDialogState?>(null) }
-    var pendingDriveAction by remember { mutableStateOf<PendingDriveSyncAction?>(null) }
+    var pendingGoogleTask by remember { mutableStateOf<PendingGoogleAuthTask?>(null) }
 
     fun dispatchSyncResultToWebView(
         ok: Boolean,
@@ -177,77 +186,180 @@ fun LaxmiWebViewScreen(
         }
     }
 
-    fun executeDriveSyncWithToken(
-        accessToken: String,
-        action: PendingDriveSyncAction,
+    fun dispatchPdfUploadResultToWebView(
+        ok: Boolean,
+        bookId: String,
+        message: String,
+        webViewLink: String = "",
+        folderUrl: String = "",
     ) {
+        val payload = JSONObject().apply {
+            put("ok", ok)
+            put("bookId", bookId)
+            put("message", message)
+            put("webViewLink", webViewLink)
+            put("folderUrl", folderUrl)
+        }.toString()
+        val quoted = JSONObject.quote(payload)
+        webViewRef?.post {
+            webViewRef?.evaluateJavascript(
+                "window.onNativePdfDriveResult && window.onNativePdfDriveResult($quoted);",
+                null
+            )
+        }
+    }
+
+    fun executeAppsScriptFallback(action: PendingGoogleAuthTask.SyncSheet, oauthErrHint: String) {
         scope.launch {
+            val customUrl = try {
+                JSONObject(action.payloadJson).optJSONObject("social")?.optString("webAppUrl").orEmpty()
+            } catch (_: Exception) {
+                ""
+            }
+            val targetUrl = customUrl.ifBlank { AppConfig.WEB_APP_URL }
             val aiNote = if (!action.silentAuto) {
                 LaxmiAiTools.generateSheetExecutiveNote(context, action.payloadJson)
             } else {
                 ""
             }
-            val result = LaxmiGoogleWorkspaceManager.createFolderAndSyncAll(
+            val fallbackRes = LaxmiGoogleWorkspaceManager.syncViaAppsScriptFallback(
                 context = context,
-                accessToken = accessToken,
+                webAppUrl = targetUrl,
                 payloadJson = action.payloadJson,
                 aiSummaryNote = aiNote,
-                forceCreateNew = action.forceCreateNew,
             )
+            val msg = if (fallbackRes.ok) {
+                "${fallbackRes.message} (Drive OAuth chalu karne ya turant Excel/Sheet kholne ke liye 'CSV Export' bhi use karein)"
+            } else {
+                "Google Drive OAuth error ($oauthErrHint). Neeche '📥 CSV / Sheet Export' dabakar direct Google Sheets mein save karein!"
+            }
             dispatchSyncResultToWebView(
-                ok = result.ok,
-                message = result.message,
+                ok = fallbackRes.ok,
+                message = msg,
                 silentAuto = action.silentAuto,
-                folderUrl = result.folderUrl,
-                sheetUrl = result.sheetUrl,
-                sheetId = result.sheetId,
-                aiSummary = result.aiSummary,
+                aiSummary = aiNote,
             )
+        }
+    }
+
+    fun executeAuthorizedGoogleTask(
+        accessToken: String,
+        task: PendingGoogleAuthTask,
+    ) {
+        when (task) {
+            is PendingGoogleAuthTask.SyncSheet -> {
+                scope.launch {
+                    val aiNote = if (!task.silentAuto) {
+                        LaxmiAiTools.generateSheetExecutiveNote(context, task.payloadJson)
+                    } else {
+                        ""
+                    }
+                    val result = LaxmiGoogleWorkspaceManager.createFolderAndSyncAll(
+                        context = context,
+                        accessToken = accessToken,
+                        payloadJson = task.payloadJson,
+                        aiSummaryNote = aiNote,
+                        forceCreateNew = task.forceCreateNew,
+                    )
+                    dispatchSyncResultToWebView(
+                        ok = result.ok,
+                        message = result.message,
+                        silentAuto = task.silentAuto,
+                        folderUrl = result.folderUrl,
+                        sheetUrl = result.sheetUrl,
+                        sheetId = result.sheetId,
+                        aiSummary = result.aiSummary,
+                    )
+                }
+            }
+
+            is PendingGoogleAuthTask.UploadPdf -> {
+                scope.launch {
+                    val res = LaxmiGoogleWorkspaceManager.uploadPdfToDriveFolder(
+                        context = context,
+                        accessToken = accessToken,
+                        base64DataUrl = task.base64DataUrl,
+                        fileName = task.fileName,
+                    )
+                    dispatchPdfUploadResultToWebView(
+                        ok = res.ok,
+                        bookId = task.bookId,
+                        message = res.message,
+                        webViewLink = res.webViewLink,
+                        folderUrl = res.folderUrl,
+                    )
+                }
+            }
         }
     }
 
     val googleAuthLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
     ) { activityResult ->
-        val action = pendingDriveAction
-        pendingDriveAction = null
-        if (action == null) return@rememberLauncherForActivityResult
+        val task = pendingGoogleTask
+        pendingGoogleTask = null
+        if (task == null) return@rememberLauncherForActivityResult
         try {
             val authResult = Identity.getAuthorizationClient(context)
                 .getAuthorizationResultFromIntent(activityResult.data)
             val token = authResult.accessToken
             if (!token.isNullOrBlank()) {
-                executeDriveSyncWithToken(token, action)
+                executeAuthorizedGoogleTask(token, task)
             } else {
-                dispatchSyncResultToWebView(
-                    ok = false,
-                    message = "Google Drive permission token nahi mila — kripya dubara try karein.",
-                    silentAuto = action.silentAuto,
-                )
+                when (task) {
+                    is PendingGoogleAuthTask.SyncSheet -> dispatchSyncResultToWebView(
+                        ok = false,
+                        message = "Google Drive permission nahi mili — neeche CSV Export ya dubara try karein.",
+                        silentAuto = task.silentAuto,
+                    )
+                    is PendingGoogleAuthTask.UploadPdf -> dispatchPdfUploadResultToWebView(
+                        ok = false,
+                        bookId = task.bookId,
+                        message = "Drive upload allow nahi hua — PDF abhi bhi Phone Locker mein surakshit hai.",
+                    )
+                }
             }
         } catch (e: Exception) {
-            dispatchSyncResultToWebView(
-                ok = false,
-                message = e.localizedMessage ?: "Google Account authorization cancel ho gaya.",
-                silentAuto = action.silentAuto,
-            )
+            when (task) {
+                is PendingGoogleAuthTask.SyncSheet -> executeAppsScriptFallback(
+                    task,
+                    e.localizedMessage ?: "OAuth cancelled"
+                )
+                is PendingGoogleAuthTask.UploadPdf -> dispatchPdfUploadResultToWebView(
+                    ok = false,
+                    bookId = task.bookId,
+                    message = e.localizedMessage ?: "Google Drive permission cancel ho gayi.",
+                )
+            }
         }
     }
 
-    fun startGoogleDriveSheetFlow(action: PendingDriveSyncAction) {
+    fun startGoogleWorkspaceAuth(task: PendingGoogleAuthTask) {
         val activity = context.findActivity()
         if (activity == null) {
-            dispatchSyncResultToWebView(
-                ok = false,
-                message = "Activity context unavailable for Google Drive login.",
-                silentAuto = action.silentAuto,
-            )
+            when (task) {
+                is PendingGoogleAuthTask.SyncSheet -> dispatchSyncResultToWebView(
+                    ok = false,
+                    message = "Google Drive login ke liye screen ready nahi hai.",
+                    silentAuto = task.silentAuto,
+                )
+                is PendingGoogleAuthTask.UploadPdf -> dispatchPdfUploadResultToWebView(
+                    ok = false,
+                    bookId = task.bookId,
+                    message = "Google Drive login ke liye screen ready nahi hai.",
+                )
+            }
             return
         }
-        val scopes = listOf(
-            Scope(LaxmiGoogleWorkspaceManager.SCOPE_DRIVE_FILE),
-            Scope(LaxmiGoogleWorkspaceManager.SCOPE_SPREADSHEETS),
-        )
+        val scopes = when (task) {
+            is PendingGoogleAuthTask.SyncSheet -> listOf(
+                Scope(LaxmiGoogleWorkspaceManager.SCOPE_DRIVE_FILE),
+                Scope(LaxmiGoogleWorkspaceManager.SCOPE_SPREADSHEETS),
+            )
+            is PendingGoogleAuthTask.UploadPdf -> listOf(
+                Scope(LaxmiGoogleWorkspaceManager.SCOPE_DRIVE_FILE),
+            )
+        }
         val authReq = AuthorizationRequest.builder()
             .setRequestedScopes(scopes)
             .build()
@@ -256,21 +368,22 @@ fun LaxmiWebViewScreen(
             .addOnSuccessListener { authResult ->
                 val token = authResult.accessToken
                 val resolutionIntent = authResult.pendingIntent
+                val isSilent = (task as? PendingGoogleAuthTask.SyncSheet)?.silentAuto == true
                 when {
                     !authResult.hasResolution() && !token.isNullOrBlank() -> {
-                        executeDriveSyncWithToken(token, action)
+                        executeAuthorizedGoogleTask(token, task)
                     }
-                    resolutionIntent != null && !action.silentAuto -> {
-                        pendingDriveAction = action
+                    resolutionIntent != null && !isSilent -> {
+                        pendingGoogleTask = task
                         googleAuthLauncher.launch(
                             IntentSenderRequest.Builder(resolutionIntent.intentSender).build()
                         )
                     }
                     else -> {
-                        if (!action.silentAuto) {
+                        if (!isSilent && task is PendingGoogleAuthTask.SyncSheet) {
                             dispatchSyncResultToWebView(
                                 ok = false,
-                                message = "Google Drive approval pending hai. Pehle 'Folder + Master Sheet Banayein' dabakar allow karein.",
+                                message = "Google Drive link karne ke liye 'Folder + Master Sheet Banayein' dabakar allow karein.",
                                 silentAuto = true,
                             )
                         }
@@ -278,11 +391,19 @@ fun LaxmiWebViewScreen(
                 }
             }
             .addOnFailureListener { err ->
-                dispatchSyncResultToWebView(
-                    ok = false,
-                    message = "Google Drive OAuth error: ${err.localizedMessage ?: "Play Services Google Account check karein."}",
-                    silentAuto = action.silentAuto,
-                )
+                val hint = err.localizedMessage ?: "OAuth Console Check"
+                when (task) {
+                    is PendingGoogleAuthTask.SyncSheet -> {
+                        if (!task.silentAuto) {
+                            executeAppsScriptFallback(task, hint)
+                        }
+                    }
+                    is PendingGoogleAuthTask.UploadPdf -> dispatchPdfUploadResultToWebView(
+                        ok = false,
+                        bookId = task.bookId,
+                        message = "Drive OAuth error ($hint). Aap 'Share / Save to Drive' button se PDF seedhe Google Drive app mein bhej sakte hain!",
+                    )
+                }
             }
     }
 
@@ -360,11 +481,12 @@ fun LaxmiWebViewScreen(
                                 setAcceptThirdPartyCookies(currentWebView, true)
                             }
 
+                            clearCache(true)
                             settings.apply {
                                 javaScriptEnabled = true
                                 domStorageEnabled = true
                                 databaseEnabled = true
-                                cacheMode = WebSettings.LOAD_DEFAULT
+                                cacheMode = WebSettings.LOAD_NO_CACHE
                                 loadWithOverviewMode = true
                                 useWideViewPort = true
                                 builtInZoomControls = false
@@ -396,15 +518,26 @@ fun LaxmiWebViewScreen(
                                     },
                                     onDriveSyncRequested = { forceCreateNew, payloadJson, silentAuto ->
                                         currentWebView.post {
-                                            startGoogleDriveSheetFlow(
-                                                PendingDriveSyncAction(
+                                            startGoogleWorkspaceAuth(
+                                                PendingGoogleAuthTask.SyncSheet(
                                                     forceCreateNew = forceCreateNew,
                                                     payloadJson = payloadJson,
                                                     silentAuto = silentAuto,
                                                 )
                                             )
                                         }
-                                    }
+                                    },
+                                    onPdfUploadRequested = { bookId, fileName, base64DataUrl ->
+                                        currentWebView.post {
+                                            startGoogleWorkspaceAuth(
+                                                PendingGoogleAuthTask.UploadPdf(
+                                                    bookId = bookId,
+                                                    fileName = fileName,
+                                                    base64DataUrl = base64DataUrl,
+                                                )
+                                            )
+                                        }
+                                    },
                                 ),
                                 "LaxmiNative"
                             )
@@ -482,7 +615,11 @@ fun LaxmiWebViewScreen(
                                                 val stream = ctx.assets.open(cleanPath)
                                                 val mime = guessAssetMimeType(cleanPath)
                                                 val encoding = if (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("svg")) "UTF-8" else null
-                                                WebResourceResponse(mime, encoding, stream)
+                                                val headers = mapOf(
+                                                    "Access-Control-Allow-Origin" to "*",
+                                                    "Cache-Control" to "no-cache, no-store, must-revalidate",
+                                                )
+                                                WebResourceResponse(mime, encoding, 200, "OK", headers, stream)
                                             } catch (_: Exception) {
                                                 null
                                             }
@@ -535,6 +672,9 @@ fun LaxmiWebViewScreen(
                                     val wantsVideosOnly = acceptTypes.any {
                                         it.startsWith("video/", ignoreCase = true)
                                     }
+                                    val wantsPdfOnly = acceptTypes.any {
+                                        it.contains("pdf", ignoreCase = true)
+                                    }
 
                                     return try {
                                         when {
@@ -548,6 +688,7 @@ fun LaxmiWebViewScreen(
                                                     ActivityResultContracts.PickVisualMedia.VideoOnly
                                                 )
                                             )
+                                            wantsPdfOnly -> genericFileLauncher.launch("application/pdf")
                                             else -> genericFileLauncher.launch("*/*")
                                         }
                                         true
@@ -989,6 +1130,7 @@ private class LaxmiNativeBridge(
     private val onLogoutRequested: () -> Unit,
     private val onOpenAiRequested: (launchMic: Boolean, launchScanner: Boolean) -> Unit,
     private val onDriveSyncRequested: (forceCreateNew: Boolean, payloadJson: String, silentAuto: Boolean) -> Unit,
+    private val onPdfUploadRequested: (bookId: String, fileName: String, base64DataUrl: String) -> Unit,
 ) {
     @android.webkit.JavascriptInterface
     fun requestLogout() {
@@ -1206,6 +1348,87 @@ private class LaxmiNativeBridge(
     }
 
     @android.webkit.JavascriptInterface
+    fun getAssetDataUri(relPath: String): String {
+        val clean = relPath
+            .substringBefore('?')
+            .substringBefore('#')
+            .removePrefix("/")
+            .trim()
+        if (clean.isEmpty() || clean.contains("..")) return ""
+        return try {
+            val bytes = context.assets.open(clean).use { it.readBytes() }
+            val mime = guessAssetMimeType(clean)
+            "data:$mime;base64,${Base64.encodeToString(bytes, Base64.NO_WRAP)}"
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun uploadPdfToDrive(bookId: String, fileName: String, base64DataUrl: String) {
+        onPdfUploadRequested(bookId, fileName, base64DataUrl)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun sharePdfFile(base64DataUrl: String, fileName: String) {
+        scope.launch(Dispatchers.IO) {
+            val outFile = LaxmiGoogleWorkspaceManager.saveBase64PdfToCache(context, base64DataUrl, fileName)
+                ?: return@launch
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+            webView.post {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/pdf"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, outFile.name)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    context.startActivity(Intent.createChooser(shareIntent, "Google Drive / WhatsApp par PDF bhejein"))
+                } catch (_: ActivityNotFoundException) {}
+            }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openLocalPdfBase64(base64DataUrl: String, fileName: String) {
+        scope.launch(Dispatchers.IO) {
+            val outFile = LaxmiGoogleWorkspaceManager.saveBase64PdfToCache(context, base64DataUrl, fileName)
+                ?: return@launch
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+            webView.post {
+                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, "application/pdf")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                try {
+                    context.startActivity(Intent.createChooser(viewIntent, "PDF Book Kholen"))
+                } catch (_: ActivityNotFoundException) {}
+            }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun exportCsvSheet(payloadJson: String) {
+        scope.launch(Dispatchers.IO) {
+            try {
+                val csvFile = LaxmiGoogleWorkspaceManager.buildMasterCsvExportFile(context, payloadJson)
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", csvFile)
+                webView.post {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_SUBJECT, "Laxmi Mobile Shop - Master Sheet CSV")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    try {
+                        context.startActivity(Intent.createChooser(shareIntent, "Google Sheets / Drive mein Save Karein"))
+                    } catch (_: ActivityNotFoundException) {}
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
+    @android.webkit.JavascriptInterface
     fun syncToAppsScript(webAppUrl: String, payloadJson: String) {
         val targetUrl = webAppUrl.trim().ifEmpty { AppConfig.WEB_APP_URL }
         if (!targetUrl.startsWith("https://")) return
@@ -1257,6 +1480,7 @@ private fun guessAssetMimeType(path: String): String {
         lower.endsWith(".png") -> "image/png"
         lower.endsWith(".webp") -> "image/webp"
         lower.endsWith(".svg") -> "image/svg+xml"
+        lower.endsWith(".pdf") -> "application/pdf"
         lower.endsWith(".mp4") -> "video/mp4"
         lower.endsWith(".json") -> "application/json"
         else -> "application/octet-stream"

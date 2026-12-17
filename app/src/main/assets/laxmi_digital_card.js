@@ -232,7 +232,8 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   // Card Face (ONLY Customer ID, Date, Scanner, and Customer Avatar Photo — clean Golden Bank Card!)
   var avatarEl = document.getElementById('dcAvatarImg');
   if (avatarEl) {
-    avatarEl.src = custAvatar || 'img/laxmi_logo.jpg';
+    avatarEl.src = custAvatar || 'img/laxmi_logo.jpg?v=5';
+    avatarEl.onerror = function() { if (window.lmsFixImg) window.lmsFixImg(avatarEl); };
   }
   var idEl = document.getElementById('dcCustId');
   if (idEl) idEl.textContent = custId;
