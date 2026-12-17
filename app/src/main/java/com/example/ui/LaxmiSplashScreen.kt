@@ -372,7 +372,7 @@ fun LaxmiSplashScreen(
                         )
                     ) {
                         Text(
-                            text = "OTP से लॉगिन करें →",
+                            text = "OTP Se Login Karein →",
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp
                         )

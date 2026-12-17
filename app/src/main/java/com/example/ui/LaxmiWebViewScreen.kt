@@ -18,11 +18,14 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -89,6 +92,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import com.example.AppConfig
 import com.example.R
+import com.example.drive.LaxmiGoogleWorkspaceManager
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -101,6 +108,12 @@ private sealed interface JsDialogState {
     data class Alert(val message: String, val result: JsResult) : JsDialogState
     data class Confirm(val message: String, val result: JsResult) : JsDialogState
 }
+
+private data class PendingDriveSyncAction(
+    val forceCreateNew: Boolean,
+    val payloadJson: String,
+    val silentAuto: Boolean,
+)
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -134,8 +147,156 @@ fun LaxmiWebViewScreen(
     var canGoBack by remember { mutableStateOf(false) }
     var filePathCallback by remember { mutableStateOf<ValueCallback<Array<Uri>>?>(null) }
     var jsDialogState by remember { mutableStateOf<JsDialogState?>(null) }
+    var pendingDriveAction by remember { mutableStateOf<PendingDriveSyncAction?>(null) }
+
+    fun dispatchSyncResultToWebView(
+        ok: Boolean,
+        message: String,
+        silentAuto: Boolean,
+        folderUrl: String = "",
+        sheetUrl: String = "",
+        sheetId: String = "",
+        aiSummary: String = "",
+    ) {
+        val payload = JSONObject().apply {
+            put("ok", ok)
+            put("message", message)
+            put("silentAuto", silentAuto)
+            put("folderUrl", folderUrl)
+            put("sheetUrl", sheetUrl)
+            put("sheetId", sheetId)
+            put("aiSummary", aiSummary)
+            put("info", LaxmiGoogleWorkspaceManager.getLinkedInfo(context))
+        }.toString()
+        val quoted = JSONObject.quote(payload)
+        webViewRef?.post {
+            webViewRef?.evaluateJavascript(
+                "window.onNativeSheetSyncResult && window.onNativeSheetSyncResult($quoted);",
+                null
+            )
+        }
+    }
+
+    fun executeDriveSyncWithToken(
+        accessToken: String,
+        action: PendingDriveSyncAction,
+    ) {
+        scope.launch {
+            val aiNote = if (!action.silentAuto) {
+                LaxmiAiTools.generateSheetExecutiveNote(context, action.payloadJson)
+            } else {
+                ""
+            }
+            val result = LaxmiGoogleWorkspaceManager.createFolderAndSyncAll(
+                context = context,
+                accessToken = accessToken,
+                payloadJson = action.payloadJson,
+                aiSummaryNote = aiNote,
+                forceCreateNew = action.forceCreateNew,
+            )
+            dispatchSyncResultToWebView(
+                ok = result.ok,
+                message = result.message,
+                silentAuto = action.silentAuto,
+                folderUrl = result.folderUrl,
+                sheetUrl = result.sheetUrl,
+                sheetId = result.sheetId,
+                aiSummary = result.aiSummary,
+            )
+        }
+    }
+
+    val googleAuthLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { activityResult ->
+        val action = pendingDriveAction
+        pendingDriveAction = null
+        if (action == null) return@rememberLauncherForActivityResult
+        try {
+            val authResult = Identity.getAuthorizationClient(context)
+                .getAuthorizationResultFromIntent(activityResult.data)
+            val token = authResult.accessToken
+            if (!token.isNullOrBlank()) {
+                executeDriveSyncWithToken(token, action)
+            } else {
+                dispatchSyncResultToWebView(
+                    ok = false,
+                    message = "Google Drive permission token nahi mila — kripya dubara try karein.",
+                    silentAuto = action.silentAuto,
+                )
+            }
+        } catch (e: Exception) {
+            dispatchSyncResultToWebView(
+                ok = false,
+                message = e.localizedMessage ?: "Google Account authorization cancel ho gaya.",
+                silentAuto = action.silentAuto,
+            )
+        }
+    }
+
+    fun startGoogleDriveSheetFlow(action: PendingDriveSyncAction) {
+        val activity = context.findActivity()
+        if (activity == null) {
+            dispatchSyncResultToWebView(
+                ok = false,
+                message = "Activity context unavailable for Google Drive login.",
+                silentAuto = action.silentAuto,
+            )
+            return
+        }
+        val scopes = listOf(
+            Scope(LaxmiGoogleWorkspaceManager.SCOPE_DRIVE_FILE),
+            Scope(LaxmiGoogleWorkspaceManager.SCOPE_SPREADSHEETS),
+        )
+        val authReq = AuthorizationRequest.builder()
+            .setRequestedScopes(scopes)
+            .build()
+        Identity.getAuthorizationClient(activity)
+            .authorize(authReq)
+            .addOnSuccessListener { authResult ->
+                val token = authResult.accessToken
+                val resolutionIntent = authResult.pendingIntent
+                when {
+                    !authResult.hasResolution() && !token.isNullOrBlank() -> {
+                        executeDriveSyncWithToken(token, action)
+                    }
+                    resolutionIntent != null && !action.silentAuto -> {
+                        pendingDriveAction = action
+                        googleAuthLauncher.launch(
+                            IntentSenderRequest.Builder(resolutionIntent.intentSender).build()
+                        )
+                    }
+                    else -> {
+                        if (!action.silentAuto) {
+                            dispatchSyncResultToWebView(
+                                ok = false,
+                                message = "Google Drive approval pending hai. Pehle 'Folder + Master Sheet Banayein' dabakar allow karein.",
+                                silentAuto = true,
+                            )
+                        }
+                    }
+                }
+            }
+            .addOnFailureListener { err ->
+                dispatchSyncResultToWebView(
+                    ok = false,
+                    message = "Google Drive OAuth error: ${err.localizedMessage ?: "Play Services Google Account check karein."}",
+                    silentAuto = action.silentAuto,
+                )
+            }
+    }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        val callback = filePathCallback
+        filePathCallback = null
+        if (callback != null) {
+            callback.onReceiveValue(if (uri != null) arrayOf(uri) else emptyArray())
+        }
+    }
+
+    val videoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         val callback = filePathCallback
@@ -191,7 +352,7 @@ fun LaxmiWebViewScreen(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
                             )
-                            setBackgroundColor(android.graphics.Color.parseColor("#041512"))
+                            setBackgroundColor(android.graphics.Color.parseColor("#07140E"))
 
                             val currentWebView = this
                             CookieManager.getInstance().apply {
@@ -208,7 +369,7 @@ fun LaxmiWebViewScreen(
                                 useWideViewPort = true
                                 builtInZoomControls = false
                                 displayZoomControls = false
-                                allowFileAccess = false
+                                allowFileAccess = true
                                 allowContentAccess = true
                                 mediaPlaybackRequiresUserGesture = false
                                 javaScriptCanOpenWindowsAutomatically = true
@@ -231,6 +392,17 @@ fun LaxmiWebViewScreen(
                                     onOpenAiRequested = { launchMic, launchScan ->
                                         onOpenAiAgent?.let { cb ->
                                             currentWebView.post { cb(launchMic, launchScan) }
+                                        }
+                                    },
+                                    onDriveSyncRequested = { forceCreateNew, payloadJson, silentAuto ->
+                                        currentWebView.post {
+                                            startGoogleDriveSheetFlow(
+                                                PendingDriveSyncAction(
+                                                    forceCreateNew = forceCreateNew,
+                                                    payloadJson = payloadJson,
+                                                    silentAuto = silentAuto,
+                                                )
+                                            )
                                         }
                                     }
                                 ),
@@ -295,12 +467,37 @@ fun LaxmiWebViewScreen(
                                     view?.evaluateJavascript(script, null)
                                 }
 
+                                override fun shouldInterceptRequest(
+                                    view: WebView?,
+                                    request: WebResourceRequest?
+                                ): WebResourceResponse? {
+                                    val urlStr = request?.url?.toString().orEmpty()
+                                    if (urlStr.startsWith(AppConfig.ASSET_BASE_URL)) {
+                                        val cleanPath = request?.url?.path?.removePrefix("/assets/")
+                                            ?.substringBefore('?')
+                                            ?.substringBefore('#')
+                                            .orEmpty()
+                                        if (cleanPath.isNotEmpty() && !cleanPath.contains("..")) {
+                                            return try {
+                                                val stream = ctx.assets.open(cleanPath)
+                                                val mime = guessAssetMimeType(cleanPath)
+                                                val encoding = if (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("svg")) "UTF-8" else null
+                                                WebResourceResponse(mime, encoding, stream)
+                                            } catch (_: Exception) {
+                                                null
+                                            }
+                                        }
+                                    }
+                                    return super.shouldInterceptRequest(view, request)
+                                }
+
                                 override fun onReceivedError(
                                     view: WebView?,
                                     request: WebResourceRequest?,
                                     error: WebResourceError?
                                 ) {
-                                    if (request?.isForMainFrame == true) {
+                                    val urlStr = request?.url?.toString().orEmpty()
+                                    if (request?.isForMainFrame == true && !urlStr.startsWith(AppConfig.ASSET_BASE_URL)) {
                                         hasError = true
                                         isInitialLoading = false
                                     }
@@ -335,16 +532,23 @@ fun LaxmiWebViewScreen(
                                     val wantsImagesOnly = acceptTypes.any {
                                         it.startsWith("image/", ignoreCase = true)
                                     }
+                                    val wantsVideosOnly = acceptTypes.any {
+                                        it.startsWith("video/", ignoreCase = true)
+                                    }
 
                                     return try {
-                                        if (wantsImagesOnly) {
-                                            imagePickerLauncher.launch(
+                                        when {
+                                            wantsImagesOnly -> imagePickerLauncher.launch(
                                                 PickVisualMediaRequest(
                                                     ActivityResultContracts.PickVisualMedia.ImageOnly
                                                 )
                                             )
-                                        } else {
-                                            genericFileLauncher.launch("*/*")
+                                            wantsVideosOnly -> videoPickerLauncher.launch(
+                                                PickVisualMediaRequest(
+                                                    ActivityResultContracts.PickVisualMedia.VideoOnly
+                                                )
+                                            )
+                                            else -> genericFileLauncher.launch("*/*")
                                         }
                                         true
                                     } catch (_: ActivityNotFoundException) {
@@ -784,6 +988,7 @@ private class LaxmiNativeBridge(
     private val onSpeak: (String) -> Unit,
     private val onLogoutRequested: () -> Unit,
     private val onOpenAiRequested: (launchMic: Boolean, launchScanner: Boolean) -> Unit,
+    private val onDriveSyncRequested: (forceCreateNew: Boolean, payloadJson: String, silentAuto: Boolean) -> Unit,
 ) {
     @android.webkit.JavascriptInterface
     fun requestLogout() {
@@ -853,23 +1058,30 @@ private class LaxmiNativeBridge(
         scope.launch {
             val bmp = decodeDataUrlBitmap(dataUrl)
             if (bmp == null) {
-                val errMsg = JSONObject.quote("Photo read nahi ho payi, kripya clear Student ID photo chunein.")
+                val errMsg = JSONObject.quote("Photo read nahi ho payi — kripya dubara clear Student ID photo chunein.")
                 webView.post {
                     webView.evaluateJavascript(
-                        "window.onNativeStudentVerifyResult && window.onNativeStudentVerifyResult(false, $errMsg);",
+                        "window.onNativeStudentVerifyResult && window.onNativeStudentVerifyResult('error', $errMsg);",
                         null
                     )
                 }
                 return@launch
             }
             val result = LaxmiAiTools.verifyStudentIdCard(context, bmp, name, college, roll)
-            val (verified, summary) = result.getOrElse {
-                false to (it.localizedMessage ?: "AI verification complete")
-            }
-            val quotedSummary = JSONObject.quote(summary)
+            val (statusStr, summary) = result.fold(
+                onSuccess = { (ok, hint) ->
+                    (if (ok) "verified" else "rejected") to hint
+                },
+                onFailure = {
+                    // If Gemini AI is offline/unreachable on device, save to Owner Student Folder for 1-tap manual review!
+                    "pending_owner" to "Photo Owner Dashboard ke Student Folder mein save ho gaya hai! Abhi AI server busy tha, Rakesh Yadav ji 1 tap mein approve kar denge."
+                }
+            )
+            val qStatus = JSONObject.quote(statusStr)
+            val qSummary = JSONObject.quote(summary)
             webView.post {
                 webView.evaluateJavascript(
-                    "window.onNativeStudentVerifyResult && window.onNativeStudentVerifyResult($verified, $quotedSummary);",
+                    "window.onNativeStudentVerifyResult && window.onNativeStudentVerifyResult($qStatus, $qSummary);",
                     null
                 )
             }
@@ -881,7 +1093,7 @@ private class LaxmiNativeBridge(
         scope.launch {
             val result = LaxmiAiTools.auditAccounts(context, statsSummary)
             val text = result.getOrElse {
-                it.localizedMessage ?: "Abhi AI audit connect nahi ho paya."
+                it.localizedMessage ?: "Abhi AI audit server se connect nahi ho paya."
             }
             val quoted = JSONObject.quote(text)
             webView.post {
@@ -890,6 +1102,34 @@ private class LaxmiNativeBridge(
                     null
                 )
             }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun getOwnerPin(): String {
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        return prefs.getString("owner_pin", "2026")?.takeIf { it.isNotBlank() } ?: "2026"
+    }
+
+    @android.webkit.JavascriptInterface
+    fun setOwnerPin(newPin: String): Boolean {
+        val clean = newPin.filter(Char::isDigit).take(6)
+        if (clean.length < 4) return false
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putString("owner_pin", clean).apply()
+        return true
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openWhatsAppTo(phoneDigits: String, message: String) {
+        val clean = phoneDigits.filter(Char::isDigit)
+        val target = when {
+            clean.length == 10 -> "91$clean"
+            clean.length >= 11 -> clean
+            else -> AppConfig.SHOP_WHATSAPP_NUMBER
+        }
+        webView.post {
+            openWhatsApp(context, target, message)
         }
     }
 
@@ -921,6 +1161,48 @@ private class LaxmiNativeBridge(
             .putString("otp_master_code", masterOtp.filter(Char::isDigit).take(6))
             .putInt("otp_resend_sec", resendSeconds.coerceIn(10, 120))
             .apply()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun getLinkedSheetInfo(): String {
+        return LaxmiGoogleWorkspaceManager.getLinkedInfo(context).toString()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun setSheetAutoSync(enabled: Boolean) {
+        LaxmiGoogleWorkspaceManager.setAutoSync(context, enabled)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun linkExistingSheetId(sheetIdOrUrl: String): String {
+        return LaxmiGoogleWorkspaceManager.linkExistingSheet(context, sheetIdOrUrl).toString()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun setupDriveAndSheet(payloadJson: String) {
+        onDriveSyncRequested(true, payloadJson, false)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun saveAllToLinkedSheet(payloadJson: String) {
+        onDriveSyncRequested(false, payloadJson, false)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun autoSyncLinkedSheet(payloadJson: String) {
+        if (LaxmiGoogleWorkspaceManager.isAutoSyncEnabled(context)) {
+            onDriveSyncRequested(false, payloadJson, true)
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openExternalUrl(url: String) {
+        val clean = url.trim()
+        if (clean.startsWith("https://") || clean.startsWith("http://")) {
+            webView.post {
+                openExternalIntent(context, clean.toUri())
+            }
+        }
     }
 
     @android.webkit.JavascriptInterface
@@ -956,6 +1238,28 @@ private class LaxmiNativeBridge(
         } catch (_: Exception) {
             null
         }
+    }
+}
+
+private tailrec fun Context.findActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+private fun guessAssetMimeType(path: String): String {
+    val lower = path.lowercase(Locale.ROOT)
+    return when {
+        lower.endsWith(".html") -> "text/html"
+        lower.endsWith(".js") -> "application/javascript"
+        lower.endsWith(".css") -> "text/css"
+        lower.endsWith(".jpg") || lower.endsWith(".jpeg") -> "image/jpeg"
+        lower.endsWith(".png") -> "image/png"
+        lower.endsWith(".webp") -> "image/webp"
+        lower.endsWith(".svg") -> "image/svg+xml"
+        lower.endsWith(".mp4") -> "video/mp4"
+        lower.endsWith(".json") -> "application/json"
+        else -> "application/octet-stream"
     }
 }
 

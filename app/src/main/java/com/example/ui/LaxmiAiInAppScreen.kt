@@ -106,12 +106,12 @@ import com.example.ui.theme.WhatsAppGreen
 import java.util.Locale
 
 private val STARTER_CHIPS = listOf(
-    "स्क्रीन टूटी है",
-    "चार्ज नहीं हो रहा",
-    "बैटरी जल्दी खत्म",
-    "पानी चला गया",
-    "आवाज़ नहीं आ रही",
-    "फ़ोन चालू नहीं हो रहा",
+    "Screen toot gayi hai",
+    "Phone charge nahi ho raha",
+    "Battery jaldi khatam",
+    "Phone mein paani gaya",
+    "Speaker awaaz nahi aa rahi",
+    "Student Club 20% offer",
 )
 
 @Composable
@@ -325,7 +325,7 @@ fun LaxmiAiInAppScreen(
                             color = GoldPrimary
                         )
                         Text(
-                            text = "Live AI • बोलकर लिखें व फ़ोटो जाँचें",
+                            text = "Live AI • Voice Mic aur Photo Scanner",
                             style = MaterialTheme.typography.labelSmall,
                             color = PureWhite.copy(alpha = 0.9f)
                         )
@@ -410,7 +410,7 @@ fun LaxmiAiInAppScreen(
                             )
                         }
 
-                        // THE ONLY MIC BUTTON — speaks Hindi and types directly into the box
+                        // THE ONLY MIC BUTTON — speaks Hindi/English and types directly into the box
                         IconButton(
                             onClick = { triggerMic() },
                             enabled = !isLoading,
@@ -432,7 +432,7 @@ fun LaxmiAiInAppScreen(
                             onValueChange = { inputText = it },
                             placeholder = {
                                 Text(
-                                    "बोलकर लिखें या टाइप करें...",
+                                    "Bolkar likhein ya type karein...",
                                     color = TextSecondary,
                                     fontSize = 13.sp
                                 )
@@ -515,7 +515,7 @@ fun LaxmiAiInAppScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Text(
-                                text = "AI जवाब तैयार कर रहा है...",
+                                text = "AI jawab taiyar kar raha hai...",
                                 color = GoldPrimary,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold
@@ -533,11 +533,11 @@ fun LaxmiAiInAppScreen(
             containerColor = RoyalNavy,
             titleContentColor = GoldPrimary,
             textContentColor = PureWhite,
-            title = { Text("खराब फ़ोन की फ़ोटो जाँचें", fontWeight = FontWeight.Bold) },
+            title = { Text("Phone Photo Scanner", fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        text = "कैमरे से फ़ोटो खींचें या गैलरी से चुनें — AI फ़ोटो देखकर समस्या बताएगा।",
+                        text = "Camera se photo kheenchein ya Gallery se chunein — AI photo dekhkar problem aur solution batayega.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -551,7 +551,7 @@ fun LaxmiAiInAppScreen(
                     ) {
                         Icon(Icons.Default.CameraAlt, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("कैमरा खोलें", fontWeight = FontWeight.ExtraBold)
+                        Text("Camera Kholen", fontWeight = FontWeight.ExtraBold)
                     }
                     OutlinedButton(
                         onClick = {
@@ -567,7 +567,7 @@ fun LaxmiAiInAppScreen(
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = ElectricGlow)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("गैलरी से चुनें", color = PureWhite, fontWeight = FontWeight.Bold)
+                        Text("Gallery Se Chunein", color = PureWhite, fontWeight = FontWeight.Bold)
                     }
                 }
             },

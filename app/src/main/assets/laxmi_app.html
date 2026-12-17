@@ -1,75 +1,42 @@
 <!DOCTYPE html>
-<html lang="hi" data-theme="emerald">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>लक्ष्मी मोबाइल शॉप</title>
+<title>Laxmi Mobile Shop</title>
 <style>
-  :root,
-  html[data-theme="emerald"] {
-    --bg-body: radial-gradient(circle at top right, #0a3b31 0%, #051c17 48%, #030e0c 100%);
-    --bg-card: rgba(7, 32, 26, 0.90);
-    --bg-card-alt: rgba(11, 43, 35, 0.93);
-    --hero-bg: radial-gradient(circle at 86% 20%, rgba(0, 245, 212, 0.22) 0%, rgba(10, 46, 38, 0.96) 46%, #041512 100%);
-    --accent: #00f5d4;
-    --gold: #ffc300;
-    --cyan: #5eead4;
-    --text-main: #f8fafc;
-    --text-muted: #cbd5e1;
-    --border-acc: rgba(0, 245, 212, 0.34);
-    --border-gold: rgba(255, 195, 0, 0.48);
-  }
-  html[data-theme="sapphire"] {
-    --bg-body: radial-gradient(circle at top right, #162b6e 0%, #09122c 48%, #040713 100%);
-    --bg-card: rgba(11, 20, 48, 0.90);
-    --bg-card-alt: rgba(14, 27, 62, 0.93);
-    --hero-bg: radial-gradient(circle at 86% 22%, rgba(0, 229, 255, 0.24) 0%, rgba(18, 36, 94, 0.96) 46%, #060d24 100%);
-    --accent: #00e5ff;
-    --gold: #ffb800;
-    --cyan: #38bdf8;
-    --border-acc: rgba(0, 229, 255, 0.36);
-    --border-gold: rgba(255, 184, 0, 0.48);
-  }
-  html[data-theme="crimson"] {
-    --bg-body: radial-gradient(circle at top right, #4c0d24 0%, #1b0714 50%, #09040b 100%);
-    --bg-card: rgba(34, 10, 24, 0.90);
-    --bg-card-alt: rgba(44, 13, 30, 0.93);
-    --hero-bg: radial-gradient(circle at 86% 22%, rgba(251, 113, 133, 0.24) 0%, rgba(76, 13, 36, 0.96) 46%, #180611 100%);
-    --accent: #fb7185;
-    --gold: #facc15;
-    --cyan: #fda4af;
-    --border-acc: rgba(251, 113, 133, 0.38);
-    --border-gold: rgba(250, 204, 21, 0.48);
-  }
-  html[data-theme="violet"] {
-    --bg-body: radial-gradient(circle at top right, #311261 0%, #14092d 50%, #070414 100%);
-    --bg-card: rgba(22, 11, 52, 0.90);
-    --bg-card-alt: rgba(30, 14, 68, 0.93);
-    --hero-bg: radial-gradient(circle at 86% 22%, rgba(192, 132, 252, 0.25) 0%, rgba(49, 18, 97, 0.96) 46%, #110726 100%);
-    --accent: #c084fc;
-    --gold: #fbbf24;
-    --cyan: #67e8f9;
-    --border-acc: rgba(192, 132, 252, 0.38);
-    --border-gold: rgba(251, 191, 36, 0.48);
+  :root {
+    --bg-base: #07140E;
+    --bg-card: rgba(10, 31, 21, 0.72);
+    --bg-card-strong: rgba(8, 25, 17, 0.86);
+    --hero-bg: radial-gradient(circle at 86% 22%, rgba(196, 245, 66, 0.16) 0%, rgba(13, 43, 28, 0.84) 48%, rgba(7, 20, 14, 0.90) 100%);
+    --lime: #C4F542;
+    --gold: #F5C542;
+    --emerald-soft: #6EE7B7;
+    --text-main: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --border-soft: rgba(196, 245, 66, 0.24);
+    --border-gold: rgba(245, 197, 66, 0.45);
   }
 
   * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
-  body {
+  html, body {
     margin: 0;
-    background: var(--bg-body);
+    background: #07140E;
     color: var(--text-main);
     min-height: 100vh;
-    padding: 0 0 84px;
+    padding: 0 0 88px;
     overflow-x: hidden;
   }
 
-  /* ALL-PAGE LIGHT SLOW-MOTION AI REPAIRING "WE WORK" SLIDESHOW BACKGROUND */
+  /* ALL-PAGE LIGHT SLOW-MOTION AI REPAIRING "WE WORK" BACKGROUND SLIDESHOW */
   .repair-bg {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
     overflow: hidden;
+    background: radial-gradient(circle at 80% 15%, #123b26 0%, #07140E 55%, #040c08 100%);
   }
   .ai-work-slide {
     position: absolute;
@@ -78,7 +45,7 @@
     height: 112%;
     object-fit: cover;
     opacity: 0;
-    filter: saturate(1.1) contrast(1.05);
+    filter: saturate(1.12) contrast(1.06);
     will-change: opacity, transform;
   }
   .ai-slide-1 { animation: aiRepairSlide 27s ease-in-out infinite 0s; }
@@ -87,8 +54,8 @@
 
   @keyframes aiRepairSlide {
     0%   { opacity: 0;    transform: scale(1.00) translate3d(0%, 0%, 0); }
-    8%   { opacity: 0.19; transform: scale(1.02) translate3d(-1%, -0.5%, 0); }
-    28%  { opacity: 0.19; transform: scale(1.06) translate3d(1%, -1.2%, 0); }
+    8%   { opacity: 0.28; transform: scale(1.02) translate3d(-1%, -0.5%, 0); }
+    28%  { opacity: 0.28; transform: scale(1.06) translate3d(1%, -1.2%, 0); }
     38%  { opacity: 0;    transform: scale(1.08) translate3d(1.5%, -1.5%, 0); }
     100% { opacity: 0;    transform: scale(1.00) translate3d(0%, 0%, 0); }
   }
@@ -96,361 +63,448 @@
   .repair-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(4, 21, 18, 0.52) 0%, rgba(4, 21, 18, 0.38) 50%, rgba(4, 21, 18, 0.65) 100%);
+    background: linear-gradient(180deg, rgba(7, 20, 14, 0.42) 0%, rgba(7, 20, 14, 0.30) 50%, rgba(7, 20, 14, 0.56) 100%);
   }
   .bg-grid {
     position: absolute;
     inset: 0;
-    opacity: 0.16;
-    background-image: linear-gradient(var(--border-acc) 1px, transparent 1px),
-                      linear-gradient(90deg, var(--border-gold) 1px, transparent 1px);
+    opacity: 0.12;
+    background-image: linear-gradient(rgba(196, 245, 66, 0.25) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(245, 197, 66, 0.22) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 
   #splashScreen { display: none !important; }
-  #appShell { display: block; position: relative; z-index: 2; padding: 6px 8px 16px; max-width: 720px; margin: 0 auto; }
+  #appShell { display: block; position: relative; z-index: 2; padding: 8px 10px 16px; max-width: 740px; margin: 0 auto; }
 
   #toast {
     display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-    width: calc(100% - 24px); max-width: 440px; z-index: 3000;
-    padding: 11px 14px; border-radius: 12px; font-size: 12.5px; font-weight: 800;
-    text-align: center; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    width: calc(100% - 24px); max-width: 440px; z-index: 3500;
+    padding: 11px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 800;
+    text-align: center; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
   }
 
-  /* Top Brand Bar with Real Laxmi Shop Logo */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    background: var(--bg-card-alt);
-    border: 1.5px solid var(--border-gold); border-radius: 16px;
-    padding: 7px 10px; margin-bottom: 8px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(8px);
+  /* BRAND HEADER MATCHING DESIGN */
+  .brand-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-card-strong);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 8px 11px;
+    margin-bottom: 8px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
   }
-  .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
   .brand-logo-img {
-    width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-    border: 2px solid var(--gold); background: #ffffff;
-    box-shadow: 0 0 12px rgba(0, 245, 212, 0.4);
+    width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+    border: 2px solid var(--lime); background: #07140E;
+    box-shadow: 0 0 14px rgba(196, 245, 66, 0.35);
   }
-  .brand-title { font-size: 14px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .brand-sub { font-size: 10px; color: var(--accent); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .top-btns { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+  .brand-title { font-size: 14.5px; font-weight: 900; letter-spacing: 0.4px; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 10px; color: var(--lime); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .top-pill-bar {
+    display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  .top-pill-bar::-webkit-scrollbar { display: none; }
+  .top-pill-btn {
+    flex: 1 0 auto; border: 0; border-radius: 999px; padding: 7px 11px;
+    font-size: 11px; font-weight: 800; color: #07140E; background: transparent; cursor: pointer;
+    min-height: 34px; white-space: nowrap;
+  }
+  .top-pill-btn.active { background: #07140E; color: var(--lime); }
+
+  .top-btns { display: flex; gap: 5px; flex-shrink: 0; align-items: center; }
   .chip-lime {
-    background: var(--accent); color: #041512; border: 0; border-radius: 999px;
-    padding: 6px 9px; font-size: 10px; font-weight: 900; cursor: pointer; min-height: 36px;
+    background: var(--lime); color: #07140E; border: 0; border-radius: 999px;
+    padding: 7px 10px; font-size: 10.5px; font-weight: 900; cursor: pointer; min-height: 38px;
   }
   .chip-gold {
-    background: var(--gold); color: #041512; border: 0; border-radius: 999px;
-    padding: 6px 9px; font-size: 10px; font-weight: 900; cursor: pointer; min-height: 36px;
+    background: var(--gold); color: #07140E; border: 0; border-radius: 999px;
+    padding: 7px 10px; font-size: 10.5px; font-weight: 900; cursor: pointer; min-height: 38px;
   }
   .chip-dark {
-    background: rgba(4, 21, 18, 0.85); color: var(--gold); border: 1px solid var(--border-gold);
-    border-radius: 999px; padding: 6px 9px; font-size: 10px; font-weight: 700; cursor: pointer; min-height: 36px;
+    background: rgba(12, 33, 23, 0.9); color: var(--gold); border: 1px solid var(--border-gold);
+    border-radius: 999px; padding: 7px 10px; font-size: 10.5px; font-weight: 800; cursor: pointer; min-height: 38px;
   }
 
-  /* Subtle live workshop indicator ribbon across pages */
   .ai-work-ribbon {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    background: rgba(4, 21, 18, 0.72); border: 1px solid var(--border-acc);
-    border-radius: 999px; padding: 4px 10px; margin-bottom: 8px; font-size: 10px; color: var(--cyan);
+    background: rgba(7, 20, 14, 0.68); border: 1px solid var(--border-soft);
+    border-radius: 999px; padding: 5px 11px; margin-bottom: 9px; font-size: 10px; color: #D1FAE5;
+    backdrop-filter: blur(6px);
   }
   .pulse-dot {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--lime);
     margin-right: 5px; animation: pulseDot 1.6s ease-in-out infinite;
   }
-  @keyframes pulseDot { 0%, 100% { opacity: 0.4; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.25); } }
+  @keyframes pulseDot { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.25); } }
 
   .page { display: none; }
   .page.active { display: block; animation: fadePage 0.22s ease; }
   @keyframes fadePage { from { opacity: 0.45; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Hero Banner */
+  /* HERO SHOWCASE (ODDAWURLD FOREST EMERALD STYLE) */
   .em-hero {
     background: var(--hero-bg);
-    border: 1.5px solid var(--border-acc); border-radius: 20px;
-    padding: 15px 14px; margin-bottom: 10px; position: relative; overflow: hidden;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 22px;
+    padding: 15px 14px;
+    margin-bottom: 11px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
   }
-  .hero-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .hero-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .hero-photo-thumb {
-    width: 84px; height: 84px; border-radius: 16px; object-fit: cover; flex-shrink: 0;
-    border: 2px solid var(--gold); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    width: 112px; height: 112px; border-radius: 18px; object-fit: cover; flex-shrink: 0;
+    border: 1.5px solid rgba(196, 245, 66, 0.55);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
   }
-  .em-kicker { font-size: 10px; letter-spacing: 0.8px; font-weight: 800; color: var(--accent); }
-  .em-h1 { font-size: 21px; line-height: 1.15; font-weight: 900; color: #fff; margin: 4px 0 6px; }
-  .em-h1 span { color: var(--gold); }
+  .em-kicker { font-size: 9.5px; letter-spacing: 1.1px; font-weight: 900; color: var(--lime); text-transform: uppercase; }
+  .em-h1 { font-size: 22px; line-height: 1.12; font-weight: 900; color: #FFFFFF; margin: 4px 0 6px; }
+  .em-h1 span { color: var(--lime); font-style: italic; text-decoration: underline; text-decoration-color: rgba(196, 245, 66, 0.55); }
   .em-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 11px; line-height: 1.45; }
-  .em-cta-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 11px; }
+
+  .em-cta-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-bottom: 11px; }
   .em-btn-primary {
-    background: var(--gold); color: #041512; border: 0; border-radius: 999px;
-    padding: 9px 14px; font-size: 11.5px; font-weight: 900; cursor: pointer;
+    background: var(--lime); color: #07140E; border: 0; border-radius: 999px;
+    padding: 10px 15px; font-size: 11.5px; font-weight: 900; cursor: pointer; min-height: 40px;
+  }
+  .em-btn-play {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255, 255, 255, 0.08); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 800; cursor: pointer; min-height: 40px;
+  }
+  .play-circle-ico {
+    width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; color: #07140E;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;
   }
   .em-btn-ghost {
-    background: rgba(255, 255, 255, 0.09); color: #fff; border: 1px solid var(--border-acc);
-    border-radius: 999px; padding: 8px 11px; font-size: 11px; font-weight: 700; cursor: pointer;
+    background: rgba(255, 255, 255, 0.07); color: #FFFFFF; border: 1px solid var(--border-soft);
+    border-radius: 999px; padding: 8px 12px; font-size: 11px; font-weight: 700; cursor: pointer; min-height: 38px;
   }
   .em-trust-row {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    border-top: 1px solid var(--border-acc); padding-top: 9px;
+    border-top: 1px solid rgba(196, 245, 66, 0.20); padding-top: 9px;
   }
-  .em-trust-item { font-size: 9.5px; color: #e2e8f0; text-align: center; line-height: 1.25; }
-  .em-trust-item b { display: block; color: var(--accent); font-size: 11px; }
+  .em-trust-item { font-size: 9.5px; color: #E2E8F0; text-align: center; line-height: 1.25; }
+  .em-trust-item b { display: block; color: var(--lime); font-size: 10.5px; }
 
+  /* SHOP BY CATEGORY PHOTO CAROUSEL (EXACT SCREENSHOT STYLE) */
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 7px; font-size: 13.5px; font-weight: 900; color: #FFFFFF; }
+  .sec-link { font-size: 11px; color: var(--lime); font-weight: 800; cursor: pointer; }
+  .cat-photo-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .cat-photo-scroll::-webkit-scrollbar { display: none; }
+  .cat-photo-card {
+    flex: 0 0 112px; background: var(--bg-card); border: 1px solid var(--border-soft);
+    border-radius: 15px; padding: 7px; cursor: pointer; text-align: left; backdrop-filter: blur(8px);
+    transition: border-color 0.2s;
+  }
+  .cat-photo-card.active { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+  .cat-photo-img { width: 100%; height: 80px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; background: #0C2117; }
+  .cat-photo-name { font-size: 11.5px; font-weight: 800; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cat-photo-tag { font-size: 9.5px; color: var(--lime); font-weight: 700; margin-top: 2px; }
+
+  /* NEW ARRIVAL SPOTLIGHT BANNER */
   .em-spotlight {
     background: var(--hero-bg);
-    border: 1.5px solid var(--border-gold); border-radius: 16px;
-    padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1.5px solid var(--border-gold); border-radius: 18px;
+    padding: 13px; margin-bottom: 11px; display: flex; align-items: center; justify-content: space-between; gap: 11px;
+    backdrop-filter: blur(8px);
   }
-  .spotlight-img { width: 78px; height: 78px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--accent); flex-shrink: 0; }
+  .spotlight-img { width: 92px; height: 92px; border-radius: 14px; object-fit: cover; border: 1.5px solid var(--lime); flex-shrink: 0; }
 
-  /* Quick Tiles & Grids */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+  /* GRIDS & GLASS CARDS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
   .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-  .srv-card, .stat-box {
-    background: var(--bg-card); border: 1px solid var(--border-acc);
-    border-radius: 14px; padding: 11px 10px; cursor: pointer; text-align: left;
-  }
-  .srv-card:hover { border-color: var(--gold); }
-  .srv-ico { font-size: 20px; margin-bottom: 4px; }
-  .srv-title { font-size: 12.5px; font-weight: 800; color: #fff; }
-  .srv-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; line-height: 1.3; }
-  .stat-box { text-align: center; padding: 9px 4px; }
-  .stat-num { font-size: 17px; font-weight: 900; color: var(--accent); }
-  .stat-lbl { font-size: 9.5px; color: #cbd5e1; }
 
-  /* Cards */
+  .srv-card, .stat-box {
+    background: var(--bg-card); border: 1px solid var(--border-soft);
+    border-radius: 15px; padding: 11px 10px; cursor: pointer; text-align: left;
+    backdrop-filter: blur(8px);
+  }
+  .srv-card:hover { border-color: var(--lime); }
+  .srv-ico { font-size: 20px; margin-bottom: 4px; }
+  .srv-title { font-size: 12.5px; font-weight: 800; color: #FFFFFF; }
+  .srv-sub { font-size: 10px; color: #CBD5E1; margin-top: 2px; line-height: 1.3; }
+  .stat-box { text-align: center; padding: 10px 4px; }
+  .stat-num { font-size: 17px; font-weight: 900; color: var(--lime); }
+  .stat-lbl { font-size: 9.5px; color: #E2E8F0; }
+
   .card {
     background: var(--bg-card); border: 1px solid var(--border-gold);
-    border-radius: 15px; padding: 12px; margin-bottom: 10px;
+    border-radius: 16px; padding: 12px; margin-bottom: 10px; backdrop-filter: blur(9px);
   }
   .card-em {
-    background: var(--bg-card-alt); border: 1.5px solid var(--border-acc);
-    border-radius: 15px; padding: 12px; margin-bottom: 10px;
+    background: var(--bg-card); border: 1.5px solid var(--border-soft);
+    border-radius: 16px; padding: 12px; margin-bottom: 10px; backdrop-filter: blur(9px);
   }
   .card h3, .card-em h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--gold); }
-  .card-em h3 { color: var(--accent); }
+  .card-em h3 { color: var(--lime); }
   .hint { margin: 0 0 8px; font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
-  .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; font-size: 13px; font-weight: 800; color: #fff; }
-  .sec-link { font-size: 11px; color: var(--accent); font-weight: 800; cursor: pointer; }
 
-  /* Exchange Chips */
-  .ex-chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
-  .ex-chip-row::-webkit-scrollbar { display: none; }
-  .ex-quick-chip {
-    flex: 0 0 auto; background: rgba(0, 245, 212, 0.14); color: var(--accent);
-    border: 1px solid var(--border-acc); border-radius: 999px;
-    padding: 6px 11px; font-size: 10.5px; font-weight: 800; cursor: pointer;
-  }
-
-  /* Store Carousel & Branded Product Grid */
-  .em-cat-scroll { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
-  .em-cat-scroll::-webkit-scrollbar { display: none; }
-  .em-cat-card {
-    flex: 0 0 auto; min-width: 96px; background: var(--bg-card); border: 1px solid var(--border-acc);
-    border-radius: 12px; padding: 9px 10px; color: #fff; cursor: pointer; text-align: left;
-  }
-  .em-cat-card.active { background: rgba(0, 245, 212, 0.16); border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-  .em-cat-ico { font-size: 18px; margin-bottom: 4px; }
-  .em-cat-name { font-size: 11.5px; font-weight: 800; color: #fff; }
-  .em-cat-tag { font-size: 9.5px; color: var(--accent); margin-top: 2px; }
-
+  /* STORE PRODUCTS GRID */
   .em-prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .em-prod-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-acc); border-radius: 14px; padding: 9px;
+    background: var(--bg-card-strong);
+    border: 1px solid var(--border-soft); border-radius: 15px; padding: 9px;
     cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
   }
   .em-prod-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; }
-  .em-badge { background: rgba(255, 195, 0, 0.2); color: var(--gold); border: 1px solid var(--border-gold); font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-  .em-stock { font-size: 9px; color: #94a3b8; }
+  .em-badge { background: rgba(196, 245, 66, 0.16); color: var(--lime); border: 1px solid rgba(196, 245, 66, 0.45); font-size: 8.5px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
+  .em-stock { font-size: 9px; color: #94A3B8; }
   .em-prod-art { display: flex; justify-content: center; margin-bottom: 7px; }
-  .em-prod-photo { width: 100%; height: 116px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18); }
-  .em-prod-brand { font-size: 9.5px; color: var(--accent); font-weight: 800; }
-  .em-prod-title { font-size: 12px; font-weight: 800; color: #fff; margin: 2px 0; line-height: 1.25; }
-  .em-prod-warr { font-size: 9.5px; color: #94a3b8; margin-bottom: 6px; }
+  .em-prod-photo { width: 100%; height: 118px; object-fit: cover; border-radius: 11px; border: 1px solid rgba(196, 245, 66, 0.25); background: #0C2117; }
+  .em-prod-brand { font-size: 9.5px; color: var(--lime); font-weight: 800; }
+  .em-prod-title { font-size: 12px; font-weight: 800; color: #FFFFFF; margin: 2px 0; line-height: 1.25; }
+  .em-prod-warr { font-size: 9.5px; color: #94A3B8; margin-bottom: 6px; }
   .em-prod-price-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
   .em-price { font-size: 14px; font-weight: 900; color: var(--gold); }
-  .em-mrp { font-size: 10px; color: #64748b; text-decoration: line-through; }
-  .em-buy-btn { background: var(--accent); color: #041512; border: 0; border-radius: 7px; padding: 5px 8px; font-size: 10px; font-weight: 900; cursor: pointer; }
-  .em-empty { grid-column: 1 / -1; text-align: center; padding: 14px; font-size: 11.5px; color: #cbd5e1; }
+  .em-mrp { font-size: 10px; color: #64748B; text-decoration: line-through; }
+  .em-buy-btn { background: var(--lime); color: #07140E; border: 0; border-radius: 8px; padding: 6px 9px; font-size: 10px; font-weight: 900; cursor: pointer; min-height: 32px; }
+  .em-empty { grid-column: 1 / -1; text-align: center; padding: 16px; font-size: 12px; color: #CBD5E1; }
 
-  /* 18 Brand Grid + Models + 15 Spare Parts */
+  /* EXCHANGE CHIPS */
+  .ex-chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+  .ex-chip-row::-webkit-scrollbar { display: none; }
+  .ex-quick-chip {
+    flex: 0 0 auto; background: rgba(196, 245, 66, 0.14); color: var(--lime);
+    border: 1px solid rgba(196, 245, 66, 0.4); border-radius: 999px;
+    padding: 6px 11px; font-size: 10.5px; font-weight: 800; cursor: pointer; min-height: 34px;
+  }
+
+  /* 18 REPAIR BRANDS + MODELS + 15 SPARE PARTS */
   .brand-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
   .brand-tile {
-    background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 8px 6px;
+    background: rgba(255, 255, 255, 0.96); border: 2px solid #E2E8F0; border-radius: 12px; padding: 8px 6px;
     cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
-  .brand-tile.active { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); transform: translateY(-1px); }
-  .brand-mark {
-    width: 100%; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 12.5px; letter-spacing: 0.4px;
-  }
-  .brand-label { font-size: 10.5px; font-weight: 800; color: #0f172a; }
+  .brand-tile.active { border-color: var(--lime); box-shadow: 0 0 0 2px var(--lime); transform: translateY(-1px); }
+  .brand-mark { width: 100%; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12.5px; }
+  .brand-label { font-size: 10.5px; font-weight: 800; color: #07140E; }
 
   .model-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .model-pill {
-    background: #0b162d; color: #e2e8f0; border: 1px solid #334155; border-radius: 999px;
+    background: #0C2117; color: #E2E8F0; border: 1px solid #1B4D36; border-radius: 999px;
     padding: 6px 10px; font-size: 10.5px; font-weight: 700; cursor: pointer;
   }
-  .model-pill.active { background: var(--gold); color: #090d16; border-color: var(--gold); font-weight: 900; }
+  .model-pill.active { background: var(--lime); color: #07140E; border-color: var(--lime); font-weight: 900; }
 
   .spare-card {
-    background: var(--bg-card); border: 1px solid #334155; border-radius: 12px;
+    background: var(--bg-card-strong); border: 1px solid #1B4D36; border-radius: 12px;
     padding: 9px 10px; margin-bottom: 7px; display: flex; align-items: center; gap: 10px; cursor: pointer;
   }
-  .spare-card.active { border-color: var(--accent); background: rgba(0, 245, 212, 0.12); }
-  .sp-ico { width: 46px; height: 46px; border-radius: 10px; background: #ffffff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .spare-card.active { border-color: var(--lime); background: rgba(196, 245, 66, 0.14); }
+  .sp-ico { width: 46px; height: 46px; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .sp-mid { flex: 1; min-width: 0; }
-  .sp-grp { font-size: 9px; color: var(--accent); font-weight: 800; }
-  .sp-name { font-size: 12.5px; font-weight: 800; color: #fff; }
-  .sp-note { font-size: 10px; color: #94a3b8; }
+  .sp-grp { font-size: 9px; color: var(--lime); font-weight: 800; }
+  .sp-name { font-size: 12.5px; font-weight: 800; color: #FFFFFF; }
+  .sp-note { font-size: 10px; color: #94A3B8; }
   .sp-colors { display: flex; gap: 4px; margin-top: 3px; }
-  .sp-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #fff; display: inline-block; }
+  .sp-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #FFFFFF; display: inline-block; }
   .sp-right { text-align: right; flex-shrink: 0; }
   .sp-price { font-size: 13.5px; font-weight: 900; color: var(--gold); }
-  .sp-pick { font-size: 10px; color: var(--accent); font-weight: 800; margin-top: 2px; }
+  .sp-pick { font-size: 10px; color: var(--lime); font-weight: 800; margin-top: 2px; }
 
-  /* Forms, Inputs, Upload, Buttons */
+  /* FORMS & BUTTONS */
   .field { margin-bottom: 8px; }
-  .field label { display: block; font-size: 11px; font-weight: 700; color: #cbd5e1; margin-bottom: 3px; }
+  .field label { display: block; font-size: 11px; font-weight: 700; color: #CBD5E1; margin-bottom: 3px; }
   .field input, .field select, .field textarea {
-    width: 100%; padding: 10px; border: 1px solid #334155; background: rgba(4, 21, 18, 0.85);
-    color: #fff; border-radius: 10px; font-size: 12.5px;
+    width: 100%; padding: 10px; border: 1px solid #1B4D36; background: rgba(7, 20, 14, 0.88);
+    color: #FFFFFF; border-radius: 10px; font-size: 12.5px;
   }
   .upload-box {
-    border: 1.5px dashed var(--border-acc); border-radius: 12px;
-    padding: 12px; text-align: center; cursor: pointer; background: rgba(4, 21, 18, 0.6); margin-bottom: 8px;
+    border: 1.5px dashed rgba(196, 245, 66, 0.5); border-radius: 12px;
+    padding: 12px; text-align: center; cursor: pointer; background: rgba(7, 20, 14, 0.65); margin-bottom: 8px;
   }
-  .photo-prev { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid var(--accent); display: none; }
+  .photo-prev { width: 100%; max-height: 155px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid var(--lime); display: none; }
 
   .confirm-box {
-    display: none; background: linear-gradient(135deg, #064e3b, #0f172a);
-    border: 2px solid #22c55e; border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 11.5px; line-height: 1.45;
+    display: none; background: linear-gradient(135deg, #064E3B, #07140E);
+    border: 2px solid #22C55E; border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 11.5px; line-height: 1.45;
   }
   .confirm-box.show { display: block; }
 
-  .btn-gold { width: 100%; background: var(--gold); color: #041512; border: 0; padding: 11px; border-radius: 10px; font-size: 12.5px; font-weight: 900; cursor: pointer; min-height: 44px; }
-  .btn-lime { width: 100%; background: var(--accent); color: #041512; border: 0; padding: 11px; border-radius: 10px; font-size: 12.5px; font-weight: 900; cursor: pointer; min-height: 44px; }
-  .btn-green { width: 100%; background: #10b981; color: #041512; border: 0; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 900; cursor: pointer; min-height: 42px; }
-  .btn-wa { width: 100%; background: #22c55e; color: #052e16; border: 0; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 900; cursor: pointer; min-height: 42px; }
-  .btn-blue { width: 100%; background: #0d9488; color: #fff; border: 0; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; min-height: 42px; }
+  .btn-lime { width: 100%; background: var(--lime); color: #07140E; border: 0; padding: 11px; border-radius: 10px; font-size: 12.5px; font-weight: 900; cursor: pointer; min-height: 44px; }
+  .btn-gold { width: 100%; background: var(--gold); color: #07140E; border: 0; padding: 11px; border-radius: 10px; font-size: 12.5px; font-weight: 900; cursor: pointer; min-height: 44px; }
+  .btn-green { width: 100%; background: #10B981; color: #07140E; border: 0; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 900; cursor: pointer; min-height: 42px; }
+  .btn-wa { width: 100%; background: #22C55E; color: #052E16; border: 0; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 900; cursor: pointer; min-height: 42px; }
+  .btn-red { background: rgba(239, 68, 68, 0.22); color: #FCA5A5; border: 1px solid #EF4444; padding: 6px 10px; border-radius: 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; min-height: 36px; }
 
-  /* Theme Swatch Buttons */
-  .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
-  .theme-swatch {
-    border: 1.5px solid #334155; border-radius: 10px; padding: 9px; cursor: pointer;
-    font-size: 11px; font-weight: 800; color: #fff; text-align: center; background: #09122c;
-  }
-  .theme-swatch.active { border-color: var(--gold); box-shadow: 0 0 0 1.5px var(--gold); }
-
-  /* Student Club */
+  /* STUDENT CLUB OFFERS */
   .offer-tile {
-    background: var(--bg-card-alt); border: 1px solid var(--border-gold);
+    background: var(--bg-card-strong); border: 1px solid var(--border-gold);
     border-radius: 12px; padding: 10px; margin-bottom: 8px;
   }
-  .offer-badge { display: inline-block; background: var(--accent); color: #041512; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
-  .offer-title { font-size: 13px; font-weight: 900; color: #fff; margin: 4px 0 2px; }
-  .offer-desc { font-size: 11px; color: #cbd5e1; }
+  .offer-badge { display: inline-block; background: var(--lime); color: #07140E; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
+  .offer-title { font-size: 13px; font-weight: 900; color: #FFFFFF; margin: 4px 0 2px; }
+  .offer-desc { font-size: 11px; color: #CBD5E1; }
   .offer-code { font-size: 11px; color: var(--gold); margin-top: 4px; }
 
-  /* Videos & Connected Socials */
+  /* VIDEOS & CONNECTED SOCIALS */
   .v-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
-  .v-tab { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px; padding: 6px 11px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-  .v-tab.active { background: var(--accent); color: #041512; border-color: var(--accent); font-weight: 900; }
-  .vid-card { background: var(--bg-card); border: 1px solid var(--border-acc); border-radius: 13px; overflow: hidden; margin-bottom: 9px; cursor: pointer; }
-  .vid-thumb {
-    height: 94px; background: radial-gradient(circle, #0d9488 0%, #041512 85%);
-    display: flex; align-items: center; justify-content: center; position: relative;
-  }
-  .vid-play { width: 42px; height: 42px; border-radius: 50%; background: var(--gold); color: #041512; font-size: 18px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-  .vid-tag { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.65); color: var(--accent); font-size: 9.5px; font-weight: 800; padding: 3px 7px; border-radius: 6px; }
-  .vid-dur { position: absolute; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
-  .vid-body { padding: 10px; }
-  .vid-title { font-size: 12.5px; font-weight: 800; color: #fff; margin-bottom: 3px; }
-  .vid-desc { font-size: 10.5px; color: #cbd5e1; }
-  .vid-meta { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+  .v-tab { background: #0C2117; color: #CBD5E1; border: 1px solid #1B4D36; border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .v-tab.active { background: var(--lime); color: #07140E; border-color: var(--lime); font-weight: 900; }
 
-  .empty-social-note { background: rgba(4, 21, 18, 0.75); border: 1px dashed #475569; border-radius: 10px; padding: 12px; text-align: center; font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+  .vid-card { background: var(--bg-card-strong); border: 1px solid var(--border-soft); border-radius: 15px; overflow: hidden; margin-bottom: 10px; cursor: pointer; }
+  .vid-thumb {
+    height: 152px; background: #07140E; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vid-thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.78; }
+  .vid-thumb-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,20,14,0.25) 0%, rgba(7,20,14,0.72) 100%); }
+  .vid-play {
+    position: relative; z-index: 2; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--lime); color: #07140E; font-size: 19px; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  }
+  .vid-tag { position: absolute; z-index: 2; top: 8px; left: 8px; background: rgba(7, 20, 14, 0.85); color: var(--lime); font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(196, 245, 66, 0.35); }
+  .vid-dur { position: absolute; z-index: 2; bottom: 8px; right: 8px; background: rgba(7, 20, 14, 0.85); color: #FFFFFF; font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
+  .vid-body { padding: 11px; }
+  .vid-title { font-size: 13px; font-weight: 900; color: #FFFFFF; margin-bottom: 4px; }
+  .vid-desc { font-size: 11px; color: #CBD5E1; line-height: 1.45; }
+  .vid-meta { font-size: 10px; color: var(--lime); font-weight: 700; margin-top: 6px; }
+
+  .empty-social-note { background: rgba(7, 20, 14, 0.72); border: 1px dashed #1B4D36; border-radius: 10px; padding: 12px; text-align: center; font-size: 11.5px; color: #CBD5E1; line-height: 1.45; }
   .soc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .soc-pill {
     display: flex; align-items: center; justify-content: center; gap: 6px;
     padding: 10px; border-radius: 10px; text-decoration: none; font-size: 11.5px; font-weight: 800;
-    color: #fff; background: #0d2b24; border: 1px solid var(--border-acc);
+    color: #FFFFFF; background: #0C2117; border: 1px solid var(--border-soft);
   }
 
-  /* 7-Step Profile Status Tracker */
-  .booking-item { background: var(--bg-card); border: 1px solid #334155; border-radius: 12px; padding: 10px; margin-bottom: 9px; font-size: 11.5px; }
+  /* PROFILE AVATAR & 7-STEP STATUS TRACKER */
+  .prof-hero-row { display: flex; align-items: center; gap: 12px; }
+  .prof-avatar-wrap { position: relative; width: 68px; height: 68px; flex-shrink: 0; cursor: pointer; }
+  .prof-avatar-img { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); background: #07140E; }
+  .prof-avatar-cam {
+    position: absolute; bottom: 0; right: 0; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--lime); color: #07140E; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; border: 1.5px solid #07140E;
+  }
+
+  .booking-item { background: var(--bg-card-strong); border: 1px solid #1B4D36; border-radius: 13px; padding: 10px; margin-bottom: 9px; font-size: 11.5px; }
   .st-badge { font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px; }
-  .st-prog { background: rgba(0, 245, 212, 0.16); color: var(--accent); border: 1px solid var(--accent); }
-  .st-done { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+  .st-prog { background: rgba(196, 245, 66, 0.16); color: var(--lime); border: 1px solid var(--lime); }
+  .st-done { background: rgba(34, 197, 94, 0.22); color: #4ADE80; border: 1px solid #22C55E; }
   .stepper { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 8px 0 4px; }
   .step-dot { text-align: center; }
   .step-circle {
-    width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 2px; font-size: 9.5px; font-weight: 900;
+    width: 20px; height: 20px; border-radius: 50%; margin: 0 auto 2px; font-size: 9px; font-weight: 900;
     display: flex; align-items: center; justify-content: center;
-    background: #1e293b; color: #64748b; border: 1px solid #334155;
+    background: #0C2117; color: #64748B; border: 1px solid #1B4D36;
   }
-  .step-dot.done .step-circle { background: var(--accent); color: #041512; border-color: var(--accent); }
-  .step-lbl { font-size: 7px; color: #94a3b8; line-height: 1.1; word-break: break-word; }
-  .step-dot.done .step-lbl { color: #e2e8f0; font-weight: 700; }
+  .step-dot.done .step-circle { background: var(--lime); color: #07140E; border-color: var(--lime); }
+  .step-lbl { font-size: 7px; color: #94A3B8; line-height: 1.1; word-break: break-word; }
+  .step-dot.done .step-lbl { color: #E2E8F0; font-weight: 700; }
 
-  /* Owner Dashboard */
-  .own-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  /* OWNER DASHBOARD */
+  .own-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .own-tabs::-webkit-scrollbar { display: none; }
   .own-tab-btn {
-    background: #0f172a; color: #cbd5e1; border: 1px solid #334155; border-radius: 8px;
-    padding: 7px 10px; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    background: #0C2117; color: #CBD5E1; border: 1px solid #1B4D36; border-radius: 9px;
+    padding: 8px 11px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; min-height: 36px;
   }
-  .own-tab-btn.active { background: var(--gold); color: #041512; border-color: var(--gold); }
+  .own-tab-btn.active { background: var(--gold); color: #07140E; border-color: var(--gold); }
   .own-action-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
 
-  /* PREMIUM BLACK-GOLD DIGITAL WARRANTY CARD MODAL */
+  /* MODALS */
   .modal-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(2, 10, 8, 0.9); z-index: 2500;
-    align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+    display: none; position: fixed; inset: 0; background: rgba(3, 10, 7, 0.92); z-index: 2500;
+    align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
   }
   .modal-backdrop.show { display: flex; }
-  .dc-card {
-    width: 100%; max-width: 420px;
-    background: linear-gradient(145deg, #071915 0%, #040d0b 48%, #1e1604 100%);
-    border: 2px solid var(--gold); border-radius: 24px; padding: 16px; position: relative;
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9), 0 0 28px rgba(255, 195, 0, 0.2);
-    overflow: hidden;
+
+  /* BRANDED GOLDEN BANK-STYLE DIGITAL CARD */
+  .dc-bank-shell {
+    width: 100%; max-width: 420px; background: #07140E; border: 1.5px solid var(--border-gold);
+    border-radius: 24px; padding: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
   }
-  .dc-foil-bar {
-    background: linear-gradient(90deg, rgba(255, 195, 0, 0.22), rgba(0, 245, 212, 0.16), rgba(255, 195, 0, 0.22));
-    border: 1px solid var(--border-gold); border-radius: 999px;
-    padding: 4px 10px; font-size: 10px; font-weight: 900; color: var(--gold);
-    display: inline-block; margin-bottom: 8px;
+  .dc-golden-card {
+    background: linear-gradient(135deg, #B8860B 0%, #F5C542 32%, #FFF1A8 54%, #D4AF37 78%, #8F6404 100%);
+    border: 2px solid #FFF3B0; border-radius: 20px; padding: 14px; color: #07140E; position: relative;
+    overflow: hidden; box-shadow: 0 14px 32px rgba(245, 197, 66, 0.28); margin-bottom: 10px;
   }
-  .dc-watermark {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-18deg);
-    font-size: 25px; font-weight: 900; color: rgba(255, 195, 0, 0.065); pointer-events: none; white-space: nowrap;
+  .dc-bank-watermark {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-16deg);
+    font-size: 22px; font-weight: 900; color: rgba(7, 20, 14, 0.08); pointer-events: none; white-space: nowrap;
   }
-  .dc-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-gold); padding-bottom: 8px; margin-bottom: 10px; gap: 8px; }
-  .dc-body-grid { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
-  .dc-info { flex: 1; font-size: 11px; line-height: 1.55; color: #f1f5f9; }
+  .dc-bank-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; position: relative; z-index: 2; }
+  .dc-emv-chip {
+    width: 42px; height: 30px; border-radius: 6px;
+    background: linear-gradient(135deg, #fef3c7, #d97706);
+    border: 1.5px solid #07140E; position: relative;
+  }
+  .dc-emv-chip:after {
+    content: ""; position: absolute; inset: 5px; border: 1px solid rgba(7, 20, 14, 0.45); border-radius: 3px;
+  }
+  .dc-face-grid {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; z-index: 2;
+  }
+  .dc-avatar-box { display: flex; flex-direction: column; align-items: center; gap: 5px; flex-shrink: 0; }
+  .dc-avatar-photo {
+    width: 66px; height: 66px; border-radius: 50%; object-fit: cover;
+    border: 2.5px solid #07140E; background: #07140E; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .dc-mid-meta { flex: 1; min-width: 0; }
+  .dc-lbl-dark { font-size: 9px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; opacity: 0.78; }
+  .dc-val-dark { font-size: 15px; font-weight: 900; color: #07140E; word-break: break-word; margin-bottom: 6px; }
+  .dc-qr-click {
+    display: flex; flex-direction: column; align-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .dc-qr-hint { font-size: 8.5px; font-weight: 900; color: #07140E; margin-top: 4px; background: rgba(255,255,255,0.65); padding: 2px 6px; border-radius: 999px; }
+
+  .dc-qr-slip {
+    display: none; background: #0C2117; border: 1.5px solid var(--gold); border-radius: 14px;
+    padding: 11px; margin-bottom: 10px; font-size: 11.5px; line-height: 1.55; color: #F8FAFC;
+  }
+  .dc-slip-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dashed rgba(245, 197, 66, 0.25); padding: 4px 0; }
+  .dc-slip-row:last-child { border-bottom: 0; }
+
   .dc-scratch-box {
-    position: relative; width: 300px; max-width: 100%; height: 76px; margin: 8px auto 4px;
-    border-radius: 12px; overflow: hidden; border: 1.5px solid var(--gold); background: #03110d;
+    position: relative; width: 100%; height: 78px; margin: 6px 0 4px;
+    border-radius: 12px; overflow: hidden; border: 1.5px solid var(--gold); background: #0C2117;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px;
   }
   .dc-scratch-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 
-  /* Bottom Navigation */
+  /* PLAYABLE VIDEO PLAYER MODAL */
+  .vp-shell {
+    width: 100%; max-width: 440px; background: #07140E; border: 1.5px solid var(--lime);
+    border-radius: 22px; padding: 14px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
+  }
+  .vp-stage {
+    position: relative; width: 100%; border-radius: 14px; overflow: hidden; background: #000000;
+    border: 1px solid rgba(196, 245, 66, 0.35); margin-bottom: 10px;
+  }
+  #vpCanvasPlayer { width: 100%; height: 225px; display: block; }
+  #vpVideoEl { width: 100%; max-height: 245px; display: none; background: #000000; }
+  .vp-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .vp-seek { flex: 1; accent-color: #C4F542; }
+
+  /* BOTTOM NAVIGATION */
   .nav {
     display: flex; position: fixed; bottom: 0; left: 0; right: 0;
-    background: linear-gradient(180deg, rgba(6, 26, 22, 0.98) 0%, #020c0a 100%);
-    border-top: 1.5px solid var(--border-acc);
+    background: linear-gradient(180deg, rgba(7, 20, 14, 0.97) 0%, #040c08 100%);
+    border-top: 1.5px solid var(--border-soft);
     justify-content: space-around; align-items: center;
     padding: 6px 4px 9px; z-index: 1200;
+    backdrop-filter: blur(10px);
   }
   .nav button {
-    background: none; border: 0; color: #cbd5e1; font-size: 20px; line-height: 1.1; font-weight: 800;
+    background: none; border: 0; color: #CBD5E1; font-size: 19px; line-height: 1.1; font-weight: 800;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     cursor: pointer; min-width: 48px; min-height: 50px; padding: 4px; border-radius: 12px; flex: 1;
   }
   .nav button span { font-size: 10px; font-weight: 800; white-space: nowrap; }
-  .nav button.active { color: var(--gold); background: rgba(255, 195, 0, 0.14); }
+  .nav button.active { color: var(--lime); background: rgba(196, 245, 66, 0.14); }
 </style>
 </head>
 <body>
@@ -468,79 +522,109 @@
 <div id="splashScreen"></div>
 
 <div id="appShell">
-  <!-- TOP HEADER WITH REAL LAXMI MOBILE SHOP LOGO & 1-TAP THEME SWITCHER -->
-  <header class="topbar">
+  <!-- TOP HEADER WITH REAL LAXMI MOBILE SHOP LOGO -->
+  <header class="brand-header">
     <div class="brand-left">
-      <img src="img/laxmi_logo.jpg" alt="लक्ष्मी मोबाइल शॉप लोगो" class="brand-logo-img">
+      <img src="img/laxmi_logo.jpg" alt="Laxmi Mobile Shop Logo" class="brand-logo-img">
       <div style="min-width:0;">
-        <div class="brand-title">लक्ष्मी मोबाइल शॉप</div>
-        <div class="brand-sub" id="homeUserGreeting">स्मार्ट इंडिया का डिजिटल स्टोर</div>
+        <div class="brand-title">LAXMI MOBILE SHOP</div>
+        <div class="brand-sub" id="homeUserGreeting">Digital Showroom &amp; Repair Lab</div>
       </div>
     </div>
     <div class="top-btns">
-      <button type="button" class="chip-lime" onclick="goPage('student')">🎓 छात्र 20%</button>
-      <button type="button" class="chip-dark" onclick="cycleAppTheme()" title="रंग बदलें">🎨 रंग</button>
-      <button type="button" class="chip-dark" onclick="goPage('owner')">⚙️ ओनर</button>
+      <button type="button" class="chip-lime" onclick="goPage('student')">🎓 Student 20%</button>
+      <button type="button" class="chip-dark" onclick="goPage('owner')">⚙️ Owner</button>
     </div>
   </header>
 
-  <div class="ai-work-ribbon">
-    <span><span class="pulse-dot"></span><b>हम क्या काम करते हैं:</b> चिप-लेवल व डिस्प्ले रिपेयरिंग लैब</span>
-    <span style="color:var(--gold);font-weight:800;">90 मिनट सेवा</span>
+  <!-- TOP WHITE PILL MENU MATCHING DESIGN -->
+  <div class="top-pill-bar" id="topPillBar">
+    <button type="button" class="top-pill-btn active" data-top="home" onclick="goPage('home', this)">🏠 Home</button>
+    <button type="button" class="top-pill-btn" data-top="store" onclick="goPage('store', this)">🛍️ Electronics</button>
+    <button type="button" class="top-pill-btn" data-top="repair" onclick="goPage('repair', this)">🔧 Repair</button>
+    <button type="button" class="top-pill-btn" data-top="student" onclick="goPage('student', this)">🎓 Student</button>
+    <button type="button" class="top-pill-btn" data-top="videos" onclick="goPage('videos', this)">🎬 Videos</button>
+    <button type="button" class="top-pill-btn" data-top="profile" onclick="goPage('profile', this)">👤 Profile</button>
   </div>
 
-  <!-- ==================== 1. होम (HOME) ==================== -->
+  <!-- SUBTLE LIVE WORKSHOP INDICATOR -->
+  <div class="ai-work-ribbon">
+    <span><span class="pulse-dot"></span><b>We Work Live:</b> Chip-Level IC &amp; Display Repairing Lab</span>
+    <span style="color:var(--gold);font-weight:800;">90 Min Express</span>
+  </div>
+
+  <!-- ==================== 1. HOME ==================== -->
   <section id="page-home" class="page active">
     <div class="em-hero">
       <div class="hero-flex">
         <div>
-          <div class="em-kicker">लक्ष्मी मोबाइल शॉप • ब्रांडेड डिजिटल शोरूम</div>
-          <h1 class="em-h1">अपने स्मार्टफ़ोन को बनाएं <span>फिर से नया!</span></h1>
-          <p class="em-sub">ब्रांडेड स्मार्टफ़ोन, ANC ऑडियो, स्मार्टवॉच और उसी दिन चिप-लेवल रिपेयर • लोधेश्वर धाम महादेवा, बाराबंकी</p>
+          <div class="em-kicker">NEXT-GEN GADGETS &amp; PRO REPAIR</div>
+          <h1 class="em-h1">Apne Phone Ko Banayein <span>Super Smart!</span></h1>
+          <p class="em-sub">Branded Audio, Smartwatch, 5G Phones aur 90-Minute Chip-Level Repair • Lodheshwar Dham Mahadeva, Barabanki</p>
         </div>
-        <img src="img/laxmi_logo.jpg" alt="लक्ष्मी मोबाइल शॉप लोगो" class="hero-photo-thumb">
+        <img src="img/hero_showcase.jpg" alt="Branded Studio Headphones" class="hero-photo-thumb">
       </div>
       <div class="em-cta-row">
-        <button type="button" class="em-btn-primary" onclick="goPage('store')">🛍️ ब्रांडेड स्टोर →</button>
-        <button type="button" class="em-btn-ghost" onclick="goPage('repair')">🔧 रिपेयर बुक करें</button>
-        <button type="button" class="em-btn-ghost" onclick="document.getElementById('mobileExchangeHighlight').scrollIntoView({behavior:'smooth'})">♻️ एक्सचेंज ऑफर</button>
-        <button type="button" class="em-btn-ghost" onclick="openNativeAi('mic')">🎙️ AI से पूछें</button>
+        <button type="button" class="em-btn-primary" onclick="goPage('store')">SHOP NOW →</button>
+        <button type="button" class="em-btn-play" onclick="openFirstAiVideo()">
+          <span class="play-circle-ico">▶</span>
+          <span>Watch Lab Video<br><span style="font-size:9px;color:#94A3B8;">Play AI Video</span></span>
+        </button>
+        <button type="button" class="em-btn-ghost" onclick="openNativeAi('mic')">🎙️ AI Voice</button>
       </div>
       <div class="em-trust-row">
-        <div class="em-trust-item"><b>100% असली</b>ब्रांडेड माल</div>
-        <div class="em-trust-item"><b>1 साल</b>डिजिटल वारंटी</div>
-        <div class="em-trust-item"><b>90 मिनट</b>फास्ट रिपेयर</div>
-        <div class="em-trust-item"><b>₹500+</b>एक्सचेंज बोनस</div>
+        <div class="em-trust-item"><b>100% Genuine</b>Branded Quality</div>
+        <div class="em-trust-item"><b>1 Year</b>Digital Warranty</div>
+        <div class="em-trust-item"><b>90 Min</b>Fast Repair</div>
+        <div class="em-trust-item"><b>Golden Card</b>QR &amp; Scratch</div>
       </div>
+    </div>
+
+    <!-- SHOP BY CATEGORY PHOTO CAROUSEL -->
+    <div class="sec-head">
+      <span>Shop By Category</span>
+      <span class="sec-link" onclick="goPage('store')">View All Gadgets →</span>
+    </div>
+    <div id="homeCategoryCarousel" class="cat-photo-scroll"></div>
+
+    <!-- NEW ARRIVAL SPOTLIGHT -->
+    <div class="em-spotlight">
+      <div>
+        <div class="em-kicker" style="color:var(--gold);">NEW ARRIVAL • STUDIO EDITION</div>
+        <div style="font-size:16px;font-weight:900;color:#FFFFFF;margin:3px 0;">Chhota Size, <span style="color:var(--lime);font-style:italic;">Bada Dhamaka!</span></div>
+        <div style="font-size:11px;color:#CBD5E1;margin-bottom:8px;">AirPods Max Pod TWS, AMOLED Smartwatch aur 33W SuperVOOC ready hai.</div>
+        <button type="button" class="em-btn-primary" style="padding:8px 14px;font-size:11px;" onclick="goPage('store')">SHOP NOW →</button>
+      </div>
+      <img src="img/prod_earbuds.jpg" alt="New Arrival Earbuds" class="spotlight-img">
     </div>
 
     <div class="grid-2">
       <div class="srv-card" onclick="goPage('store')">
         <div class="srv-ico">🎧</div>
-        <div class="srv-title">ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</div>
-        <div class="srv-sub">boAt, AirPods, Fire-Boltt, Samsung और फास्ट चार्जर</div>
+        <div class="srv-title">Branded Electronics Store</div>
+        <div class="srv-sub">AI Studio photo catalog, 100% original gadgets &amp; instant order</div>
       </div>
       <div class="srv-card" onclick="goPage('repair')">
         <div class="srv-ico">🛠️</div>
-        <div class="srv-title">रिपेयरिंग व स्पेयर पार्ट्स</div>
-        <div class="srv-sub">18+ ब्रांड्स व 15+ असली पार्ट्स के पक्के रेट</div>
+        <div class="srv-title">Repairing &amp; Spare Parts</div>
+        <div class="srv-sub">18+ Brands, 15+ Genuine Parts, transparent counter rates</div>
       </div>
       <div class="srv-card" onclick="goPage('student')">
         <div class="srv-ico">🎓</div>
-        <div class="srv-title">लक्ष्मी छात्र क्लब</div>
-        <div class="srv-sub">AI ID जांच और 20% तक की विशेष छात्र छूट</div>
+        <div class="srv-title">Student Club (20% Off)</div>
+        <div class="srv-sub">ID upload + AI verification se turant Student Pass pao</div>
       </div>
       <div class="srv-card" onclick="openNativeAi('chat')">
         <div class="srv-ico">🤖</div>
-        <div class="srv-title">लक्ष्मी AI असिस्टेंट</div>
-        <div class="srv-sub">शुद्ध हिंदी आवाज़ + फ़ोटो से खराबी जांच</div>
+        <div class="srv-title">Laxmi AI Assistant</div>
+        <div class="srv-sub">Hinglish voice help &amp; photo se phone problem check karein</div>
       </div>
     </div>
 
-    <!-- सक्रिय मोबाइल एक्सचेंज और अपग्रेड कैलकुलेटर -->
+    <!-- ACTIVE MOBILE EXCHANGE CALCULATOR -->
     <div class="card-em" id="mobileExchangeHighlight">
-      <h3>♻️ सक्रिय मोबाइल एक्सचेंज और अपग्रेड कैलकुलेटर</h3>
-      <p class="hint">नीचे 1-टैप फ़ोन चुनें या अपने पुराने फ़ोन की जानकारी भरें — AI तुरंत सही कीमत और नए फ़ोन पर बचत बताएगा!</p>
+      <h3>♻️ Live Mobile Exchange &amp; Upgrade Calculator</h3>
+      <p class="hint">Neeche quick phone tap karein ya apna model dalein — AI aapko best showroom exchange value aur ₹500 bonus batayega!</p>
 
       <div class="ex-chip-row">
         <button type="button" class="ex-quick-chip" onclick="quickFillExchange('Samsung','Galaxy A54 5G')">Samsung A54</button>
@@ -551,442 +635,573 @@
       </div>
 
       <div class="grid-2" style="margin-bottom:4px;">
-        <div class="field"><label>पुराना ब्रांड (Brand)</label><input type="text" id="exBrand" placeholder="जैसे: Samsung / Vivo / Redmi"></div>
-        <div class="field"><label>सही मॉडल (Model)</label><input type="text" id="exModel" placeholder="जैसे: Redmi Note 11"></div>
+        <div class="field"><label>Old Phone Brand</label><input type="text" id="exBrand" placeholder="Jaise: Samsung / Vivo / Redmi"></div>
+        <div class="field"><label>Exact Model</label><input type="text" id="exModel" placeholder="Jaise: Redmi Note 11"></div>
       </div>
       <div class="grid-2" style="margin-bottom:4px;">
         <div class="field">
-          <label>फ़ोन की हालत (Condition)</label>
+          <label>Phone Condition</label>
           <select id="exCondition">
-            <option value="Like New">बिल्कुल नया जैसा (Like New)</option>
-            <option value="Good" selected>अच्छी हालत (हल्का उपयोग)</option>
-            <option value="Average">सामान्य (हल्के निशान)</option>
-            <option value="Cracked / Issue">टूटी स्क्रीन / खराबी है</option>
+            <option value="Like New">Bilkul Naya Jaisa (Like New)</option>
+            <option value="Good" selected>Good Condition (Normal Use)</option>
+            <option value="Average">Average (Minor Scratches)</option>
+            <option value="Cracked / Issue">Cracked Screen / Issue Hai</option>
           </select>
         </div>
         <div class="field">
-          <label>कितना पुराना है?</label>
+          <label>Kitna Purana Hai?</label>
           <select id="exAge">
-            <option value="Under 6 Months">6 महीने से कम</option>
-            <option value="6-12 Months">6 से 12 महीने</option>
-            <option value="1-2 Years" selected>1 से 2 साल</option>
-            <option value="2+ Years">2 साल से ज़्यादा</option>
+            <option value="Under 6 Months">6 Months se kam</option>
+            <option value="6-12 Months">6 se 12 Months</option>
+            <option value="1-2 Years" selected>1 se 2 Years</option>
+            <option value="2+ Years">2 Years se zyada</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label>नया फ़ोन कौन-सा लेना है? (वैकल्पिक)</label>
+        <label>Naya Phone Upgrade (Optional)</label>
         <select id="exUpgradeTarget">
-          <option value="0">सिर्फ़ पुराने फ़ोन की कीमत देखें</option>
+          <option value="0">Sirf purane phone ki price check karein</option>
           <option value="12999">Samsung Galaxy A16 5G (₹12,999)</option>
           <option value="9499">Redmi Note 13 / 13C 5G (₹9,499)</option>
           <option value="16999">Vivo T3 / OnePlus Nord 5G (~₹16,999)</option>
         </select>
       </div>
-      <div class="field"><label>कोई खराबी है तो लिखें (वैकल्पिक)</label><input type="text" id="exProblems" placeholder="जैसे: बैटरी कम चलती है या सब ठीक है"></div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;margin-bottom:9px;cursor:pointer;">
-        <input type="checkbox" id="exHasBill" checked> असली बिल और डिब्बा उपलब्ध है (ज़्यादा कीमत मिलेगी)
+      <div class="field"><label>Koi Problem Ho To Likhein</label><input type="text" id="exProblems" placeholder="Jaise: Sab OK hai / Battery weak hai"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#E2E8F0;margin-bottom:9px;cursor:pointer;">
+        <input type="checkbox" id="exHasBill" checked> Original Bill aur Box available hai (Zyada price milegi)
       </label>
-      <button type="button" class="btn-lime" onclick="runExchangeEvaluation()">⚡ अभी एक्सचेंज कीमत जांचें</button>
-      <div id="exchangeResultBox" style="display:none;margin-top:10px;background:rgba(4,21,18,0.82);border:1.5px solid var(--accent);border-radius:12px;padding:10px;"></div>
-    </div>
-
-    <div class="em-spotlight">
-      <div>
-        <div class="em-kicker">नया ब्रांडेड स्टॉक</div>
-        <div style="font-size:15px;font-weight:900;color:#fff;margin:3px 0;">छोटा साइज, <span style="color:var(--gold);">दमदार परफॉर्मेंस!</span></div>
-        <div style="font-size:11px;color:#cbd5e1;margin-bottom:8px;">AirPods Max Pod TWS, Fire-Boltt वॉच और 33W SuperVOOC स्टॉक तैयार!</div>
-        <button type="button" class="em-btn-primary" style="padding:7px 12px;font-size:11px;" onclick="goPage('store')">ब्रांडेड स्टोर देखें →</button>
-      </div>
-      <img src="img/prod_earbuds.jpg" alt="AirPods Pro Max ईयरबड्स" class="spotlight-img">
+      <button type="button" class="btn-lime" onclick="runExchangeEvaluation()">⚡ Abhi Exchange Price Check Karein</button>
+      <div id="exchangeResultBox" style="display:none;margin-top:10px;background:rgba(7,20,14,0.88);border:1.5px solid var(--lime);border-radius:12px;padding:10px;"></div>
     </div>
 
     <div class="grid-3">
-      <div class="stat-box"><div class="stat-num" id="homeStatBookings">1</div><div class="stat-lbl">कुल बुकिंग</div></div>
-      <div class="stat-box"><div class="stat-num" id="homeStatProducts">8+</div><div class="stat-lbl">ब्रांडेड गैजेट्स</div></div>
-      <div class="stat-box"><div class="stat-num" id="homeStatOffers">3</div><div class="stat-lbl">सक्रिय ऑफ़र</div></div>
+      <div class="stat-box"><div class="stat-num" id="homeStatBookings">1</div><div class="stat-lbl">Total Bookings</div></div>
+      <div class="stat-box"><div class="stat-num" id="homeStatProducts">8+</div><div class="stat-lbl">Branded Gadgets</div></div>
+      <div class="stat-box"><div class="stat-num" id="homeStatOffers">3</div><div class="stat-lbl">Active Offers</div></div>
     </div>
 
     <div class="card">
-      <img src="img/shop_banner.jpg" alt="लक्ष्मी मोबाइल शॉप दुकान" style="width:100%;height:112px;object-fit:cover;border-radius:11px;border:1px solid var(--border-gold);margin-bottom:8px;">
-      <h3>🏆 हमारी दुकान ऑनलाइन वेबसाइट से कैसे बेहतर है?</h3>
+      <img src="img/shop_banner.jpg" alt="Laxmi Mobile Shop Banner" style="width:100%;height:124px;object-fit:cover;border-radius:12px;border:1px solid var(--border-gold);margin-bottom:8px;">
+      <h3>🏆 Hamari Dukan Online Store Se Alag Kyun Hai?</h3>
       <div class="hint" style="margin-bottom:8px;">
-        • <b>प्रीमियम डिजिटल वारंटी कार्ड:</b> हर रिपेयर व खरीद पर QR कोड वाला कार्ड और स्क्रैच इनाम।<br>
-        • <b>लाइव 7-स्टेप ट्रैकिंग:</b> ऑनलाइन जैसा इंतज़ार नहीं — काउंटर पर लाइव स्टेटस और 90-मिनट सेवा।<br>
-        • <b>टेक्नीशियन राकेश यादव काउंटर:</b> सीधा भरोसा, असली स्पेयर पार्ट्स और फ्री AI जांच!
+        • <b>Golden Bank Digital Card:</b> Har booking par QR verified Digital Card + Scratch offer aur seedha WhatsApp par receipt.<br>
+        • <b>90-Minute Counter Repair:</b> Online courier wait nahi — Technician Rakesh Yadav ke samne live testing aur OCA fitting.<br>
+        • <b>Student Club Extra Bachat:</b> Verified students ko repair, tempered glass aur gadgets par special discount!
       </div>
       <div class="grid-2" style="margin-bottom:0;">
-        <button type="button" class="btn-green" onclick="callShop()">📞 कॉल: 7607278574</button>
-        <button type="button" class="btn-wa" onclick="openWhatsAppChat('नमस्ते लक्ष्मी मोबाइल शॉप, मुझे दुकान और ऑफ़र के बारे में जानकारी चाहिए।')">💬 व्हाट्सऐप मदद</button>
+        <button type="button" class="btn-green" onclick="callShop()">📞 Call: 7607278574</button>
+        <button type="button" class="btn-wa" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop, mujhe store & repair offer ki jankari chahiye.')">💬 WhatsApp Help</button>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 2. ब्रांडेड इलेक्ट्रॉनिक्स स्टोर ==================== -->
+  <!-- ==================== 2. BRANDED ELECTRONICS STORE ==================== -->
   <section id="page-store" class="page">
     <div class="card-em">
-      <h3>⚡ ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</h3>
-      <p class="hint">कैटेगरी चुनें या ब्रांड का नाम खोजें। छात्र क्लब सदस्यों को 10% अतिरिक्त तुरंत छूट!</p>
+      <h3>⚡ Branded Electronics Store</h3>
+      <p class="hint">Clean studio photo catalog — Category chunein ya product search karein. Student Pass members ko 10% extra off!</p>
       <div class="field" style="margin-bottom:6px;">
-        <input type="text" id="storeSearchInput" placeholder="खोजें: boAt, AirPods, Fire-Boltt, Samsung, चार्जर..." oninput="filterStoreProducts()">
+        <input type="text" id="storeSearchInput" placeholder="Search: boAt, AirPods, Watch, Samsung, Gaming, Charger..." oninput="filterStoreProducts()">
       </div>
-      <div class="sec-head" style="margin-top:4px;"><span>कैटेगरी चुनें</span><span class="sec-link" onclick="setStoreCategory('all')">सभी देखें →</span></div>
-      <div id="storeCategoryCarousel" class="em-cat-scroll"></div>
+      <div class="sec-head" style="margin-top:4px;"><span>Shop By Category</span><span class="sec-link" onclick="setStoreCategory('all')">View All →</span></div>
+      <div id="storeCategoryCarousel" class="cat-photo-scroll"></div>
       <div id="storeProductGrid" class="em-prod-grid"></div>
     </div>
 
     <div class="card-em" id="storeCheckoutBox" style="display:none;border-color:var(--gold);">
-      <h3>🛒 झटपट ऑर्डर पक्का करें</h3>
-      <img id="storeCheckoutImg" src="img/prod_phone.jpg" alt="चुना गया प्रोडक्ट" style="width:100%;max-height:145px;object-fit:cover;border-radius:11px;margin-bottom:8px;border:1px solid var(--border-acc);display:none;">
-      <div style="font-size:13px;font-weight:900;color:#fff;" id="storeCheckoutTitle">प्रोडक्ट</div>
-      <div style="font-size:12px;color:var(--gold);font-weight:800;margin-bottom:8px;" id="storeCheckoutPrice">₹0</div>
-      <div class="field"><label>ग्राहक का नाम</label><input type="text" id="storeOrdName" placeholder="अपना नाम लिखें"></div>
-      <div class="field"><label>मोबाइल नंबर</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="10-अंकों का व्हाट्सऐप नंबर"></div>
-      <div class="field"><label>पिकअप / डिलीवरी संदेश</label><input type="text" id="storeOrdNote" placeholder="जैसे: आज दुकान से पिकअप करूंगा"></div>
-      <button type="button" class="btn-gold" onclick="submitStoreOrder()">✅ ऑर्डर पक्का करें व व्हाट्सऐप भेजें</button>
+      <h3>🛒 Instant Order Confirm Karein</h3>
+      <img id="storeCheckoutImg" src="img/prod_phone.jpg" alt="Selected Product" style="width:100%;max-height:155px;object-fit:cover;border-radius:11px;margin-bottom:8px;border:1px solid var(--border-soft);display:none;">
+      <div style="font-size:13.5px;font-weight:900;color:#FFFFFF;" id="storeCheckoutTitle">Product</div>
+      <div style="font-size:12.5px;color:var(--gold);font-weight:800;margin-bottom:8px;" id="storeCheckoutPrice">₹0</div>
+      <div class="field"><label>Customer Name</label><input type="text" id="storeOrdName" placeholder="Apna naam likhein"></div>
+      <div class="field"><label>Mobile Number</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="10-digit WhatsApp number"></div>
+      <div class="field"><label>Pickup / Delivery Note</label><input type="text" id="storeOrdNote" placeholder="Jaise: Aaj shop se pickup karunga"></div>
+      <button type="button" class="btn-gold" onclick="submitStoreOrder()">✅ Order Confirm Karein &amp; WhatsApp Bhejein</button>
     </div>
   </section>
 
-  <!-- ==================== 3. रिपेयरिंग स्टोर ==================== -->
+  <!-- ==================== 3. REPAIRING STORE ==================== -->
   <section id="page-repair" class="page">
     <div class="card">
-      <h3>📱 स्टेप 1: अपने फ़ोन का ब्रांड चुनें</h3>
-      <p class="hint">Apple, Samsung, Vivo, Oppo, Realme, Xiaomi, OnePlus, Infinix, Google, Motorola सहित 18+ ब्रांड:</p>
-      <div class="field"><input type="text" id="repairBrandSearch" placeholder="🔍 ब्रांड का नाम खोजें..." oninput="filterRepairBrands()"></div>
+      <h3>📱 Step 1: Apna Phone Brand Chunein</h3>
+      <p class="hint">Apple, Samsung, Vivo, Oppo, Realme, Xiaomi, OnePlus, Infinix, Google, Motorola sahit 18+ brands:</p>
+      <div class="field"><input type="text" id="repairBrandSearch" placeholder="🔍 Brand search karein..." oninput="filterRepairBrands()"></div>
       <div id="repairBrandGrid" class="brand-grid"></div>
     </div>
 
     <div class="card" id="repairModelSection" style="display:none;">
-      <h3>🧩 स्टेप 2: मॉडल चुनें या लिखें</h3>
+      <h3>🧩 Step 2: Model Chunein Ya Likhein</h3>
       <div id="repairModelPills" class="model-pills"></div>
-      <div class="field"><label>सही फ़ोन मॉडल</label><input type="text" id="repModelInput" placeholder="मॉडल लिखें (जैसे: Vivo T3 5G)"></div>
+      <div class="field"><label>Exact Phone Model</label><input type="text" id="repModelInput" placeholder="Model likhein (Jaise: Vivo V29e 5G)"></div>
     </div>
 
     <div class="card">
-      <h3>🔧 स्टेप 3: असली स्पेयर पार्ट्स व पारदर्शी रेट</h3>
-      <p class="hint">जो भी पार्ट बदलवाना हो उस पर टैप करके चुनें:</p>
+      <h3>🔧 Step 3: Genuine Spare Parts &amp; Transparent Rate</h3>
+      <p class="hint">Jo bhi part lagwana ho us par tap karein (Original &amp; Tested rates):</p>
       <div id="sparePartsList"></div>
     </div>
 
     <div class="card">
-      <h3>📸 स्टेप 4: खराबी की फ़ोटो व ऑटो-AI बुकिंग</h3>
+      <h3>📸 Step 4: Problem Photo Upload &amp; Auto-AI Booking</h3>
       <div class="upload-box" onclick="document.getElementById('repPhotoFile').click()">
-        <div style="font-size:12.5px;font-weight:800;color:var(--accent);">📷 फ़ोन की खराबी की फ़ोटो अपलोड करें (कैमरा / गैलरी)</div>
-        <div style="font-size:10px;color:#cbd5e1;margin-top:3px;" id="repPhotoStatus">टूटी स्क्रीन, पानी जाने या चार्जिंग पिन की फ़ोटो चुनें</div>
-        <img id="repPhotoPreview" class="photo-prev" alt="खराबी फ़ोटो प्रीव्यू">
+        <div style="font-size:12.5px;font-weight:800;color:var(--lime);">📷 Phone Ki Kharabi Ki Photo Upload Karein</div>
+        <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="repPhotoStatus">Tooti screen, water damage ya charging jack ki photo chunein</div>
+        <img id="repPhotoPreview" class="photo-prev" alt="Repair Problem Preview">
       </div>
       <input type="file" id="repPhotoFile" accept="image/*" style="display:none;" onchange="handleRepairPhoto(this)">
 
-      <div class="field"><label>ग्राहक का नाम</label><input type="text" id="repCustName" placeholder="अपना नाम लिखें"></div>
-      <div class="field"><label>व्हाट्सऐप मोबाइल नंबर</label><input type="tel" id="repCustMob" maxlength="10" placeholder="10 अंकों का नंबर"></div>
-      <div class="field"><label>अन्य समस्या / विवरण</label><textarea id="repIssueNote" rows="2" placeholder="जैसे: टच काम नहीं कर रहा या चार्जिंग धीमी है"></textarea></div>
+      <div class="field"><label>Customer Name</label><input type="text" id="repCustName" placeholder="Apna naam likhein"></div>
+      <div class="field"><label>WhatsApp Mobile Number</label><input type="tel" id="repCustMob" maxlength="10" placeholder="10-digit number"></div>
+      <div class="field"><label>Problem Details / Note</label><textarea id="repIssueNote" rows="2" placeholder="Jaise: Touch work nahi kar raha ya charging slow hai"></textarea></div>
 
-      <div id="repairSelectionSummary" style="background:rgba(4,21,18,0.8);border:1px solid var(--border-acc);border-radius:10px;padding:9px;font-size:11.5px;line-height:1.5;margin-bottom:9px;"></div>
+      <div id="repairSelectionSummary" style="background:rgba(7,20,14,0.86);border:1px solid var(--border-soft);border-radius:10px;padding:9px;font-size:11.5px;line-height:1.5;margin-bottom:9px;"></div>
 
-      <button type="button" class="btn-gold" onclick="submitRepairBooking()">🚀 रिपेयर बुक करें और व्हाट्सऐप भेजें</button>
+      <button type="button" class="btn-gold" onclick="submitRepairBooking()">🚀 Repair Book Karein &amp; WhatsApp Bhejein</button>
       <div id="repairAiRoutingBox" class="confirm-box"></div>
     </div>
   </section>
 
-  <!-- ==================== 4. लक्ष्मी छात्र क्लब ==================== -->
+  <!-- ==================== 4. STUDENT CLUB PAGE ==================== -->
   <section id="page-student" class="page">
     <div class="em-hero">
-      <div class="em-kicker" style="color:var(--gold);">लक्ष्मी छात्र क्लब — विशेष छात्र पास</div>
-      <h1 class="em-h1">छात्रों को <span>20% तक छूट!</span></h1>
-      <p class="em-sub">डिस्प्ले, बैटरी, टेम्पर्ड ग्लास और स्टडी एक्सेसरीज़ पर विशेष छात्र छूट! अपना असली कॉलेज/स्कूल ID कार्ड अपलोड करें और तुरंत पास पाएं।</p>
+      <div class="em-kicker" style="color:var(--gold);">LAXMI STUDENT CLUB — SPECIAL PASS</div>
+      <h1 class="em-h1">Students Ko <span>20% Tak Off!</span></h1>
+      <p class="em-sub">Display Combo, Battery, Tempered Glass aur Study Accessories par khaas Student Discount! Apna School/College ID upload karein — AI ya Owner turant verify karenge.</p>
     </div>
 
     <div class="card">
-      <h3>🎁 सक्रिय छात्र व दुकान ऑफ़र</h3>
+      <h3>🎁 Active Student &amp; Shop Offers</h3>
       <div id="studentOffersWrap"></div>
     </div>
 
     <div class="card">
-      <h3>🪪 अनिवार्य छात्र ID फ़ोटो व AI जांच</h3>
-      <p class="hint">फ़र्ज़ी दावों को रोकने के लिए असली स्कूल/कॉलेज ID कार्ड की फ़ोटो ज़रूरी है। सत्यापन होते ही ओनर के छात्र फ़ोल्डर में रिकॉर्ड सुरक्षित होगा।</p>
-      <div class="field"><label>छात्र का पूरा नाम</label><input type="text" id="stuName" placeholder="पूरा नाम लिखें"></div>
-      <div class="field"><label>मोबाइल नंबर</label><input type="tel" id="stuMob" maxlength="10" placeholder="10-अंकों का व्हाट्सऐप नंबर"></div>
+      <h3>🪪 Student ID Upload &amp; AI Verification</h3>
+      <p class="hint">ID Card ki clear photo upload karein. Agar AI server busy hua to bhi aapka photo seedha Owner ke Student Folder mein save ho jayega!</p>
+      <div class="field"><label>Student Full Name</label><input type="text" id="stuName" placeholder="Apna poora naam likhein"></div>
+      <div class="field"><label>WhatsApp Mobile Number</label><input type="tel" id="stuMob" maxlength="10" placeholder="10-digit mobile number"></div>
       <div class="grid-2" style="margin-bottom:4px;">
-        <div class="field"><label>स्कूल / कॉलेज का नाम</label><input type="text" id="stuCollege" placeholder="कॉलेज / स्कूल नाम"></div>
-        <div class="field"><label>रोल नंबर / कक्षा</label><input type="text" id="stuRoll" placeholder="जैसे: BA-2 / रोल 42"></div>
+        <div class="field"><label>School / College Name</label><input type="text" id="stuCollege" placeholder="School / College name"></div>
+        <div class="field"><label>Roll Number / Class</label><input type="text" id="stuRoll" placeholder="Roll No. / Class"></div>
       </div>
 
-      <div class="upload-box" onclick="document.getElementById('stuPhotoFile').click()">
-        <div style="font-size:12.5px;font-weight:800;color:var(--gold);">📸 छात्र ID कार्ड की फ़ोटो अपलोड करें *</div>
-        <div style="font-size:10px;color:#cbd5e1;margin-top:3px;">साफ़ फ़ोटो चुनें — Gemini AI तुरंत जांच करेगा</div>
-        <img id="stuIdPreview" class="photo-prev" alt="छात्र ID प्रीव्यू">
+      <div class="upload-box" onclick="document.getElementById('stuIdFile').click()">
+        <div style="font-size:12.5px;font-weight:800;color:var(--gold);">🪪 School / College ID Card Photo Upload Karein</div>
+        <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="stuIdHint">Tap karein aur Gallery/Camera se clear ID photo chunein</div>
+        <img id="stuIdPreview" class="photo-prev" alt="Student ID Preview">
       </div>
-      <input type="file" id="stuPhotoFile" accept="image/*" style="display:none;" onchange="handleStudentIdPhoto(this)">
+      <input type="file" id="stuIdFile" accept="image/*" style="display:none;" onchange="handleStudentIdPhoto(this)">
 
-      <button type="button" class="btn-gold" onclick="submitStudentVerification()">🤖 AI से ID जांचें व 20% पास अनलॉक करें</button>
-      <div id="stuVerifyStatus" style="display:none;margin-top:9px;background:#041512;border:1.5px solid var(--gold);border-radius:10px;padding:10px;font-size:11.5px;line-height:1.45;"></div>
+      <button type="button" class="btn-lime" onclick="submitStudentVerification()">🤖 AI Se Student ID Verify Karein &amp; Pass Lein</button>
+      <div id="stuVerifyStatus" style="display:none;margin-top:9px;background:rgba(7,20,14,0.88);border:1.5px solid var(--lime);border-radius:11px;padding:10px;font-size:11.5px;line-height:1.45;"></div>
     </div>
   </section>
 
-  <!-- ==================== 5. वीडियो और सोशल हब ==================== -->
+  <!-- ==================== 5. AI VIDEOS & SOCIAL HUB ==================== -->
   <section id="page-videos" class="page">
     <div class="card">
-      <h3>🎬 असली रिपेयरिंग व अनबॉक्सिंग वीडियो</h3>
-      <p class="hint">लाइव माइक्रो-सोल्डरिंग, OCA लैमिनेशन और नए ब्रांडेड प्रोडक्ट के वीडियो देखें:</p>
+      <h3>🎬 AI Workshop Videos &amp; Live Proof</h3>
+      <p class="hint">Har video par tap karke HD AI Video + Hindi/English narration chalayein aur poora description padhein! Owner apni gallery se real videos bhi upload kar sakte hain.</p>
       <div id="videoCategoryTabs" class="v-tabs"></div>
       <div id="videos-container"></div>
     </div>
 
     <div class="card">
-      <h3>🌐 दुकान के सोशल मीडिया और लोकेशन</h3>
-      <p class="hint">यहाँ केवल वही लिंक दिखेंगे जो ओनर डैशबोर्ड से जोड़े गए हैं:</p>
+      <h3>🌐 Connected Social Accounts &amp; Store Location</h3>
       <div id="connected-accounts-list"></div>
     </div>
   </section>
 
-  <!-- ==================== 6. मेरी प्रोफ़ाइल ==================== -->
+  <!-- ==================== 6. CUSTOMER PROFILE & CARDS VAULT ==================== -->
   <section id="page-profile" class="page">
-    <div class="card" style="background:var(--hero-bg);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="img/laxmi_logo.jpg" alt="दुकान लोगो" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;">
-          <div>
-            <div style="font-size:16px;font-weight:900;color:#fff;" id="profName">ग्राहक</div>
-            <div style="font-size:12px;color:var(--accent);font-weight:700;" id="profMob">सत्यापित सदस्य</div>
-            <div style="display:inline-block;margin-top:4px;background:rgba(255,195,0,0.18);color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800;" id="profRoleBadge">⭐ VIP स्टोर सदस्य</div>
+    <div class="card">
+      <div class="prof-hero-row">
+        <div class="prof-avatar-wrap" onclick="document.getElementById('profAvatarInput').click()">
+          <img id="profAvatarImg" src="img/laxmi_logo.jpg" alt="Customer Avatar" class="prof-avatar-img">
+          <div class="prof-avatar-cam">📷</div>
+        </div>
+        <input type="file" id="profAvatarInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(this)">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:15.5px;font-weight:900;color:#FFFFFF;" id="profName">Customer</div>
+          <div style="font-size:11.5px;color:var(--lime);font-weight:700;" id="profMob">Logged-in Number</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+            <span id="profRoleBadge" style="display:inline-block;background:rgba(245,197,66,0.2);color:var(--gold);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;">⭐ VIP Store Member</span>
+            <span id="profCustIdBadge" style="display:inline-block;background:rgba(196,245,66,0.16);color:var(--lime);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;">🆔 LMS-VIP</span>
           </div>
         </div>
-        <button type="button" class="chip-dark" onclick="showSplashAgain()">🚪 लॉगआउट</button>
+      </div>
+      <div style="font-size:10px;color:#94A3B8;margin-top:7px;">💡 Photo par tap karke apna avatar lagayein — wahi photo aapke Golden Bank Digital Card par dikhega!</div>
+    </div>
+
+    <!-- RESTORED OLD PROFILE QUICK ACTIONS -->
+    <div class="card-em">
+      <h3>⚡ Profile Quick Options</h3>
+      <div class="grid-2" style="margin-bottom:0;">
+        <button type="button" class="btn-green" onclick="callShop()">📞 Call Technician</button>
+        <button type="button" class="btn-wa" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop, mujhe apni booking/profile ke bare mein baat karni hai.')">💬 WhatsApp Support</button>
+        <button type="button" class="chip-lime" style="width:100%;min-height:42px;border-radius:10px;" onclick="goPage('student')">🎓 Student Club Pass</button>
+        <button type="button" class="chip-gold" style="width:100%;min-height:42px;border-radius:10px;" onclick="goPage('home');setTimeout(function(){document.getElementById('mobileExchangeHighlight').scrollIntoView({behavior:'smooth'});},120)">♻️ Mobile Exchange</button>
+        <button type="button" class="chip-dark" style="width:100%;min-height:42px;border-radius:10px;" onclick="openNativeAi('chat')">🤖 Laxmi AI Help</button>
+        <button type="button" class="chip-dark" style="width:100%;min-height:42px;border-radius:10px;color:#FCA5A5;border-color:#EF4444;" onclick="window.showSplashAgain && window.showSplashAgain()">🚪 Account Change</button>
       </div>
     </div>
 
+    <!-- SAVED GOLDEN DIGITAL CARDS VAULT -->
     <div class="card">
-      <h3>📍 लाइव 7-स्टेप रिपेयर व ऑर्डर ट्रैकर</h3>
-      <p class="hint">प्राप्त → जांच → पार्ट आवंटन → रिपेयर → क्वालिटी टेस्ट → तैयार → पूर्ण। दुकान से फ़ोन लेते समय QR सत्यापन बटन दबाएं!</p>
+      <h3>🏆 Mere Golden Digital Cards Vault</h3>
+      <p class="hint">Aapke sabhi Digital Warranty Cards aur QR slips yahan surakshit save rehte hain:</p>
+      <div id="profileDigitalCardsList"></div>
+    </div>
+
+    <div class="card">
+      <h3>📦 Meri Bookings &amp; Live 7-Step Tracker</h3>
       <div id="profileBookingsList"></div>
     </div>
   </section>
 
-  <!-- ==================== 7. ओनर डैशबोर्ड (24x7 कंट्रोल) ==================== -->
+  <!-- ==================== 7. OWNER CONTROL DASHBOARD ==================== -->
   <section id="page-owner" class="page">
-    <div class="card">
-      <h3>🔐 24x7 ओनर कंट्रोल पैनल</h3>
-      <div id="owner-auth-box">
-        <p class="hint">ओनर डैशबोर्ड खोलने के लिए एडमिन PIN (2026) दर्ज करें:</p>
-        <div class="field"><input type="password" id="owner-pin-input" placeholder="ओनर PIN दर्ज करें"></div>
-        <button type="button" class="btn-gold" onclick="unlockOwner()">🔓 डैशबोर्ड खोलें</button>
+    <div class="card" id="owner-auth-box">
+      <h3>🔐 Owner Control Login</h3>
+      <p class="hint">Owner Dashboard mein bookings, Digital ID cards, Student approvals, Store products, Photo/Video upload aur OTP settings manage karein.</p>
+      <div class="field">
+        <label>Secret Owner PIN</label>
+        <input type="password" id="owner-pin-input" maxlength="6" inputmode="numeric" placeholder="Apna secret Owner PIN dalein">
+      </div>
+      <button type="button" class="btn-gold" onclick="unlockOwner()">🔓 Dashboard Open Karein</button>
+    </div>
+
+    <div id="owner-panel" style="display:none;">
+      <div class="grid-4">
+        <div class="stat-box"><div class="stat-num" id="ownStatBookings">0</div><div class="stat-lbl">Bookings</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatCards">0</div><div class="stat-lbl">Digital IDs</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatStudents">0</div><div class="stat-lbl">Students</div></div>
+        <div class="stat-box"><div class="stat-num" id="ownStatRevenue">₹0</div><div class="stat-lbl">Total Revenue</div></div>
       </div>
 
-      <div id="owner-panel" style="display:none;">
-        <div class="grid-4" style="margin-bottom:10px;">
-          <div class="stat-box"><div class="stat-num" id="ownStatBookings">0</div><div class="stat-lbl">बुकिंग</div></div>
-          <div class="stat-box"><div class="stat-num" id="ownStatActive">0</div><div class="stat-lbl">जारी काम</div></div>
-          <div class="stat-box"><div class="stat-num" id="ownStatStudents">0</div><div class="stat-lbl">छात्र</div></div>
-          <div class="stat-box"><div class="stat-num" id="ownStatRevenue">₹0</div><div class="stat-lbl">कुल आय</div></div>
+      <!-- GOOGLE DRIVE FOLDER & MASTER GOOGLE SHEET LINK + DIRECT SAVE PANEL -->
+      <div class="card-em" id="ownerWorkspaceCard" style="border:1.5px solid var(--border-gold);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+          <h3 style="margin:0;">☁️ Google Drive &amp; Master Sheet</h3>
+          <span id="wsStatusBadge" style="font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(245,197,66,0.16);color:var(--gold);">⚪ Link Nahi Hai</span>
         </div>
-
-        <div class="own-tabs">
-          <button type="button" class="own-tab-btn active" data-tab="bookings" onclick="switchOwnerTab('bookings')">📋 बुकिंग्स</button>
-          <button type="button" class="own-tab-btn" data-tab="students" onclick="switchOwnerTab('students')">🎓 छात्र फ़ोल्डर</button>
-          <button type="button" class="own-tab-btn" data-tab="accounting" onclick="switchOwnerTab('accounting')">📊 हिसाब-किताब AI</button>
-          <button type="button" class="own-tab-btn" data-tab="catalog" onclick="switchOwnerTab('catalog')">📦 स्टोर/वीडियो</button>
-          <button type="button" class="own-tab-btn" data-tab="settings" onclick="switchOwnerTab('settings')">⚙️ OTP, रंग व सोशल</button>
+        <div id="wsLinkedMeta" style="font-size:11px;color:#CBD5E1;line-height:1.45;margin-bottom:8px;">
+          Gemini AI ki madad se aapke Google Drive mein naya folder aur 8-tab Master Google Sheet banayein jahan Bookings, Cards, Students, Store, Videos, Offers aur Hisab sab alag-alag columns mein save hoga.
         </div>
-
-        <!-- Tab 1: बुकिंग्स -->
-        <div id="own-pane-bookings" class="own-pane">
-          <p class="hint">स्थिति अपडेट करें। <b>पूर्ण (Completed)</b> करते ही ग्राहक का प्रीमियम डिजिटल वारंटी कार्ड + स्क्रैच इनाम तैयार हो जाएगा!</p>
-          <div id="ownerBookingsList"></div>
+        <div id="wsAiSummaryNote" style="display:none;font-size:10.5px;color:var(--lime);background:rgba(7,20,14,0.86);border:1px solid var(--border-soft);border-radius:9px;padding:8px;margin-bottom:8px;line-height:1.45;"></div>
+        <div class="grid-2" style="margin-bottom:7px;">
+          <button type="button" class="btn-gold" onclick="createDriveFolderAndSheet()">🚀 Folder + Master Sheet Banayein</button>
+          <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet Me Save Karein</button>
         </div>
-
-        <!-- Tab 2: छात्र फ़ोल्डर -->
-        <div id="own-pane-students" class="own-pane" style="display:none;">
-          <p class="hint">AI द्वारा सत्यापित छात्र ID और छूट दावों का स्थायी रिकॉर्ड:</p>
-          <div id="ownerStudentFolderList"></div>
+        <div id="wsQuickOpenRow" class="grid-2" style="display:none;margin-bottom:8px;">
+          <button type="button" id="wsOpenFolderBtn" class="chip-lime" style="width:100%;min-height:40px;border-radius:10px;" onclick="openLinkedDriveFolder()">📂 Drive Folder Kholen</button>
+          <button type="button" id="wsOpenSheetBtn" class="chip-gold" style="width:100%;min-height:40px;border-radius:10px;" onclick="openLinkedGoogleSheet()">📊 Google Sheet Kholen</button>
         </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:11px;color:#E2E8F0;margin-bottom:8px;cursor:pointer;">
+          <input type="checkbox" id="wsAutoSyncChk" checked onchange="toggleSheetAutoSync(this.checked)"> Har update par automatic Google Sheet mein save karein
+        </label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="wsManualSheetInput" placeholder="Purani Google Sheet URL / ID link karein (Optional)" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid #1B4D36;background:#07140E;color:#FFFFFF;font-size:11px;">
+          <button type="button" class="chip-dark" style="min-height:38px;white-space:nowrap;" onclick="linkManualGoogleSheet()">🔗 Link</button>
+        </div>
+      </div>
 
-        <!-- Tab 3: गणितीय AI हिसाब-किताब -->
-        <div id="own-pane-accounting" class="own-pane" style="display:none;">
-          <div class="grid-3" style="margin-bottom:6px;">
-            <div class="stat-box"><div class="stat-num" id="accGrossIncome">₹0</div><div class="stat-lbl">कुल आमदनी</div></div>
-            <div class="stat-box"><div class="stat-num" style="color:#f87171;" id="accTotalExpense">₹0</div><div class="stat-lbl">कुल खर्च</div></div>
-            <div class="stat-box"><div class="stat-num" style="color:var(--gold);" id="accNetProfit">₹0</div><div class="stat-lbl">शुद्ध मुनाफ़ा</div></div>
+      <div class="own-tabs">
+        <button type="button" class="own-tab-btn active" data-tab="bookings" onclick="switchOwnerTab('bookings')">📋 Bookings</button>
+        <button type="button" class="own-tab-btn" data-tab="cards" onclick="switchOwnerTab('cards')">🪪 Digital IDs</button>
+        <button type="button" class="own-tab-btn" data-tab="students" onclick="switchOwnerTab('students')">🎓 Students</button>
+        <button type="button" class="own-tab-btn" data-tab="accounts" onclick="switchOwnerTab('accounts')">📊 Accounts</button>
+        <button type="button" class="own-tab-btn" data-tab="catalog" onclick="switchOwnerTab('catalog')">🛍️ Store &amp; Media</button>
+        <button type="button" class="own-tab-btn" data-tab="settings" onclick="switchOwnerTab('settings')">⚙️ PIN, OTP &amp; Social</button>
+      </div>
+
+      <!-- TAB 1: BOOKINGS -->
+      <div id="own-pane-bookings" class="own-pane card">
+        <h3>📋 Sabhi Customer Bookings</h3>
+        <div id="ownerBookingsList"></div>
+      </div>
+
+      <!-- TAB 2: SAVED GOLDEN DIGITAL IDS -->
+      <div id="own-pane-cards" class="own-pane card" style="display:none;">
+        <h3>🪪 Owner Golden Digital Cards &amp; Customer IDs</h3>
+        <p class="hint">Har jari kiya gaya Customer Digital Card (Customer ID, Date, Paisa aur Problem) yahan automatically save hota hai.</p>
+        <div id="ownerDigitalCardsList"></div>
+      </div>
+
+      <!-- TAB 3: STUDENTS FOLDER WITH 1-TAP APPROVAL -->
+      <div id="own-pane-students" class="own-pane card" style="display:none;">
+        <h3>🎓 Student Folder (Uploaded IDs &amp; Approvals)</h3>
+        <div id="ownerStudentFolderList"></div>
+      </div>
+
+      <!-- TAB 4: ACCOUNTS & AI AUDIT -->
+      <div id="own-pane-accounts" class="own-pane card" style="display:none;">
+        <h3>📊 Shop Hisab &amp; Gemini AI Audit</h3>
+        <div class="grid-3">
+          <div class="stat-box"><div class="stat-num" id="accGrossIncome">₹0</div><div class="stat-lbl">Total Income</div></div>
+          <div class="stat-box"><div class="stat-num" id="accTotalExpense" style="color:#F87171;">₹0</div><div class="stat-lbl">Total Kharch</div></div>
+          <div class="stat-box"><div class="stat-num" id="accNetProfit" style="color:var(--gold);">₹0</div><div class="stat-lbl">Net Profit</div></div>
+        </div>
+        <div class="grid-3">
+          <div class="stat-box"><div class="stat-num" id="accDailyVal">₹0</div><div class="stat-lbl">Daily Est.</div></div>
+          <div class="stat-box"><div class="stat-num" id="accWeeklyVal">₹0</div><div class="stat-lbl">Weekly Est.</div></div>
+          <div class="stat-box"><div class="stat-num" id="accMonthlyVal">₹0</div><div class="stat-lbl">Monthly Est.</div></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:4px;">
+          <div class="field">
+            <label>Entry Type</label>
+            <select id="ledType"><option value="Income">Cash Income (+)</option><option value="Expense">Shop / Parts Kharch (-)</option></select>
           </div>
-          <div class="grid-3" style="margin-bottom:8px;">
-            <div class="stat-box"><div class="stat-num" style="font-size:13px;" id="accDailyVal">₹0</div><div class="stat-lbl">दैनिक अनुमान</div></div>
-            <div class="stat-box"><div class="stat-num" style="font-size:13px;" id="accWeeklyVal">₹0</div><div class="stat-lbl">साप्ताहिक</div></div>
-            <div class="stat-box"><div class="stat-num" style="font-size:13px;" id="accMonthlyVal">₹0</div><div class="stat-lbl">मासिक</div></div>
-          </div>
+          <div class="field"><label>Amount (₹)</label><input type="number" id="ledAmount" placeholder="500"></div>
+        </div>
+        <div class="field"><label>Note</label><input type="text" id="ledNote" placeholder="Jaise: Display folder wholesale kharid"></div>
+        <button type="button" class="btn-green" onclick="addLedgerEntry()" style="margin-bottom:8px;">➕ Hisab Mein Entry Karein</button>
+        <button type="button" class="btn-lime" onclick="runAiAccountAudit()">🤖 Gemini AI Se Hisab Check Karein</button>
+        <div id="aiAuditOutput" style="display:none;margin-top:8px;background:rgba(7,20,14,0.88);border:1px solid var(--lime);border-radius:10px;padding:10px;font-size:11.5px;white-space:pre-line;line-height:1.45;"></div>
+        <h3 style="margin-top:12px;">📒 Recent Ledger Entries</h3>
+        <div id="ownerLedgerList"></div>
+      </div>
 
-          <button type="button" class="btn-blue" style="margin-bottom:8px;" onclick="runAiAccountAudit()">🤖 Gemini AI हिसाब ऑडिट चलाएं</button>
-          <pre id="aiAuditOutput" style="display:none;white-space:pre-wrap;background:rgba(4,21,18,0.85);border:1px solid var(--accent);border-radius:10px;padding:10px;font-size:11.5px;color:#e2e8f0;margin-bottom:10px;font-family:inherit;"></pre>
+      <!-- TAB 5: STORE LIVE EDITOR + PHOTO/VIDEO UPLOADS -->
+      <div id="own-pane-catalog" class="own-pane" style="display:none;">
+        <div class="card">
+          <h3>✏️ Live Store Products Control (Turant Active)</h3>
+          <p class="hint">Kisi bhi product ka naam, brand, rate ya photo badlein — "Save Live" dabate hi Store mein turant update ho jayega!</p>
+          <div id="ownerCatalogEditorList"></div>
+        </div>
 
-          <div style="border-top:1px solid #334155;padding-top:8px;margin-bottom:8px;">
-            <div class="grid-2" style="margin-bottom:4px;">
-              <div class="field"><label>प्रकार</label><select id="ledType"><option value="Income">आमदनी (+)</option><option value="Expense">खर्च (-)</option></select></div>
-              <div class="field"><label>राशि (₹)</label><input type="number" id="ledAmount" placeholder="जैसे: 500"></div>
+        <div class="card">
+          <h3>➕ Naya Branded Product Add Karein</h3>
+          <div class="field"><label>Product Name</label><input type="text" id="ownProdName" placeholder="Jaise: Realme Buds Air 6"></div>
+          <div class="grid-2" style="margin-bottom:4px;">
+            <div class="field"><label>Brand</label><input type="text" id="ownProdBrand" placeholder="Realme / boAt / Apple"></div>
+            <div class="field">
+              <label>Category</label>
+              <select id="ownProdCat">
+                <option value="Audio">Audio &amp; Buds</option>
+                <option value="Smartwatches">Smartwatches</option>
+                <option value="Phones">5G Phones</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Gaming">Gaming Gear</option>
+                <option value="Chargers">Fast Chargers</option>
+              </select>
             </div>
-            <div class="field"><label>हिसाब विवरण</label><input type="text" id="ledNote" placeholder="जैसे: फोल्डर खरीद / नकद बिक्री"></div>
-            <button type="button" class="btn-lime" onclick="addLedgerEntry()">➕ खाते में एंट्री जोड़ें</button>
           </div>
-          <div id="ownerLedgerList"></div>
-        </div>
-
-        <!-- Tab 4: ब्रांडेड प्रोडक्ट, ऑफ़र, वीडियो -->
-        <div id="own-pane-catalog" class="own-pane" style="display:none;">
-          <h4 style="color:var(--accent);margin:0 0 6px;">➕ स्टोर में नया ब्रांडेड गैजेट जोड़ें</h4>
-          <div class="field"><input type="text" id="ownProdName" placeholder="प्रोडक्ट का नाम (जैसे: OnePlus Bullets Z2)"></div>
           <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><input type="text" id="ownProdBrand" placeholder="ब्रांड"></div>
-            <div class="field"><select id="ownProdCat"><option value="Audio">ऑडियो</option><option value="Smartwatches">स्मार्टवॉच</option><option value="Phones">स्मार्टफ़ोन</option><option value="Accessories">एक्सेसरीज़</option><option value="Gaming">गेमिंग</option><option value="Chargers">चार्जर</option></select></div>
+            <div class="field"><label>Selling Price (₹)</label><input type="number" id="ownProdPrice" placeholder="999"></div>
+            <div class="field"><label>MRP (₹)</label><input type="number" id="ownProdMrp" placeholder="1999"></div>
           </div>
+          <div class="upload-box" onclick="document.getElementById('ownProdPhotoFile').click()">
+            <div style="font-size:11.5px;font-weight:800;color:var(--lime);">📷 Apne Phone Se Product Photo Upload Karein (Optional)</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownProdPhotoHint">Ya neeche studio image path select rehne dein</div>
+            <img id="ownProdPhotoPrev" class="photo-prev" alt="Product Photo Preview">
+          </div>
+          <input type="file" id="ownProdPhotoFile" accept="image/*" style="display:none;" onchange="handleOwnerNewProductPhoto(this)">
           <div class="field">
-            <label>ब्रांडेड प्रोडक्ट फ़ोटो चुनें</label>
+            <label>Preset AI Photo (Agar custom upload nahi karna)</label>
             <select id="ownProdImg">
-              <option value="img/prod_headphones.jpg">ANC हेडफ़ोन स्टूडियो फ़ोटो</option>
-              <option value="img/prod_earbuds.jpg">AirPods / TWS ईयरबड्स फ़ोटो</option>
-              <option value="img/prod_smartwatch.jpg">AMOLED स्मार्टवॉच फ़ोटो</option>
-              <option value="img/prod_phone.jpg">5G स्मार्टफ़ोन फ़ोटो</option>
-              <option value="img/prod_charger.jpg">पावरबैंक / फास्ट चार्जर फ़ोटो</option>
+              <option value="img/prod_earbuds.jpg">AI Earbuds Studio</option>
+              <option value="img/prod_headphones.jpg">AI Headphones Studio</option>
+              <option value="img/prod_smartwatch.jpg">AI Smartwatch Studio</option>
+              <option value="img/prod_phone.jpg">AI 5G Phone Studio</option>
+              <option value="img/prod_gaming.jpg">AI Gaming Controller Studio</option>
+              <option value="img/prod_charger.jpg">AI Powerbank &amp; Charger Studio</option>
             </select>
           </div>
-          <div class="grid-2" style="margin-bottom:6px;">
-            <div class="field"><input type="number" id="ownProdPrice" placeholder="बिक्री कीमत ₹"></div>
-            <div class="field"><input type="number" id="ownProdMrp" placeholder="MRP ₹"></div>
-          </div>
-          <button type="button" class="btn-lime" style="margin-bottom:12px;" onclick="addOwnerProduct()">ब्रांडेड प्रोडक्ट जोड़ें</button>
-
-          <h4 style="color:var(--gold);margin:0 0 6px;">🎁 नया ऑफ़र / कूपन जोड़ें</h4>
-          <div class="field"><input type="text" id="ownOfferTitle" placeholder="ऑफ़र शीर्षक"></div>
-          <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><input type="text" id="ownOfferCode" placeholder="कोड (जैसे: DIWALI20)"></div>
-            <div class="field"><input type="text" id="ownOfferDesc" placeholder="संक्षिप्त जानकारी"></div>
-          </div>
-          <button type="button" class="btn-gold" style="margin-bottom:12px;" onclick="addOwnerOffer()">ऑफ़र प्रकाशित करें</button>
-
-          <h4 style="color:#38bdf8;margin:0 0 6px;">🎬 नया रिपेयर वीडियो जोड़ें</h4>
-          <div class="field"><input type="text" id="ownVidTitle" placeholder="वीडियो शीर्षक"></div>
-          <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><select id="ownVidCat"><option value="Repair Proof">रिपेयर सबूत</option><option value="Micro-Soldering">माइक्रो-सोल्डरिंग</option><option value="Unboxing">अनबॉक्सिंग</option><option value="AI Guide">AI गाइड</option></select></div>
-            <div class="field"><input type="text" id="ownVidUrl" placeholder="YouTube/Reel लिंक (वैकल्पिक)"></div>
-          </div>
-          <div class="field"><input type="text" id="ownVidDesc" placeholder="वीडियो के बारे में लिखें"></div>
-          <button type="button" class="btn-blue" onclick="addOwnerVideo()">वीडियो जोड़ें</button>
+          <button type="button" class="btn-lime" onclick="addOwnerProduct()">➕ Store Mein Turant Add Karein</button>
         </div>
 
-        <!-- Tab 5: रंग थीम, OTP सेटिंग्स व सोशल लिंक्स -->
-        <div id="own-pane-settings" class="own-pane" style="display:none;">
-          <h4 style="color:var(--gold);margin:0 0 6px;">🎨 ऐप का रंग (Theme) बदलें</h4>
-          <div class="theme-grid">
-            <button type="button" class="theme-swatch" data-theme-pick="emerald" onclick="applyAppTheme('emerald')" style="background:#082c24;">💚 रॉयल एमरल्ड (नया)</button>
-            <button type="button" class="theme-swatch" data-theme-pick="sapphire" onclick="applyAppTheme('sapphire')" style="background:#0e1f56;">💙 सफायर नीला</button>
-            <button type="button" class="theme-swatch" data-theme-pick="crimson" onclick="applyAppTheme('crimson')" style="background:#4c0d24;">❤️ क्रिमसन लाल</button>
-            <button type="button" class="theme-swatch" data-theme-pick="violet" onclick="applyAppTheme('violet')" style="background:#311261;">💜 वायलेट गोल्ड</button>
+        <div class="card">
+          <h3>🎬 Owner Photo &amp; Video Upload Control</h3>
+          <p class="hint">Apne phone se asli repairing/unboxing video (MP4) ya photo seedhe Video Gallery mein upload karein — app mein live chalega!</p>
+          <div class="field"><label>Video Title</label><input type="text" id="ownVidTitle" placeholder="Jaise: iPhone 14 Display OCA Fitting Live"></div>
+          <div class="grid-2" style="margin-bottom:4px;">
+            <div class="field">
+              <label>Category</label>
+              <select id="ownVidCat">
+                <option value="Repair Proof">Repair Proof</option>
+                <option value="Micro-Soldering">Micro-Soldering</option>
+                <option value="Unboxing">Unboxing</option>
+                <option value="AI Guide">AI Guide</option>
+              </select>
+            </div>
+            <div class="field"><label>Duration</label><input type="text" id="ownVidDur" placeholder="02:10"></div>
           </div>
+          <div class="upload-box" onclick="document.getElementById('ownVidFile').click()">
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold);">🎥 Phone Gallery Se Video Upload Karein (MP4 / WebM)</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownVidFileStatus">Tap karke apne phone se video chunein</div>
+          </div>
+          <input type="file" id="ownVidFile" accept="video/*" style="display:none;" onchange="handleOwnerVideoFileSelect(this)">
+          <div class="upload-box" onclick="document.getElementById('ownVidThumbFile').click()">
+            <div style="font-size:11.5px;font-weight:800;color:var(--lime);">🖼️ Video Poster Photo Upload Karein (Optional)</div>
+            <div style="font-size:10px;color:#94A3B8;margin-top:2px;" id="ownVidThumbStatus">Custom thumbnail photo chunein</div>
+          </div>
+          <input type="file" id="ownVidThumbFile" accept="image/*" style="display:none;" onchange="handleOwnerVideoThumbSelect(this)">
+          <div class="field"><label>Ya YouTube / Video Link (Optional)</label><input type="url" id="ownVidUrl" placeholder="https://youtube.com/..."></div>
+          <div class="field"><label>Video Description (Full Details)</label><textarea id="ownVidDesc" rows="2" placeholder="Video mein kya work dikhaya gaya hai uski poori jankari likhein..."></textarea></div>
+          <button type="button" class="btn-gold" onclick="addOwnerVideo()" style="margin-bottom:10px;">🎬 Video Gallery Mein Publish Karein</button>
+          <div id="ownerVideosManageList"></div>
+        </div>
 
-          <h4 style="color:var(--accent);margin:8px 0 6px;">🔐 OTP लॉगिन व SMS गेटवे सेटिंग्स</h4>
-          <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;margin-bottom:8px;cursor:pointer;">
-            <input type="checkbox" id="otp-enabled-chk" checked> ऐप खोलते समय OTP सत्यापन चालू रखें
+        <div class="card">
+          <h3>🏷️ Student / Shop Offer Add Karein</h3>
+          <div class="field"><label>Offer Title</label><input type="text" id="ownOfferTitle" placeholder="Jaise: Sunday Charger Dhamaka"></div>
+          <div class="field"><label>Coupon Code</label><input type="text" id="ownOfferCode" placeholder="LAXMI15"></div>
+          <div class="field"><label>Description</label><input type="text" id="ownOfferDesc" placeholder="Offer ki poori jankari"></div>
+          <button type="button" class="btn-green" onclick="addOwnerOffer()">🎁 Offer Publish Karein</button>
+        </div>
+      </div>
+
+      <!-- TAB 6: SECRET PIN, OTP & SOCIAL SETTINGS -->
+      <div id="own-pane-settings" class="own-pane" style="display:none;">
+        <div class="card">
+          <h3>🔑 Secret Owner PIN Change Karein</h3>
+          <p class="hint">Aapka PIN kahin screen par likha nahi dikhega. Zaroorat padne par yahan se naya 4-6 digit PIN set karein:</p>
+          <div class="field"><label>Naya Secret PIN (4–6 Digits)</label><input type="password" id="ownNewPinInput" maxlength="6" inputmode="numeric" placeholder="Naya PIN dalein"></div>
+          <button type="button" class="btn-gold" onclick="changeOwnerSecretPin()">🔐 Naya PIN Save Karein</button>
+        </div>
+
+        <div class="card">
+          <h3>📲 OTP Login Settings (Original SMS Webhook / Master OTP)</h3>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#E2E8F0;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" id="otp-enabled-chk" checked> Customer Login Par OTP Verification Chalu Rakhein
           </label>
           <div class="field">
-            <label>OTP भेजने का तरीका</label>
+            <label>OTP Delivery Mode</label>
             <select id="otp-mode-sel">
-              <option value="preview">ऑन-स्क्रीन डेमो OTP (ऑफ़लाइन सुरक्षित)</option>
-              <option value="webhook">असली SMS / Apps Script Webhook POST</option>
+              <option value="preview">Instant On-Screen Demo OTP (Free)</option>
+              <option value="webhook">Live SMS Webhook (Fast2SMS / MSG91 Apps Script)</option>
+              <option value="master">Fixed Master OTP Code</option>
             </select>
           </div>
+          <div class="field"><label>Live SMS Webhook URL (Original SMS OTP ke liye)</label><input type="url" id="otp-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
           <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><label>मास्टर टेस्ट OTP (6 अंक वैकल्पिक)</label><input type="tel" id="otp-master-code" maxlength="6" placeholder="जैसे: 123456"></div>
-            <div class="field"><label>रीसेंड समय (सेकंड)</label><input type="number" id="otp-resend-sec" value="30" placeholder="30"></div>
+            <div class="field"><label>Master OTP (Optional)</label><input type="text" id="otp-master-code" maxlength="6" placeholder="4-6 digit code"></div>
+            <div class="field"><label>Resend Wait (Sec)</label><input type="number" id="otp-resend-sec" min="10" max="120" value="30"></div>
           </div>
-          <div class="field"><label>SMS / Apps Script OTP Webhook URL</label><input type="text" id="otp-webhook-url" placeholder="https://script.google.com/macros/s/.../exec"></div>
-          <button type="button" class="btn-lime" style="margin-bottom:14px;" onclick="saveOwnerOtpSettings()">🔐 OTP सेटिंग्स सेव करें</button>
+          <button type="button" class="btn-lime" onclick="saveOwnerOtpSettings()">💾 OTP Settings Save Karein</button>
+        </div>
 
-          <h4 style="color:#fde047;margin:0 0 6px;">🌐 सोशल मीडिया, मैप्स और Google Sheet लिंक</h4>
-          <p class="hint">वीडियो पेज पर यही लिंक्स दिखेंगे। खाली रखने पर कोई भी पुराना लिंक नहीं दिखेगा।</p>
-          <div class="field"><label>Instagram लिंक</label><input type="text" id="set-insta" placeholder="https://instagram.com/..."></div>
-          <div class="field"><label>Facebook लिंक</label><input type="text" id="set-fb" placeholder="https://facebook.com/..."></div>
-          <div class="field"><label>WhatsApp चैनल लिंक</label><input type="text" id="set-wa" placeholder="https://wa.me/917607278574"></div>
-          <div class="field"><label>YouTube चैनल लिंक</label><input type="text" id="set-yt" placeholder="https://youtube.com/..."></div>
-          <div class="field"><label>Google Maps दुकान लोकेशन</label><input type="text" id="set-maps" placeholder="https://maps.google.com/..."></div>
-          <div class="field"><label>Apps Script Web App Sync URL</label><input type="text" id="set-webapp" placeholder="https://script.google.com/macros/s/.../exec"></div>
-          <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0;margin-bottom:10px;cursor:pointer;">
-            <input type="checkbox" id="set-welcome-sound" checked> स्वागत आवाज़ (Welcome Sound) चालू रखें
+        <div class="card">
+          <h3>🌐 Social Accounts, Google Maps &amp; Sheet Sync</h3>
+          <p class="hint">Koi bhi account pehle se bhara nahi hai. Apni shop ke asli links dalein tabhi customer ko dikhenge:</p>
+          <div class="field"><label>Instagram URL</label><input type="url" id="set-insta" placeholder="https://instagram.com/..."></div>
+          <div class="field"><label>Facebook Page URL</label><input type="url" id="set-fb" placeholder="https://facebook.com/..."></div>
+          <div class="field"><label>WhatsApp Channel URL</label><input type="url" id="set-wa" placeholder="https://whatsapp.com/channel/..."></div>
+          <div class="field"><label>YouTube Channel URL</label><input type="url" id="set-yt" placeholder="https://youtube.com/@..."></div>
+          <div class="field"><label>Google Maps Shop Link</label><input type="url" id="set-maps" placeholder="https://maps.google.com/..."></div>
+          <div class="field"><label>Google Apps Script Sync URL</label><input type="url" id="set-webapp" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#E2E8F0;margin-bottom:9px;cursor:pointer;">
+            <input type="checkbox" id="set-welcome-sound" checked> Swagat mein Hindi Voice Assistant chalu rakhein
           </label>
-          <button type="button" class="btn-gold" style="margin-bottom:8px;" onclick="saveSocialSettings()">💾 सभी सेटिंग्स सेव करें</button>
-          <button type="button" class="btn-green" onclick="syncAllToGoogleSheet()">☁️ Google Sheet डेटा सिंक करें</button>
+          <button type="button" class="btn-gold" onclick="saveSocialSettings()" style="margin-bottom:7px;">💾 Social &amp; Shop Links Save Karein</button>
+          <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet Me Save Karein</button>
         </div>
       </div>
     </div>
   </section>
 </div>
 
-<!-- ==================== प्रीमियम ब्लैक-गोल्ड डिजिटल वारंटी कार्ड ==================== -->
+<!-- BRANDED GOLDEN BANK DIGITAL CARD + BALANCED SCRATCH + FULL QR VERIFICATION SLIP MODAL -->
 <div id="digitalCardModal" class="modal-backdrop">
-  <div class="dc-card">
-    <div class="dc-watermark">LAXMI MOBILE SHOP</div>
-    <div style="text-align:center;">
-      <span class="dc-foil-bar">🏆 प्लेटिनम डिजिटल वारंटी व VIP कार्ड</span>
-    </div>
-    <div class="dc-head">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <img src="img/laxmi_logo.jpg" alt="लक्ष्मी लोगो" style="width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:#fff;">
-        <div>
-          <div style="font-size:10px;color:var(--accent);font-weight:900;">आधिकारिक प्रमाणित सेवा कार्ड</div>
-          <div style="font-size:15px;font-weight:900;color:var(--gold);">लक्ष्मी मोबाइल शॉप • <span id="dcBid">#LMS</span></div>
+  <div class="dc-bank-shell">
+    <!-- BANK-STYLE METALLIC GOLDEN CARD (SHOWS ONLY CUSTOMER PHOTO, CUSTOMER ID, DATE & SCANNER) -->
+    <div class="dc-golden-card">
+      <div class="dc-bank-watermark">LAXMI MOBILE SHOP</div>
+      <div class="dc-bank-top">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <img src="img/laxmi_logo.jpg" alt="Logo" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #07140E;object-fit:cover;">
+          <div style="font-size:11px;font-weight:900;letter-spacing:0.6px;color:#07140E;">LAXMI PRIVILEGE CARD</div>
+        </div>
+        <div class="dc-emv-chip"></div>
+      </div>
+
+      <div class="dc-face-grid">
+        <div class="dc-avatar-box">
+          <img id="dcAvatarImg" src="img/laxmi_logo.jpg" alt="Customer Avatar" class="dc-avatar-photo">
+          <span style="font-size:8.5px;font-weight:900;background:#07140E;color:#F5C542;padding:2px 7px;border-radius:999px;">VERIFIED</span>
+        </div>
+
+        <div class="dc-mid-meta">
+          <div class="dc-lbl-dark">Customer ID</div>
+          <div class="dc-val-dark" id="dcCustId">LMS-0000</div>
+          <div class="dc-lbl-dark">Issue Date</div>
+          <div class="dc-val-dark" style="font-size:13.5px;margin-bottom:0;" id="dcDateOnly">--/--/----</div>
+        </div>
+
+        <div class="dc-qr-click" onclick="lmsToggleQrSlipDetails()" title="QR Scan / Tap for Full Slip">
+          <div id="dcQrWrap"></div>
+          <div class="dc-qr-hint">📷 Scan / Tap Slip</div>
         </div>
       </div>
-      <button type="button" class="chip-dark" onclick="closeDigitalCardModal()">✕</button>
     </div>
 
-    <div class="dc-body-grid">
-      <div class="dc-info">
-        <div>👤 <b>ग्राहक:</b> <span id="dcCustName">-</span></div>
-        <div>📞 <b>मोबाइल:</b> <span id="dcCustMob">-</span></div>
-        <div>📱 <b>डिवाइस:</b> <span id="dcDevice">-</span></div>
-        <div>🔧 <b>सेवा / कार्य:</b> <span id="dcService">-</span></div>
-        <div>🛡️ <b>वारंटी:</b> <span style="color:var(--gold);font-weight:800;" id="dcWarranty">6 माह वारंटी</span></div>
-        <div>💰 <b>कुल भुगतान:</b> <span style="color:var(--accent);font-weight:900;" id="dcAmount">-</span></div>
-        <div style="font-size:10px;color:#cbd5e1;">👨‍🔧 टेक: राकेश यादव • 🕒 <span id="dcTimestamp">-</span></div>
+    <!-- EXPANDABLE QR VERIFICATION SLIP (SHOWS ALL DETAILS ON SCAN/TAP) -->
+    <div id="dcQrSlipBox" class="dc-qr-slip">
+      <div style="font-size:11.5px;font-weight:900;color:var(--gold);margin-bottom:6px;border-bottom:1px solid var(--border-gold);padding-bottom:4px;">
+        🧾 QR Verified Digital Receipt — Laxmi Mobile Shop
       </div>
-      <div id="dcQrWrap" style="flex-shrink:0;"></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Shop Name:</span><b>Laxmi Mobile Shop (Mahadeva)</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Customer:</span><b id="qrSlipCustName">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Customer ID / Ticket:</span><b id="qrSlipCustId" style="color:var(--lime);">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Booking Date:</span><b id="qrSlipBookingDate">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Pickup Date:</span><b id="qrSlipPickupDate">--</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Kitna Paisa Laga:</span><b id="qrSlipAmount" style="color:var(--gold);">₹0</b></div>
+      <div class="dc-slip-row"><span style="color:#94A3B8;">Problem / Service:</span><b id="qrSlipProblem" style="text-align:right;max-width:58%;">--</b></div>
     </div>
 
-    <div style="background:rgba(255,195,0,0.1);border:1px solid var(--border-gold);border-radius:14px;padding:10px;text-align:center;margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:900;color:var(--gold);">🎁 अगली विज़िट का VIP स्क्रैच इनाम</div>
-      <div class="dc-scratch-box">
-        <div style="font-size:13.5px;font-weight:900;color:var(--accent);" id="dcRewardTitle">इनाम</div>
-        <div style="font-size:10.5px;color:#e2e8f0;" id="dcRewardDesc">विवरण</div>
-        <canvas id="dcScratchCanvas" width="300" height="76"></canvas>
+    <!-- BALANCED SHOPKEEPER-FRIENDLY SCRATCH OFFER -->
+    <div class="dc-scratch-box">
+      <div style="font-size:14px;font-weight:900;color:var(--gold);" id="dcRewardTitle">Scratch Karein</div>
+      <div style="font-size:10.5px;color:#E2E8F0;margin-top:2px;" id="dcRewardDesc">Shop offer check karein</div>
+      <canvas id="dcScratchCanvas" width="320" height="78"></canvas>
+    </div>
+    <div id="dcScratchStatus" style="font-size:10.5px;color:var(--lime);text-align:center;margin:5px 0 9px;">Luck check karne ke liye scratch karein →</div>
+
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <button type="button" id="dcSendCustWaBtn" class="btn-wa">📲 Customer WhatsApp Par Bhejein</button>
+      <div style="display:flex;gap:7px;">
+        <button type="button" id="dcShareWaBtn" class="btn-green" style="flex:1;">🏪 Shop Copy</button>
+        <button type="button" class="chip-dark" style="flex:1;min-height:42px;border-radius:10px;color:#FFFFFF;" onclick="closeDigitalCardModal()">Band Karein ✕</button>
       </div>
-      <div style="font-size:10.5px;color:#cbd5e1;" id="dcScratchStatus">ऊपर सुनहरी परत को रगड़ें</div>
     </div>
-
-    <button type="button" id="dcShareWaBtn" class="btn-wa">📲 डिजिटल कार्ड व्हाट्सऐप पर भेजें</button>
   </div>
 </div>
 
-<!-- ==================== वीडियो प्रीव्यू मोडल ==================== -->
+<!-- PLAYABLE AI CANVAS + HTML5 VIDEO MODAL -->
 <div id="videoPreviewModal" class="modal-backdrop">
-  <div class="dc-card" style="border-color:var(--accent);">
-    <div class="dc-head">
-      <div>
-        <div style="font-size:10px;color:var(--accent);font-weight:900;" id="vpCategory">रिपेयर सबूत</div>
-        <div style="font-size:14px;font-weight:900;color:#fff;" id="vpTitle">वीडियो</div>
-      </div>
-      <button type="button" class="chip-dark" onclick="closeVideoPreview()">✕</button>
+  <div class="vp-shell">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span id="vpCategory" style="font-size:10.5px;font-weight:900;color:var(--lime);">AI VIDEO</span>
+      <button type="button" class="chip-dark" style="min-height:32px;padding:4px 10px;" onclick="closeVideoPreview()">✕</button>
     </div>
-    <div style="background:#041512;border:1px solid #334155;border-radius:14px;padding:24px 12px;text-align:center;margin-bottom:10px;">
-      <div style="font-size:38px;margin-bottom:8px;">🎬</div>
-      <div style="font-size:12px;color:#cbd5e1;line-height:1.45;" id="vpDesc"></div>
+    <h3 id="vpTitle" style="margin:0 0 8px;font-size:15px;color:#FFFFFF;">Video Title</h3>
+
+    <div class="vp-stage">
+      <canvas id="vpCanvasPlayer" width="480" height="270"></canvas>
+      <video id="vpVideoEl" controls playsinline></video>
     </div>
-    <button type="button" class="btn-wa" onclick="openWhatsAppChat('नमस्ते, मुझे आपके वीडियो में दिखाई गई सेवा/प्रोडक्ट के बारे में पूछना है।')">💬 इस वीडियो के बारे में व्हाट्सऐप करें</button>
+
+    <div id="vpAiControlsWrap" class="vp-controls">
+      <button type="button" id="vpPlayPauseBtn" class="chip-lime" style="min-height:36px;" onclick="toggleVideoPlayPause()">⏸ Pause</button>
+      <input type="range" id="vpSeekBar" class="vp-seek" min="0" max="100" value="0" oninput="seekAiVideo(this.value)">
+      <span id="vpTimeLabel" style="font-size:10px;color:#CBD5E1;font-weight:700;">0:00</span>
+      <button type="button" id="vpVoiceBtn" class="chip-gold" style="min-height:36px;" onclick="toggleVideoVoice()">🔊 Voice</button>
+    </div>
+
+    <div id="vpDesc" style="font-size:12px;color:#E2E8F0;line-height:1.5;background:rgba(12,33,23,0.9);border:1px solid var(--border-soft);border-radius:11px;padding:10px;margin-bottom:10px;"></div>
+    <button type="button" class="btn-lime" onclick="closeVideoPreview()">Band Karein</button>
   </div>
 </div>
 
-<!-- ==================== बॉटम नेविगेशन (हिंदी) ==================== -->
-<nav id="bottomNav" class="nav">
-  <button type="button" class="active" data-page="home" onclick="goPage('home', this)">🏠<span>होम</span></button>
-  <button type="button" data-page="store" onclick="goPage('store', this)">🛍️<span>स्टोर</span></button>
-  <button type="button" data-page="repair" onclick="goPage('repair', this)">🔧<span>रिपेयर</span></button>
-  <button type="button" data-page="ai" onclick="goPage('ai', this)">🤖<span>AI मदद</span></button>
-  <button type="button" data-page="videos" onclick="goPage('videos', this)">🎬<span>वीडियो</span></button>
-  <button type="button" data-page="profile" onclick="goPage('profile', this)">👤<span>प्रोफ़ाइल</span></button>
+<!-- BOTTOM NAVIGATION -->
+<nav class="nav" id="bottomNav">
+  <button type="button" class="active" data-page="home" onclick="goPage('home', this)">🏠<span>Home</span></button>
+  <button type="button" data-page="store" onclick="goPage('store', this)">🛍️<span>Store</span></button>
+  <button type="button" data-page="repair" onclick="goPage('repair', this)">🔧<span>Repair</span></button>
+  <button type="button" data-page="videos" onclick="goPage('videos', this)">🎬<span>Videos</span></button>
+  <button type="button" data-page="ai" onclick="openNativeAi('chat')">🤖<span>AI</span></button>
+  <button type="button" data-page="profile" onclick="goPage('profile', this)">👤<span>Profile</span></button>
 </nav>
 
 <script src="laxmi_catalog.js"></script>

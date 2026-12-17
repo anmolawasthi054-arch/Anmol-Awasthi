@@ -1,4 +1,4 @@
-// लक्ष्मी मोबाइल शॉप — प्रीमियम ब्लैक-गोल्ड डिजिटल वारंटी कार्ड, स्कैनेबल QR कोड व स्क्रैच कूपन
+// Laxmi Mobile Shop — Branded Golden Bank-Style Digital Card, Balanced Scratch Card, Full QR Verification Slip & WhatsApp Sync
 
 window.lmsGenerateQrSvg = function(text, sizePx) {
   var n = 25;
@@ -60,60 +60,168 @@ window.lmsGenerateQrSvg = function(text, sizePx) {
     }
   }
 
-  var sz = sizePx || 110;
+  var sz = sizePx || 104;
   var cell = sz / n;
   var rects = '';
   for (var rr = 0; rr < n; rr++) {
     for (var cc = 0; cc < n; cc++) {
       if (grid[rr][cc]) {
-        rects += '<rect x="' + (cc * cell).toFixed(2) + '" y="' + (rr * cell).toFixed(2) + '" width="' + (cell + 0.15).toFixed(2) + '" height="' + (cell + 0.15).toFixed(2) + '" fill="#041512"/>';
+        rects += '<rect x="' + (cc * cell).toFixed(2) + '" y="' + (rr * cell).toFixed(2) + '" width="' + (cell + 0.15).toFixed(2) + '" height="' + (cell + 0.15).toFixed(2) + '" fill="#07140E"/>';
       }
     }
   }
-  return '<svg viewBox="0 0 ' + sz + ' ' + sz + '" width="' + sz + '" height="' + sz + '" style="background:#ffffff;border-radius:10px;padding:5px;border:2px solid #ffc300;">' + rects + '</svg>';
+  return '<svg viewBox="0 0 ' + sz + ' ' + sz + '" width="' + sz + '" height="' + sz + '" style="background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);">' + rects + '</svg>';
 };
 
-window.lmsComputeOfferReward = function(bookingId) {
-  var rewards = [
-    { title: 'अगली रिपेयर पर ₹150 की सीधी छूट!', code: 'LMSVIP150', desc: 'अगली डिस्प्ले या रिपेयर बुकिंग पर ₹150 कैश छूट' },
-    { title: 'बिलकुल मुफ्त 11D टेम्पर्ड ग्लास!', code: 'LMSGLASS', desc: 'अगली बार दुकान आने पर HD टेम्पर्ड ग्लास फ्री' },
-    { title: 'एक्सेसरीज़ कॉम्बो पर 25% की छूट!', code: 'LMSACC25', desc: 'ब्रांडेड चार्जर, केबल या ईयरबड्स पर 25% ऑफ' },
-    { title: 'एक्सचेंज डील पर ₹250 एक्स्ट्रा बोनस!', code: 'LMSEX250', desc: 'नया फ़ोन लेने या एक्सचेंज पर ₹250 ज़्यादा वैल्यू' }
-  ];
-  var sum = 0;
-  var s = String(bookingId || 'LMS');
-  for (var i = 0; i < s.length; i++) sum += s.charCodeAt(i);
-  return rewards[sum % rewards.length];
+// Shopkeeper-friendly balanced scratch outcome:
+// ~45% Empty / Better Luck Next Time, ~55% Small Practical Shopkeeper Offers (Rs.20, Free Cleaning, Rs.30, Rs.50)
+window.lmsComputeOfferReward = function(cardKey) {
+  var savedKey = 'lms_scratch_outcome_' + String(cardKey || 'LMS');
+  try {
+    var existing = localStorage.getItem(savedKey);
+    if (existing) return JSON.parse(existing);
+  } catch (e) {}
+
+  var roll = Math.floor(Math.random() * 100);
+  var outcome;
+  if (roll < 45) {
+    outcome = {
+      won: false,
+      title: 'Better Luck Next Time!',
+      code: 'NONE',
+      desc: 'Is baar khali raha! Next visit par dubara scratch try karein — Dhanyawad.'
+    };
+  } else if (roll < 70) {
+    outcome = {
+      won: true,
+      title: '₹20 Instant Chhoot',
+      code: 'LMS20',
+      desc: 'Next Tempered Glass, Cover ya Data Cable par ₹20 OFF!'
+    };
+  } else if (roll < 85) {
+    outcome = {
+      won: true,
+      title: 'Free Phone Cleaning Service',
+      code: 'LMSCLEAN',
+      desc: 'Dukan par Free Speaker Mesh & Charging Port Safai!'
+    };
+  } else if (roll < 95) {
+    outcome = {
+      won: true,
+      title: '₹30 Repair Discount',
+      code: 'LMS30',
+      desc: 'Agli Mobile Repair service par ₹30 kam honge!'
+    };
+  } else {
+    outcome = {
+      won: true,
+      title: '₹50 Special Offer!',
+      code: 'LMS50',
+      desc: '₹500+ kharid ya Display Combo par ₹50 ki bachat!'
+    };
+  }
+
+  try { localStorage.setItem(savedKey, JSON.stringify(outcome)); } catch (e) {}
+  return outcome;
 };
 
-window.openDigitalCardModal = function(bookingObj) {
+window.lmsRegisterDigitalCard = function(record) {
+  var list = [];
+  try { list = JSON.parse(localStorage.getItem('lms_digital_cards') || '[]'); } catch (e) {}
+  if (!Array.isArray(list)) list = [];
+  var idx = list.findIndex(function(x) { return x.cardId === record.cardId || x.bookingId === record.bookingId; });
+  if (idx >= 0) {
+    list[idx] = record;
+  } else {
+    list.unshift(record);
+  }
+  try { localStorage.setItem('lms_digital_cards', JSON.stringify(list)); } catch (e) {}
+  if (typeof window.scheduleAutoSheetSync === 'function') {
+    window.scheduleAutoSheetSync();
+  }
+};
+
+window.lmsToggleQrSlipDetails = function() {
+  var slip = document.getElementById('dcQrSlipBox');
+  if (!slip) return;
+  var showing = slip.style.display === 'block';
+  slip.style.display = showing ? 'none' : 'block';
+};
+
+window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   var b = bookingObj;
   if (typeof b === 'string') {
     var list = [];
     try { list = JSON.parse(localStorage.getItem('lms_bookings') || '[]'); } catch (e) {}
-    b = list.find(function(x) { return x['Booking ID'] === bookingObj; }) || {
-      'Booking ID': bookingObj,
-      'Customer Name': (document.getElementById('profName') && document.getElementById('profName').textContent) || 'सम्मानित ग्राहक',
-      'Mobile Number': (localStorage.getItem('lms_user') ? (JSON.parse(localStorage.getItem('lms_user')).mob || '') : ''),
-      'Device / Product': 'मोबाइल रिपेयर / ब्रांडेड प्रोडक्ट',
-      'Problem / Item': 'गुणवत्ता प्रमाणित सेवा',
-      'Price': 499,
-      'Status': 'Completed',
-      'Timestamp': new Date().toLocaleString('en-IN')
-    };
+    b = list.find(function(x) { return x['Booking ID'] === bookingObj; });
+    if (!b) {
+      var cards = [];
+      try { cards = JSON.parse(localStorage.getItem('lms_digital_cards') || '[]'); } catch (e) {}
+      var foundCard = cards.find(function(c) { return c.bookingId === bookingObj || c.cardId === bookingObj; });
+      if (foundCard) {
+        b = {
+          'Booking ID': foundCard.bookingId,
+          'CustomerId': foundCard.customerId,
+          'Customer Name': foundCard.customerName,
+          'Mobile Number': foundCard.mobile,
+          'Device / Product': foundCard.device,
+          'Problem / Item': foundCard.problem,
+          'Price': foundCard.amount,
+          'Timestamp': foundCard.bookingDate,
+          'ClosedAt': foundCard.pickupDate,
+          'Status': 'Completed'
+        };
+      }
+    }
   }
   if (!b) return;
 
+  var userObj = {};
+  try { userObj = JSON.parse(localStorage.getItem('lms_user') || '{}') || {}; } catch (e) {}
+  var custAvatar = '';
+  try { custAvatar = localStorage.getItem('lms_customer_avatar') || ''; } catch (e) {}
+
   var bid = b['Booking ID'] || 'LMS-VIP';
-  var cname = b['Customer Name'] || 'ग्राहक';
-  var cmob = b['Mobile Number'] || 'पंजीकृत';
-  var cdev = b['Device / Product'] || 'स्मार्टफ़ोन डिवाइस';
-  var citem = b['Problem / Item'] || 'असली पार्ट व रिपेयर';
-  var cprice = b['Price'] ? ('₹' + b['Price']) : 'सत्यापित बिल';
-  var ctime = b['CompletedAt'] || b['Timestamp'] || new Date().toLocaleString('en-IN');
-  var isRepair = String(bid).indexOf('REP') === 0 || String(bid).indexOf('LMS') === 0;
-  var warrantyText = isRepair ? '6 माह प्रीमियम रिपेयर वारंटी' : '1 वर्ष ब्रांड वारंटी कार्ड';
-  var qrPayload = 'LAXMI MOBILE SHOP | CARD:' + bid + ' | Customer:' + cname + ' | Mob:' + cmob + ' | Device:' + cdev + ' | Amount:' + cprice + ' | Tech:RakeshYadav | Status:' + (b['Status'] || 'Completed');
+  var cname = b['Customer Name'] || userObj.name || 'Customer';
+  var cmob = String(b['Mobile Number'] || userObj.mob || '7607278574').replace(/\D/g, '').slice(-10);
+  var mobTail = cmob.slice(-4) || '0000';
+  var custId = b['CustomerId'] || ('LMS-' + mobTail + '-' + String(bid).replace(/[^A-Za-z0-9]/g, '').slice(-4));
+  var cdev = b['Device / Product'] || 'Smartphone Device';
+  var citem = b['Problem / Item'] || 'Repair & Service';
+  var rawPrice = Number(b['Price']) || 0;
+  var cprice = rawPrice > 0 ? ('₹' + rawPrice) : 'Shop Verified';
+  var bookingDate = b['Timestamp'] || new Date().toLocaleDateString('en-IN');
+  var pickupDate = b['ClosedAt'] || b['CompletedAt'] || 'Shop Pickup Ready / Today';
+  var cardDateShort = String(bookingDate).split(',')[0];
+
+  var record = {
+    cardId: custId,
+    customerId: custId,
+    bookingId: bid,
+    customerName: cname,
+    mobile: cmob,
+    device: cdev,
+    problem: citem,
+    amount: rawPrice,
+    bookingDate: bookingDate,
+    pickupDate: pickupDate,
+    shopName: 'Laxmi Mobile Shop (Lodheshwar Dham Mahadeva, Barabanki)',
+    savedAt: new Date().toLocaleString('en-IN')
+  };
+  window.lmsRegisterDigitalCard(record);
+
+  var qrPayload =
+    'LAXMI MOBILE SHOP - DIGITAL RECEIPT\n' +
+    'Shop: Lodheshwar Dham Mahadeva, Barabanki (+91 7607278574)\n' +
+    'Customer Name: ' + cname + '\n' +
+    'Customer ID: ' + custId + ' (Ticket #' + bid + ')\n' +
+    'Booking Date: ' + bookingDate + '\n' +
+    'Pickup Date: ' + pickupDate + '\n' +
+    'Amount Paid: ' + cprice + '\n' +
+    'Device: ' + cdev + '\n' +
+    'Problem / Service: ' + citem + '\n' +
+    'Technician: Rakesh Yadav';
+
   var reward = window.lmsComputeOfferReward(bid);
   var scratchedKey = 'lms_scratched_' + bid;
   var alreadyScratched = localStorage.getItem(scratchedKey) === '1';
@@ -121,34 +229,80 @@ window.openDigitalCardModal = function(bookingObj) {
   var modal = document.getElementById('digitalCardModal');
   if (!modal) return;
 
-  document.getElementById('dcBid').textContent = '#' + bid;
-  document.getElementById('dcCustName').textContent = cname;
-  document.getElementById('dcCustMob').textContent = cmob;
-  document.getElementById('dcDevice').textContent = cdev;
-  document.getElementById('dcService').textContent = citem;
-  document.getElementById('dcAmount').textContent = cprice;
-  document.getElementById('dcTimestamp').textContent = ctime;
-  var warrEl = document.getElementById('dcWarranty');
-  if (warrEl) warrEl.textContent = warrantyText;
-  document.getElementById('dcQrWrap').innerHTML = window.lmsGenerateQrSvg(qrPayload, 108);
+  // Card Face (ONLY Customer ID, Date, Scanner, and Customer Avatar Photo — clean Golden Bank Card!)
+  var avatarEl = document.getElementById('dcAvatarImg');
+  if (avatarEl) {
+    avatarEl.src = custAvatar || 'img/laxmi_logo.jpg';
+  }
+  var idEl = document.getElementById('dcCustId');
+  if (idEl) idEl.textContent = custId;
+  var dtEl = document.getElementById('dcDateOnly');
+  if (dtEl) dtEl.textContent = cardDateShort;
+  var qrWrap = document.getElementById('dcQrWrap');
+  if (qrWrap) qrWrap.innerHTML = window.lmsGenerateQrSvg(qrPayload, 102);
 
-  document.getElementById('dcRewardTitle').textContent = reward.title;
-  document.getElementById('dcRewardDesc').textContent = reward.desc + ' • कोड: ' + reward.code;
+  // Full Scannable QR Verification Slip Details (shown when QR is tapped/scanned)
+  var mapSet = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+  mapSet('qrSlipCustName', cname + ' (+91 ' + cmob + ')');
+  mapSet('qrSlipCustId', custId + ' / #' + bid);
+  mapSet('qrSlipBookingDate', bookingDate);
+  mapSet('qrSlipPickupDate', pickupDate);
+  mapSet('qrSlipAmount', cprice);
+  mapSet('qrSlipProblem', cdev + ' — ' + citem);
 
-  document.getElementById('dcShareWaBtn').onclick = function() {
-    var msg = '🏆 *लक्ष्मी मोबाइल शॉप — प्रीमियम डिजिटल वारंटी कार्ड*\n' +
-      '🔖 कार्ड आईडी: #' + bid + '\n' +
-      '👤 ग्राहक: ' + cname + ' (' + cmob + ')\n' +
-      '📱 डिवाइस / प्रोडक्ट: ' + cdev + '\n' +
-      '🔧 कार्य: ' + citem + ' (' + cprice + ')\n' +
-      '🛡️ वारंटी: ' + warrantyText + '\n' +
-      '🎁 VIP स्क्रैच इनाम: ' + reward.title + ' (कूपन कोड: ' + reward.code + ')\n' +
-      '📍 लोधेश्वर धाम महादेवा, बाराबंकी • टेक: राकेश यादव';
-    if (typeof openWhatsAppChat === 'function') openWhatsAppChat(msg);
+  var slipBox = document.getElementById('dcQrSlipBox');
+  if (slipBox) slipBox.style.display = 'none';
+
+  // Reward underneath scratch layer
+  mapSet('dcRewardTitle', reward.title);
+  mapSet('dcRewardDesc', reward.desc + (reward.won ? (' • Code: ' + reward.code) : ''));
+
+  var buildWaMsg = function() {
+    return '🏆 *LAXMI MOBILE SHOP — OFFICIAL GOLDEN DIGITAL CARD*\n' +
+      '🆔 Customer ID: *' + custId + '* (Ticket #' + bid + ')\n' +
+      '👤 Customer Name: ' + cname + ' (+91 ' + cmob + ')\n' +
+      '📅 Booking Date: ' + bookingDate + '\n' +
+      '📦 Pickup Date: ' + pickupDate + '\n' +
+      '📱 Device: ' + cdev + '\n' +
+      '🔧 Problem / Work: ' + citem + '\n' +
+      '💰 Total Paisa Laga: *' + cprice + '*\n' +
+      (reward.won ? ('🎁 Scratch Reward: ' + reward.title + ' (Code: ' + reward.code + ')\n') : '🎁 Scratch Card: Apne card par scratch check karein!\n') +
+      '📍 Laxmi Mobile Shop, Lodheshwar Dham Mahadeva, Barabanki • Tech: Rakesh Yadav (+91 7607278574)';
   };
 
+  var custWaBtn = document.getElementById('dcSendCustWaBtn');
+  if (custWaBtn) {
+    custWaBtn.textContent = '📲 Customer WhatsApp (' + (cmob || 'Logged Number') + ') Par Bhejein';
+    custWaBtn.onclick = function() {
+      var msg = buildWaMsg();
+      if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
+        window.LaxmiNative.openWhatsAppTo(cmob, msg);
+      } else if (typeof openWhatsAppChat === 'function') {
+        openWhatsAppChat(msg);
+      }
+    };
+  }
+
+  var shopWaBtn = document.getElementById('dcShareWaBtn');
+  if (shopWaBtn) {
+    shopWaBtn.onclick = function() {
+      if (typeof openWhatsAppChat === 'function') openWhatsAppChat(buildWaMsg());
+    };
+  }
+
   modal.classList.add('show');
-  window.lmsInitScratchCanvas(bid, alreadyScratched);
+  window.lmsInitScratchCanvas(bid, alreadyScratched, reward);
+
+  if (typeof renderProfilePage === 'function') renderProfilePage();
+  if (typeof renderOwnerDashboard === 'function') renderOwnerDashboard();
+
+  if (autoSendCustomerWa && cmob.length === 10) {
+    setTimeout(function() {
+      if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
+        window.LaxmiNative.openWhatsAppTo(cmob, buildWaMsg());
+      }
+    }, 650);
+  }
 };
 
 window.closeDigitalCardModal = function() {
@@ -156,7 +310,7 @@ window.closeDigitalCardModal = function() {
   if (modal) modal.classList.remove('show');
 };
 
-window.lmsInitScratchCanvas = function(bid, alreadyScratched) {
+window.lmsInitScratchCanvas = function(bid, alreadyScratched, reward) {
   var canvas = document.getElementById('dcScratchCanvas');
   var statusEl = document.getElementById('dcScratchStatus');
   if (!canvas) return;
@@ -168,23 +322,27 @@ window.lmsInitScratchCanvas = function(bid, alreadyScratched) {
   if (alreadyScratched) {
     ctx.clearRect(0, 0, w, h);
     canvas.style.pointerEvents = 'none';
-    if (statusEl) statusEl.textContent = '🎉 VIP ऑफर अनलॉक हो गया! दुकान पर दिखाकर छूट पाएं!';
+    if (statusEl) {
+      statusEl.textContent = (reward && reward.won)
+        ? '🎉 Offer unlocked! Shop par dikhakar benefit lein.'
+        : '🙂 Is card par koi offer nahi — next booking par try karein!';
+    }
     return;
   }
 
   canvas.style.pointerEvents = 'auto';
   var grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, '#ffe066');
-  grad.addColorStop(0.5, '#ffc300');
-  grad.addColorStop(1, '#d97706');
+  grad.addColorStop(0, '#fff2b2');
+  grad.addColorStop(0.5, '#d4af37');
+  grad.addColorStop(1, '#9a6e08');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.fillStyle = 'rgba(4,21,18,0.9)';
-  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.fillStyle = '#07140E';
+  ctx.font = 'bold 13px Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('✨ यहाँ उंगली से रगड़ें (SCRATCH) ✨', w / 2, h / 2 + 5);
-  if (statusEl) statusEl.textContent = 'अपना VIP इनाम देखने के लिए गोल्ड परत को रगड़ें →';
+  ctx.fillText('✨ SCRATCH HERE (Yahan Ragdein) ✨', w / 2, h / 2 + 5);
+  if (statusEl) statusEl.textContent = 'Luck check karne ke liye golden layer scratch karein →';
 
   var drawing = false;
   var revealed = false;
@@ -211,12 +369,16 @@ window.lmsInitScratchCanvas = function(bid, alreadyScratched) {
         total++;
         if (data[i] < 128) cleared++;
       }
-      if (total > 0 && (cleared / total) > 0.34) {
+      if (total > 0 && (cleared / total) > 0.32) {
         revealed = true;
         ctx.clearRect(0, 0, w, h);
         canvas.style.pointerEvents = 'none';
         localStorage.setItem('lms_scratched_' + bid, '1');
-        if (statusEl) statusEl.textContent = '🎉 VIP ऑफर अनलॉक हो गया! दुकान पर दिखाकर छूट पाएं!';
+        if (statusEl) {
+          statusEl.textContent = (reward && reward.won)
+            ? '🎉 Offer unlocked! Shop par dikhakar benefit lein.'
+            : '🙂 Is card par koi offer nahi — next booking par try karein!';
+        }
       }
     } catch (e) {}
   }

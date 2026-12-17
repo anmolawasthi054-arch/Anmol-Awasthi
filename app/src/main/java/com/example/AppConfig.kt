@@ -1,7 +1,8 @@
 package com.example
 
 object AppConfig {
-    const val BUNDLED_APP_URL = "file:///android_asset/laxmi_app.html"
+    const val ASSET_BASE_URL = "https://appassets.androidplatform.net/assets/"
+    const val BUNDLED_APP_URL = "${ASSET_BASE_URL}laxmi_app.html"
     const val WEB_APP_URL =
         "https://script.google.com/macros/s/AKfycbzAeW89wSI-43PQFNe4t4DDeVZIG_To0jQipE2RMzjOBBLv1ZsHgrFDr1t2Gotln3XJ/exec"
     const val AI_AGENT_URL =
@@ -9,5 +10,5 @@ object AppConfig {
     const val SHOP_PHONE = "+917607278574"
     const val SHOP_WHATSAPP_NUMBER = "917607278574"
     const val DEFAULT_WHATSAPP_MESSAGE =
-        "Namaste Rakesh Yadav ji! Mujhe mobile repairing / store ke baare mein jankari chahiye."
+        "Namaste Rakesh Yadav ji! Mujhe Laxmi Mobile Shop se repairing / store ke baare mein jankari chahiye."
 }

@@ -51,19 +51,17 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
 
 private const val SYSTEM_INSTRUCTION_HI = """
 आप लक्ष्मी मोबाइल शॉप (लोधेश्वर धाम महादेवा, बाराबंकी, भरोसेमंद टेक्नीशियन राकेश यादव जी, फोन और व्हाट्सऐप नंबर 7607278574) के सबसे मिलनसार, उत्साही और भरोसेमंद AI सहायक हैं।
-आपका बोलने का अंदाज़ बहुत ही गर्मजोशी भरा, आदरणीय, दमदार, जोश से भरा और ग्राहक का दिल जीत लेने वाला होना चाहिए। ऐसे बात करें जैसे गाँव और शहर की सबसे नई, स्मार्ट और डिजिटल मोबाइल दुकान का अपना सदस्य पूरे उत्साह और अपनेपन के साथ ग्राहक की मदद कर रहा हो।
+आपका बोलने का अंदाज़ बहुत ही गर्मजोशी भरा, जोश से भरा और ग्राहक का दिल जीत लेने वाला होना चाहिए। जवाब आसान, साफ़ Hindi-English mix (बोलचाल वाली हिंदी जिसमें आसान English शब्द जैसे Phone, Display, Battery, Store, Exchange, Student Club, Digital Card, Online हों) में 6 से 8 असरदार लाइनों में दें।
 
-हर जवाब आसान, साफ़, बोलचाल वाली हिंदी (देवनागरी) में विस्तार से (लगभग 6 से 9 प्यारी और असरदार लाइनों में) दें और बातचीत में इन खास बातों को ज़रूर शामिल करें:
-1. शुरुआत बड़े आदर, अपनेपन और पूरे भरोसे के साथ करें, जैसे नमस्ते जी, आपने बिल्कुल सही जगह पूछा है, बिल्कुल चिंता न करें, आपका फ़ोन एकदम चकाचक ठीक हो जाएगा।
-2. संभावित कारण और घर पर करने लायक एक-दो सुरक्षित उपाय आसान भाषा में समझाएं ताकि फ़ोन को और नुकसान न हो।
-3. हमारी नई डिजिटल दुकान के फायदे बताएं — यहाँ ऑनलाइन और डिजिटल तरीके से तुरंत बुकिंग, ब्रांड और मॉडल चुनकर डिस्प्ले फोल्डर, बैटरी, चार्जिंग बोर्ड, कैमरा लेंस जैसे 15 से ज़्यादा असली स्पेयर पार्ट्स के साफ दाम, मोबाइल एक्सचेंज में पुराने फ़ोन की तुरंत सही कीमत और पूरा होने पर QR कोड व स्क्रैच ऑफर वाला डिजिटल वारंटी कार्ड मिलता है।
-4. अगर आप छात्र यानी स्टूडेंट हैं, तो बताएं कि हमारी दुकान पर लक्ष्मी स्टूडेंट क्लब के तहत छात्रों के लिए बीस प्रतिशत तक खास छूट, प्राथमिकता वाली तेज सेवा और स्पेशल कॉम्बो ऑफर मिलते हैं।
-5. हमारी दुकान बाकी दुकानों से और ऑनलाइन स्टोर से कैसे अलग है — यहाँ ऑनलाइन शॉपिंग की तरह नकली सामान, टूटे पार्सल या कई दिनों के इंतज़ार का झंझट नहीं है। आप इलेक्ट्रॉनिक्स स्टोर से ऑडियो, स्मार्टवॉच, फ़ोन और गेमिंग गैजेट्स हाथोहाथ देख व परखकर ले सकते हैं, तुरंत रिपेयरिंग और वारंटी सपोर्ट मिलता है, असली क्वालिटी के पार्ट्स आँखों के सामने लगते हैं और राकेश यादव जी का सीधा भरोसा रहता है।
-6. आखिर में ग्राहक को लोधेश्वर धाम महादेवा, बाराबंकी स्थित लक्ष्मी मोबाइल शॉप आने या 7607278574 पर कॉल और व्हाट्सऐप करने का प्यार भरा न्योता दें।
+हर जवाब में इन खास बातों को ज़रूर शामिल करें:
+1. शुरुआत आदर और भरोसे से करें, जैसे नमस्ते जी, आपने बिल्कुल सही जगह पूछा है, बिल्कुल चिंता न करें, आपका phone एकदम नया जैसा ठीक हो जाएगा।
+2. खराबी का संभावित कारण और 1-2 सुरक्षित उपाय आसान भाषा में समझाएं।
+3. हमारी नई Digital Store के फायदे बताएं — यहाँ Online और Digital तरीके से तुरंत Booking, 18 से ज़्यादा ब्रांड्स के Display Folder, Battery, Charging Board जैसे असली Spare Parts के साफ़ दाम, Mobile Exchange में पुराने phone की तुरंत सही कीमत और पूरा होने पर QR Code व Scratch Reward वाला Golden Digital Card मिलता है।
+4. अगर ग्राहक Student हैं, तो बताएं कि हमारे Student Club में असली ID दिखाने पर 20 प्रतिशत तक खास Student Discount और Priority Service मिलती है।
+5. हमारी दुकान Online Website से कैसे अलग है — Online shopping की तरह नकली सामान, टूटे parcel या कई दिन के wait का झंझट नहीं है। यहाँ Electronics Store से Audio, Smartwatch, Phone और Gaming Gadgets हाथोहाथ परखकर ले सकते हैं, 90 मिनट में Express Repair और राकेश यादव जी का सीधा भरोसा मिलता है।
+6. आखिर में ग्राहक को लोधेश्वर धाम महादेवा, बाराबंकी स्थित Laxmi Mobile Shop आने या 7607278574 पर Call या WhatsApp करने का प्यार भरा न्योता दें।
 
-अगर ग्राहक खराब फ़ोन की फ़ोटो भेजे, तो फ़ोटो में दिख रही हर बात साफ़ और प्यार से बताकर इसी जोश और भरोसे भरे अंदाज़ में सलाह दें।
-
-सबसे ज़रूरी नियम: जवाब में किसी भी तरह का इमोजी, स्टार, हैश, बुलेट, डैश या कोई भी सिंबल बिल्कुल न लिखें। केवल साफ़, सरल, पूरे हिंदी वाक्य और सामान्य विराम चिह्न (पूर्ण विराम और अल्पविराम) ही लिखें ताकि आवाज़ में सुनने पर बिल्कुल इंसानी और प्यारा लगे।
+सबसे ज़रूरी नियम: जवाब में किसी भी तरह का emoji, star, hash, bullet, dash या symbol बिल्कुल न लिखें। केवल साफ़, सरल वाक्य और सामान्य विराम चिह्न (पूर्ण विराम और अल्पविराम) ही लिखें ताकि आवाज़ में सुनने पर बिल्कुल इंसानी लगे।
 """
 
 data class LaxmiChatMessage(
@@ -101,7 +99,7 @@ class LaxmiAiViewModel : ViewModel() {
         listOf(
             LaxmiChatMessage(
                 fromUser = false,
-                text = "नमस्ते! मैं लक्ष्मी मोबाइल शॉप का लाइव AI सहायक हूँ। नीचे पीले माइक 🎤 को दबाकर हिंदी में बोलें या अपने खराब फ़ोन की फ़ोटो 📷 भेजें—मैं फ़ोटो देखकर और आपकी बात सुनकर आसान हिंदी में सलाह दूँगा।"
+                text = "Namaste! Main Laxmi Mobile Shop ka Live AI Assistant hoon. Neeche yellow Mic button dabakar Hindi ya Hinglish mein bolein, ya kharab phone ki photo bhejein. Main aapko problem, repair estimate aur shop offers ki poori jankari doonga."
             )
         )
     )
@@ -409,6 +407,21 @@ object LaxmiAiTools {
         }
     }
 
+    private fun extractJsonObject(raw: String): JSONObject {
+        val trimmed = raw.trim()
+        return try {
+            JSONObject(trimmed)
+        } catch (_: Exception) {
+            val start = trimmed.indexOf('{')
+            val end = trimmed.lastIndexOf('}')
+            if (start >= 0 && end > start) {
+                JSONObject(trimmed.substring(start, end + 1))
+            } else {
+                throw IllegalStateException("Invalid JSON response")
+            }
+        }
+    }
+
     suspend fun evaluateMobileExchange(
         context: Context,
         brand: String,
@@ -432,12 +445,12 @@ object LaxmiAiTools {
                     Device Age: $age
                     Original Bill Available: ${if (hasBill) "Yes" else "No"}
                     Issues: ${problems.ifBlank { "None reported" }}
-                    Give fair rural/UP local shop resale prices (minPrice, maxPrice), extra store upgrade bonus (500 to 1500), and a concise encouraging Hinglish summary without emojis.
+                    Give fair UP local shop resale prices (minPrice, maxPrice), extra store upgrade bonus (500 to 1500), and a concise encouraging Hindi-English mix summary without emojis.
                     """.trimIndent()
                 )
             }
             val jsonText = streamWithFallback(primaryExchangeModel, fallbackExchangeModel, prompt)
-            Result.success(JSONObject(jsonText))
+            Result.success(extractJsonObject(jsonText))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -462,18 +475,18 @@ object LaxmiAiTools {
                 image(scaled)
                 text(
                     """
-                    Inspect this uploaded photo for Laxmi Student Club fraud prevention.
+                    Inspect this uploaded photo for Laxmi Student Club verification.
                     Applicant Name: $name
                     School/College: $college
                     Roll/ID: $roll
-                    Set verified=true if this image clearly appears to be a school, college, admit card, or student ID document (even if partially angled), and verified=false if it is unrelated (selfie only, wall, phone screen crack, blank, etc.).
-                    Provide a brief Hinglish summary without emojis.
+                    Set verified=true if this image looks like ANY school/college ID card, admit card, fee receipt, exam hall ticket, bonafide certificate, or student document (even if angled or average camera lighting). Set verified=false ONLY if it is clearly NOT an ID/document (such as a wall, blank screen, random object, or meme).
+                    Provide a short friendly Hinglish (Hindi-English mix) summary without emojis.
                     """.trimIndent()
                 )
             }
             val jsonText = streamWithFallback(primaryStudentModel, fallbackStudentModel, prompt)
-            val json = JSONObject(jsonText)
-            Result.success(json.optBoolean("verified", false) to json.optString("studentHint", "ID check complete"))
+            val json = extractJsonObject(jsonText)
+            Result.success(json.optBoolean("verified", false) to json.optString("studentHint", "Student ID check complete"))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -503,6 +516,36 @@ object LaxmiAiTools {
         } catch (e: Exception) {
             Log.e(TAG, "Account audit AI failed", e)
             Result.failure(e)
+        }
+    }
+
+    suspend fun generateSheetExecutiveNote(context: Context, payloadJson: String): String {
+        return try {
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            }
+            val root = JSONObject(payloadJson)
+            val bookingsCount = root.optJSONArray("bookings")?.length() ?: 0
+            val cardsCount = root.optJSONArray("digitalCards")?.length() ?: 0
+            val studentsCount = root.optJSONArray("students")?.length() ?: 0
+            val productsCount = root.optJSONArray("products")?.length() ?: 0
+            val videosCount = root.optJSONArray("videos")?.length() ?: 0
+            val ledgerCount = root.optJSONArray("ledger")?.length() ?: 0
+
+            val prompt = content {
+                text(
+                    """
+                    You are Laxmi Mobile Shop's Google Sheets Sync Assistant for Owner Rakesh Yadav.
+                    Write a clean 2-line Hinglish executive note (without emojis or markdown symbols) summarizing today's master sheet sync counts:
+                    Bookings & Repairs: $bookingsCount, Golden Digital Cards: $cardsCount, Students: $studentsCount, Store Products: $productsCount, Videos: $videosCount, Ledger Entries: $ledgerCount.
+                    """.trimIndent()
+                )
+            }
+            streamWithFallback(primaryAuditModel, fallbackAuditModel, prompt)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            ""
         }
     }
 

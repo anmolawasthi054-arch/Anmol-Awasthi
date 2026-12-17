@@ -1,24 +1,24 @@
-// लक्ष्मी मोबाइल शॉप — ब्रांडेड इलेक्ट्रॉनिक्स स्टोर, 18 रिपेयर ब्रांड्स और स्पेयर पार्ट्स सूची
+// Laxmi Mobile Shop — Branded Electronics Store, 18+ Repair Brands, 15 Spare Parts & AI Media Scenes (Hindi-English Mix)
 
 window.LMS_CATEGORIES = [
-  { id: 'all', name: 'सभी गैजेट्स', tag: 'सब देखें', icon: '⚡' },
-  { id: 'Audio', name: 'ऑडियो व ईयरबड्स', tag: 'खरीदें →', icon: '🎧' },
-  { id: 'Smartwatches', name: 'स्मार्टवॉच', tag: 'खरीदें →', icon: '⌚' },
-  { id: 'Phones', name: 'स्मार्टफ़ोन', tag: 'खरीदें →', icon: '📱' },
-  { id: 'Accessories', name: 'पावरबैंक व अन्य', tag: 'खरीदें →', icon: '🔋' },
-  { id: 'Gaming', name: 'गेमिंग गियर', tag: 'खरीदें →', icon: '🎮' },
-  { id: 'Chargers', name: 'फास्ट चार्जर', tag: 'खरीदें →', icon: '🔌' }
+  { id: 'all', name: 'All Gadgets', tag: 'Sab Dekhein', icon: '⚡', image: 'img/hero_showcase.jpg' },
+  { id: 'Audio', name: 'Audio & Buds', tag: 'Shop Now →', icon: '🎧', image: 'img/prod_earbuds.jpg' },
+  { id: 'Smartwatches', name: 'Smartwatches', tag: 'Shop Now →', icon: '⌚', image: 'img/prod_smartwatch.jpg' },
+  { id: 'Phones', name: '5G Phones', tag: 'Shop Now →', icon: '📱', image: 'img/prod_phone.jpg' },
+  { id: 'Accessories', name: 'Accessories', tag: 'Shop Now →', icon: '🔋', image: 'img/prod_charger.jpg' },
+  { id: 'Gaming', name: 'Gaming Gear', tag: 'Shop Now →', icon: '🎮', image: 'img/prod_gaming.jpg' },
+  { id: 'Chargers', name: 'Fast Chargers', tag: 'Shop Now →', icon: '🔌', image: 'img/prod_charger.jpg' }
 ];
 
 window.LMS_DEFAULT_PRODUCTS = [
-  { id: 'P101', category: 'Audio', name: 'boAt Nirvana Studio ANC हेडफ़ोन', brand: 'boAt', price: 1499, mrp: 2999, badge: '50% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 8, svgType: 'headphones', image: 'img/prod_headphones.jpg' },
-  { id: 'P102', category: 'Audio', name: 'AirPods Pro Max TWS ईयरबड्स', brand: 'Apple / OEM', price: 699, mrp: 1599, badge: 'नया स्टॉक', warranty: '6 माह शॉप वारंटी', stock: 14, svgType: 'earbuds', image: 'img/prod_earbuds.jpg' },
-  { id: 'P103', category: 'Smartwatches', name: 'Fire-Boltt AMOLED कॉलिंग स्मार्टवॉच', brand: 'Fire-Boltt', price: 1299, mrp: 2499, badge: '48% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 6, svgType: 'watch', image: 'img/prod_smartwatch.jpg' },
-  { id: 'P104', category: 'Accessories', name: 'Mi 20000mAh 33W फास्ट पावरबैंक', brand: 'Xiaomi / Mi', price: 899, mrp: 1699, badge: 'बेस्टसेलर', warranty: '1 साल वारंटी', stock: 10, svgType: 'powerbank', image: 'img/prod_charger.jpg' },
-  { id: 'P105', category: 'Phones', name: 'Samsung Galaxy A16 5G (128GB)', brand: 'Samsung', price: 12999, mrp: 15499, badge: 'एक्सचेंज ऑफर', warranty: '1 साल कंपनी वारंटी', stock: 4, svgType: 'phone', image: 'img/prod_phone.jpg' },
-  { id: 'P106', category: 'Phones', name: 'Redmi Note 13 / 13C 5G फ़ोन', brand: 'Redmi / Xiaomi', price: 9499, mrp: 10999, badge: 'छात्र विशेष', warranty: '1 साल कंपनी वारंटी', stock: 5, svgType: 'phone', image: 'img/prod_phone.jpg' },
-  { id: 'P107', category: 'Gaming', name: 'EvoFox प्रो बास गेमिंग हेडसेट', brand: 'EvoFox', price: 999, mrp: 1899, badge: '47% छूट', warranty: '6 माह वारंटी', stock: 7, svgType: 'gamepad', image: 'img/prod_headphones.jpg' },
-  { id: 'P108', category: 'Chargers', name: 'OnePlus / Realme 33W SuperVOOC चार्जर', brand: 'ओरिजिनल OEM', price: 349, mrp: 799, badge: '56% छूट', warranty: '6 माह रिप्लेसमेंट', stock: 25, svgType: 'charger', image: 'img/prod_charger.jpg' }
+  { id: 'P101', category: 'Audio', name: 'boAt Nirvana Studio ANC Headphones', brand: 'boAt', price: 1499, mrp: 2999, badge: '50% OFF', warranty: '1 Year Brand Warranty', stock: 8, svgType: 'headphones', image: 'img/prod_headphones.jpg' },
+  { id: 'P102', category: 'Audio', name: 'AirPods Pro Max TWS Earbuds', brand: 'Apple / OEM', price: 699, mrp: 1599, badge: 'NEW ARRIVAL', warranty: '6 Month Shop Warranty', stock: 14, svgType: 'earbuds', image: 'img/prod_earbuds.jpg' },
+  { id: 'P103', category: 'Smartwatches', name: 'Fire-Boltt AMOLED Calling Watch', brand: 'Fire-Boltt', price: 1299, mrp: 2499, badge: '48% OFF', warranty: '1 Year Brand Warranty', stock: 6, svgType: 'watch', image: 'img/prod_smartwatch.jpg' },
+  { id: 'P104', category: 'Accessories', name: 'Mi 20000mAh 33W Fast Powerbank', brand: 'Xiaomi / Mi', price: 899, mrp: 1699, badge: 'BESTSELLER', warranty: '1 Year Warranty', stock: 10, svgType: 'powerbank', image: 'img/prod_charger.jpg' },
+  { id: 'P105', category: 'Phones', name: 'Samsung Galaxy A16 5G (128GB)', brand: 'Samsung', price: 12999, mrp: 15499, badge: 'EXCHANGE DEAL', warranty: '1 Year Company Warranty', stock: 4, svgType: 'phone', image: 'img/prod_phone.jpg' },
+  { id: 'P106', category: 'Phones', name: 'Redmi Note 13 / 13C 5G Phone', brand: 'Redmi / Xiaomi', price: 9499, mrp: 10999, badge: 'STUDENT PICK', warranty: '1 Year Company Warranty', stock: 5, svgType: 'phone', image: 'img/prod_phone.jpg' },
+  { id: 'P107', category: 'Gaming', name: 'EvoFox Pro Wireless Gaming Controller', brand: 'EvoFox', price: 999, mrp: 1899, badge: 'GAMING PRO', warranty: '6 Month Warranty', stock: 7, svgType: 'gamepad', image: 'img/prod_gaming.jpg' },
+  { id: 'P108', category: 'Chargers', name: 'OnePlus / Realme 33W SuperVOOC Charger', brand: 'Original OEM', price: 349, mrp: 799, badge: '56% OFF', warranty: '6 Month Replacement', stock: 25, svgType: 'charger', image: 'img/prod_charger.jpg' }
 ];
 
 window.LMS_REPAIR_BRANDS = [
@@ -43,32 +43,32 @@ window.LMS_REPAIR_BRANDS = [
 ];
 
 window.LMS_SPARE_PARTS = [
-  { id: 'SP01', group: 'डिस्प्ले और स्क्रीन', name: 'डिस्प्ले कॉम्बो फोल्डर (Display Combo)', price: 1450, note: 'ओरिजिनल / डायमंड OLED / IPS क्वालिटी', svg: 'display', colors: [] },
-  { id: 'SP02', group: 'डिस्प्ले और स्क्रीन', name: 'केवल फ्रंट ग्लास (Front Glass OCA)', price: 550, note: 'बिना बबल के OCA लैमिनेशन', svg: 'glass', colors: [] },
-  { id: 'SP03', group: 'बॉडी और हाउसिंग', name: 'बैक कवर पैनल (Back Cover Panel)', price: 420, note: 'बिल्कुल असली जैसी फिटिंग', svg: 'backcover', colors: ['#dc2626', '#2563eb', '#111827'] },
-  { id: 'SP04', group: 'बॉडी और हाउसिंग', name: 'कैमरा लेंस ग्लास (Camera Lens)', price: 180, note: 'स्क्रैच-प्रूफ ऑप्टिकल ग्लास', svg: 'camlens', colors: [] },
-  { id: 'SP05', group: 'बॉडी और हाउसिंग', name: 'वॉल्यूम बटन सेट (Volume Button Outer)', price: 150, note: 'मजबूत साइड बटन सेट', svg: 'volbtn', colors: ['#111827', '#2563eb'] },
-  { id: 'SP06', group: 'बैटरी और पावर', name: 'ओरिजिनल बैटरी (Original Battery)', price: 780, note: 'टेस्टेड mAh + 6 माह वारंटी', svg: 'battery', colors: [] },
-  { id: 'SP07', group: 'बैटरी और पावर', name: 'चार्जिंग कनेक्टर PCB बोर्ड (Charging CC)', price: 450, note: 'फास्ट चार्जिंग + माइक PCB', svg: 'pcb', colors: [] },
-  { id: 'SP08', group: 'कैमरा और ऑडियो', name: 'फ्रंट सेल्फ़ी कैमरा (Front Camera)', price: 520, note: 'HD क्लियर कैमरा मॉड्यूल', svg: 'camera', colors: [] },
-  { id: 'SP09', group: 'कैमरा और ऑडियो', name: 'बैक मुख्य कैमरा (Back Camera)', price: 890, note: 'मेन सेंसर कैमरा मॉड्यूल', svg: 'camera', colors: [] },
-  { id: 'SP10', group: 'कैमरा और ऑडियो', name: 'रिंगर / स्पीकर बॉक्स (Ringer Speaker)', price: 280, note: 'साफ़ और तेज़ आवाज़ बॉक्स', svg: 'ringer', colors: [] },
-  { id: 'SP11', group: 'फ्लेक्स और अंदरूनी पार्ट्स', name: 'पावर बटन फ्लेक्स पत्ता (Power Flex)', price: 260, note: 'फिंगरप्रिंट / पावर रिबन', svg: 'flex', colors: [] },
-  { id: 'SP12', group: 'फ्लेक्स और अंदरूनी पार्ट्स', name: 'सिम ट्रे होल्डर (Sim Tray Holder)', price: 140, note: 'डुअल सिम स्लॉट ट्रे', svg: 'simtray', colors: ['#2563eb', '#dc2626', '#111827'] },
-  { id: 'SP13', group: 'फ्लेक्स और अंदरूनी पार्ट्स', name: 'LCD डिस्प्ले फ्लेक्स पत्ता (LCD Flex)', price: 380, note: 'डिस्प्ले कनेक्टर स्ट्रिप', svg: 'flex', colors: [] },
-  { id: 'SP14', group: 'फ्लेक्स और अंदरूनी पार्ट्स', name: 'मेन बोर्ड फ्लेक्स (Main Board Flex)', price: 390, note: 'सब-बोर्ड से मेन बोर्ड पत्ता', svg: 'flex', colors: [] },
-  { id: 'SP15', group: 'फ्लेक्स और अंदरूनी पार्ट्स', name: 'मिडिल फ्रेम, कवर व माइक्रो-IC रिपेयर', price: 650, note: 'चेसिस, नेटवर्क IC व रीबॉलिंग', svg: 'ic', colors: [] }
+  { id: 'SP01', group: 'Display & Screen', name: 'Display Combo Folder (Original)', price: 1450, note: 'Original / Diamond OLED & IPS clarity', svg: 'display', colors: [] },
+  { id: 'SP02', group: 'Display & Screen', name: 'Front Glass Only (OCA Fitting)', price: 550, note: 'Zero-bubble vacuum OCA lamination', svg: 'glass', colors: [] },
+  { id: 'SP03', group: 'Body & Housing', name: 'Back Cover Panel', price: 420, note: 'Original showroom fitting finish', svg: 'backcover', colors: ['#dc2626', '#2563eb', '#111827'] },
+  { id: 'SP04', group: 'Body & Housing', name: 'Camera Lens Glass', price: 180, note: 'Scratch-proof optical lens ring', svg: 'camlens', colors: [] },
+  { id: 'SP05', group: 'Body & Housing', name: 'Volume / Side Button Set', price: 150, note: 'Strong tactile outer button keys', svg: 'volbtn', colors: ['#111827', '#2563eb'] },
+  { id: 'SP06', group: 'Battery & Power', name: 'Original Battery Replacement', price: 780, note: 'Tested real mAh + 6 month warranty', svg: 'battery', colors: [] },
+  { id: 'SP07', group: 'Battery & Power', name: 'Charging PCB Board (CC Sub-Board)', price: 450, note: 'Fast charging IC + clear mic board', svg: 'pcb', colors: [] },
+  { id: 'SP08', group: 'Camera & Audio', name: 'Front Selfie Camera Module', price: 520, note: 'HD sharp selfie camera sensor', svg: 'camera', colors: [] },
+  { id: 'SP09', group: 'Camera & Audio', name: 'Back Main Camera Module', price: 890, note: 'Primary optical sensor module', svg: 'camera', colors: [] },
+  { id: 'SP10', group: 'Camera & Audio', name: 'Ringer / Loud Speaker Box', price: 280, note: 'Clear crystal loud sound box', svg: 'ringer', colors: [] },
+  { id: 'SP11', group: 'Flex & Internal IC', name: 'Power / Fingerprint Flex Strip', price: 260, note: 'Original power key ribbon flex', svg: 'flex', colors: [] },
+  { id: 'SP12', group: 'Flex & Internal IC', name: 'Dual Sim Tray Holder', price: 140, note: 'Exact color matched sim slot', svg: 'simtray', colors: ['#2563eb', '#dc2626', '#111827'] },
+  { id: 'SP13', group: 'Flex & Internal IC', name: 'LCD Display Connector Flex', price: 380, note: 'Main display data patta', svg: 'flex', colors: [] },
+  { id: 'SP14', group: 'Flex & Internal IC', name: 'Main Board To Sub-Board Flex', price: 390, note: 'Network & charging bridge flex', svg: 'flex', colors: [] },
+  { id: 'SP15', group: 'Flex & Internal IC', name: 'Middle Frame & Micro-IC Repair', price: 650, note: 'CPU/EMMC reballing & dead phone fix', svg: 'ic', colors: [] }
 ];
 
 window.lmsProductSvg = function(type) {
   var map = {
-    headphones: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><path d="M22 44v-6a18 18 0 0 1 36 0v6" fill="none" stroke="#c4f82a" stroke-width="4" stroke-linecap="round"/><rect x="17" y="42" width="10" height="18" rx="5" fill="#1e293b" stroke="#c4f82a" stroke-width="1.5"/><rect x="53" y="42" width="10" height="18" rx="5" fill="#1e293b" stroke="#c4f82a" stroke-width="1.5"/></svg>',
-    earbuds: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><rect x="23" y="25" width="34" height="32" rx="11" fill="#f8fafc"/><line x1="23" y1="36" x2="57" y2="36" stroke="#94a3b8" stroke-width="1.5"/><circle cx="40" cy="46" r="2.5" fill="#22c55e"/></svg>',
-    watch: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><rect x="31" y="13" width="18" height="54" rx="4" fill="#334155"/><rect x="24" y="23" width="32" height="34" rx="8" fill="#0f172a" stroke="#c4f82a" stroke-width="2"/><text x="40" y="43" fill="#c4f82a" font-size="9" font-weight="bold" text-anchor="middle">10:09</text></svg>',
-    powerbank: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><rect x="26" y="18" width="28" height="44" rx="6" fill="#0f172a" stroke="#c4f82a" stroke-width="1.8"/><path d="M42 29l-6 11h5l-2 10 7-12h-5z" fill="#c4f82a"/></svg>',
-    phone: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><rect x="27" y="16" width="26" height="48" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><circle cx="34" cy="23" r="2.2" fill="#c4f82a"/><circle cx="34" cy="29" r="2.2" fill="#c4f82a"/></svg>',
-    gamepad: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><rect x="17" y="29" width="46" height="22" rx="11" fill="#0f172a" stroke="#c4f82a" stroke-width="1.8"/><path d="M27 36v8M23 40h8" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/><circle cx="51" cy="37" r="2" fill="#c4f82a"/><circle cx="55" cy="42" r="2" fill="#38bdf8"/></svg>',
-    charger: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133a28" stroke="#a3e635" stroke-opacity="0.45" stroke-width="1.5"/><rect x="33" y="17" width="4" height="9" rx="1.5" fill="#cbd5e1"/><rect x="43" y="17" width="4" height="9" rx="1.5" fill="#cbd5e1"/><rect x="26" y="26" width="28" height="28" rx="6" fill="#f8fafc" stroke="#c4f82a" stroke-width="1.8"/><path d="M41 33l-5 8h4l-1 7 6-9h-4z" fill="#0f172a"/></svg>'
+    headphones: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><path d="M22 44v-6a18 18 0 0 1 36 0v6" fill="none" stroke="#c4f542" stroke-width="4" stroke-linecap="round"/><rect x="17" y="42" width="10" height="18" rx="5" fill="#1e293b" stroke="#c4f542" stroke-width="1.5"/><rect x="53" y="42" width="10" height="18" rx="5" fill="#1e293b" stroke="#c4f542" stroke-width="1.5"/></svg>',
+    earbuds: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><rect x="23" y="25" width="34" height="32" rx="11" fill="#f8fafc"/><line x1="23" y1="36" x2="57" y2="36" stroke="#94a3b8" stroke-width="1.5"/><circle cx="40" cy="46" r="2.5" fill="#22c55e"/></svg>',
+    watch: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><rect x="31" y="13" width="18" height="54" rx="4" fill="#334155"/><rect x="24" y="23" width="32" height="34" rx="8" fill="#0f172a" stroke="#c4f542" stroke-width="2"/><text x="40" y="43" fill="#c4f542" font-size="9" font-weight="bold" text-anchor="middle">10:09</text></svg>',
+    powerbank: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><rect x="26" y="18" width="28" height="44" rx="6" fill="#0f172a" stroke="#c4f542" stroke-width="1.8"/><path d="M42 29l-6 11h5l-2 10 7-12h-5z" fill="#c4f542"/></svg>',
+    phone: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><rect x="27" y="16" width="26" height="48" rx="5" fill="#0f172a" stroke="#f5c542" stroke-width="2"/><circle cx="34" cy="23" r="2.2" fill="#c4f542"/><circle cx="34" cy="29" r="2.2" fill="#c4f542"/></svg>',
+    gamepad: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><rect x="17" y="29" width="46" height="22" rx="11" fill="#0f172a" stroke="#c4f542" stroke-width="1.8"/><path d="M27 36v8M23 40h8" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/><circle cx="51" cy="37" r="2" fill="#c4f542"/><circle cx="55" cy="42" r="2" fill="#f5c542"/></svg>',
+    charger: '<svg viewBox="0 0 80 80" width="58" height="58"><circle cx="40" cy="40" r="34" fill="#133122" stroke="#c4f542" stroke-opacity="0.45" stroke-width="1.5"/><rect x="33" y="17" width="4" height="9" rx="1.5" fill="#cbd5e1"/><rect x="43" y="17" width="4" height="9" rx="1.5" fill="#cbd5e1"/><rect x="26" y="26" width="28" height="28" rx="6" fill="#f8fafc" stroke="#c4f542" stroke-width="1.8"/><path d="M41 33l-5 8h4l-1 7 6-9h-4z" fill="#0f172a"/></svg>'
   };
   return map[type] || map.phone;
 };
