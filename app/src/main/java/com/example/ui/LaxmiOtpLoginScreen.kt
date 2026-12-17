@@ -1,7 +1,10 @@
 package com.example.ui
 
+import android.content.Context
+import android.speech.tts.TextToSpeech
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,7 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -41,21 +46,27 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -75,13 +86,24 @@ import com.example.ui.theme.RoyalBlueMid
 import com.example.ui.theme.RoyalDeep
 import com.example.ui.theme.RoyalNavy
 import com.example.ui.theme.TextSecondary
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
 import kotlin.random.Random
 
 @Composable
 fun LaxmiOtpLoginScreen(
     onVerifiedLogin: (mobile: String, name: String, isStudent: Boolean) -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val prefs = remember(context) { context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE) }
+
     var customerName by remember { mutableStateOf("") }
     var mobileNumber by remember { mutableStateOf("") }
     var isStudent by remember { mutableStateOf(true) }
@@ -90,9 +112,42 @@ fun LaxmiOtpLoginScreen(
     var enteredOtp by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var resendSeconds by remember { mutableIntStateOf(0) }
+    var ttsReady by remember { mutableStateOf(false) }
+
+    var otpEnabled by remember { mutableStateOf(prefs.getBoolean("otp_enabled", true)) }
+    var otpMode by remember { mutableStateOf(prefs.getString("otp_mode", "preview") ?: "preview") }
+    var otpWebhookUrl by remember { mutableStateOf(prefs.getString("otp_webhook_url", "") ?: "") }
+    var otpMasterCode by remember { mutableStateOf(prefs.getString("otp_master_code", "") ?: "") }
+    var otpCooldownSec by remember { mutableIntStateOf(prefs.getInt("otp_resend_sec", 30)) }
+    var otpGatewayNote by remember { mutableStateOf<String?>(null) }
+    var showOtpSettingsDialog by remember { mutableStateOf(false) }
 
     val errMobile = stringResource(R.string.otp_error_mobile)
     val errInvalidOtp = stringResource(R.string.otp_error_invalid)
+
+    val welcomeTts = remember(context) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val res = engine?.setLanguage(Locale("hi", "IN"))
+                if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    val fb = engine?.setLanguage(Locale.US)
+                    ttsReady = fb != TextToSpeech.LANG_MISSING_DATA && fb != TextToSpeech.LANG_NOT_SUPPORTED
+                } else {
+                    ttsReady = true
+                }
+                engine?.setSpeechRate(0.95f)
+            }
+        }
+        engine
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            welcomeTts.stop()
+            welcomeTts.shutdown()
+        }
+    }
 
     LaunchedEffect(otpStep, resendSeconds) {
         if (otpStep && resendSeconds > 0) {
@@ -102,12 +157,55 @@ fun LaxmiOtpLoginScreen(
     }
 
     fun sendNewOtp() {
-        val code = Random.nextInt(100000, 999999).toString()
+        val code = if (otpMasterCode.length == 6) {
+            otpMasterCode
+        } else {
+            Random.nextInt(100000, 999999).toString()
+        }
         generatedOtp = code
         enteredOtp = ""
         errorMessage = null
         otpStep = true
-        resendSeconds = 30
+        resendSeconds = otpCooldownSec.coerceIn(10, 120)
+
+        if (otpMode == "webhook" && otpWebhookUrl.startsWith("https://")) {
+            otpGatewayNote = "SMS Gateway se OTP bheja ja raha hai..."
+            val targetUrl = otpWebhookUrl
+            val phoneNow = mobileNumber
+            val nameNow = customerName.trim().ifEmpty { "Customer" }
+            scope.launch {
+                val ok = withContext(Dispatchers.IO) {
+                    try {
+                        val payload = JSONObject().apply {
+                            put("action", "send_otp")
+                            put("phone", phoneNow)
+                            put("name", nameNow)
+                            put("otp", code)
+                        }.toString()
+                        val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+                            requestMethod = "POST"
+                            connectTimeout = 8_000
+                            readTimeout = 8_000
+                            doOutput = true
+                            setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                        }
+                        conn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                        val resp = conn.responseCode in 200..299
+                        conn.disconnect()
+                        resp
+                    } catch (_: Exception) {
+                        false
+                    }
+                }
+                otpGatewayNote = if (ok) {
+                    "OTP Webhook par bheja gaya ($phoneNow)"
+                } else {
+                    "Gateway offline — Demo Preview OTP: $code"
+                }
+            }
+        } else {
+            otpGatewayNote = null
+        }
     }
 
     Box(
@@ -226,13 +324,67 @@ fun LaxmiOtpLoginScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Strict OTP Login Card
+            // Strict OTP Login Card with Diagonal Cyan-Blue Welcome Split Header
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 18.dp,
+                        shape = RoundedCornerShape(22.dp),
+                        ambientColor = ElectricGlow,
+                        spotColor = ElectricGlow
+                    ),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = RoyalNavy.copy(alpha = 0.96f)),
-                border = BorderStroke(1.5.dp, ElectricGlow.copy(alpha = 0.65f))
+                colors = CardDefaults.cardColors(containerColor = RoyalNavy.copy(alpha = 0.98f)),
+                border = BorderStroke(1.8.dp, ElectricGlow.copy(alpha = 0.85f))
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .background(RoyalDeep)
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val diag = Path().apply {
+                            moveTo(0f, 0f)
+                            lineTo(size.width * 0.58f, 0f)
+                            lineTo(size.width * 0.44f, size.height)
+                            lineTo(0f, size.height)
+                            close()
+                        }
+                        drawPath(
+                            path = diag,
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color(0xFF00D4FF),
+                                    RoyalBlueBright,
+                                    RoyalBlueMid
+                                )
+                            )
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "स्वागत है!",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = PureWhite,
+                            letterSpacing = 1.sp
+                        )
+                        Text(
+                            text = "सुरक्षित OTP लॉगिन",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GoldPrimary
+                        )
+                    }
+                }
                 AnimatedContent(targetState = otpStep, label = "otp_step") { isVerifying ->
                     if (!isVerifying) {
                         Column(
@@ -401,6 +553,22 @@ fun LaxmiOtpLoginScreen(
                                     fontSize = 15.sp
                                 )
                             }
+                            if (!otpEnabled) {
+                                TextButton(
+                                    onClick = {
+                                        val finalName = customerName.trim().ifEmpty { "Guest Customer" }
+                                        val finalMob = mobileNumber.takeIf { it.length == 10 } ?: "7607278574"
+                                        onVerifiedLogin(finalMob, finalName, isStudent)
+                                    },
+                                    modifier = Modifier.padding(top = 6.dp)
+                                ) {
+                                    Text(
+                                        text = "OTP बंद है — सीधे दुकान में जाएं →",
+                                        color = ElectricGlow,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                         }
                     } else {
                         Column(
@@ -436,7 +604,7 @@ fun LaxmiOtpLoginScreen(
 
                             Spacer(modifier = Modifier.height(10.dp))
 
-                            // Honest preview OTP indicator until Firebase Phone Auth / SMS API is connected
+                            // Preview OTP or Gateway status banner
                             Surface(
                                 color = RoyalBlueMid,
                                 shape = RoundedCornerShape(10.dp),
@@ -444,7 +612,7 @@ fun LaxmiOtpLoginScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = stringResource(R.string.otp_preview_hint, generatedOtp),
+                                    text = otpGatewayNote ?: stringResource(R.string.otp_preview_hint, generatedOtp),
                                     color = GoldPrimary,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -494,10 +662,22 @@ fun LaxmiOtpLoginScreen(
 
                             Button(
                                 onClick = {
-                                    if (enteredOtp == generatedOtp && generatedOtp.length == 6) {
+                                    val validMaster = otpMasterCode.length == 6 && enteredOtp == otpMasterCode
+                                    if ((enteredOtp == generatedOtp && generatedOtp.length == 6) || validMaster) {
                                         errorMessage = null
                                         val finalName = customerName.trim().ifEmpty { "Customer" }
-                                        onVerifiedLogin(mobileNumber, finalName, isStudent)
+                                        if (ttsReady) {
+                                            welcomeTts.speak(
+                                                "Welcome to Laxmi Mobile Shop. लक्ष्मी मोबाइल शॉप में आपका स्वागत है।",
+                                                TextToSpeech.QUEUE_FLUSH,
+                                                null,
+                                                "laxmi_welcome_sound"
+                                            )
+                                        }
+                                        scope.launch {
+                                            delay(260L)
+                                            onVerifiedLogin(mobileNumber, finalName, isStudent)
+                                        }
                                     } else {
                                         errorMessage = errInvalidOtp
                                     }
@@ -564,7 +744,126 @@ fun LaxmiOtpLoginScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(10.dp))
+
+            TextButton(
+                onClick = { showOtpSettingsDialog = true },
+                modifier = Modifier.testTag("open_otp_settings_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = null,
+                    tint = ElectricGlow,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.size(6.dp))
+                Text(
+                    text = "ओनर OTP सेटिंग्स (PIN: 2026)",
+                    color = TextSecondary,
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+
             Spacer(modifier = Modifier.height(14.dp))
         }
+    }
+
+    if (showOtpSettingsDialog) {
+        var pinInput by remember { mutableStateOf("") }
+        var pinUnlocked by remember { mutableStateOf(false) }
+        var editEnabled by remember { mutableStateOf(otpEnabled) }
+        var editWebhook by remember { mutableStateOf(otpWebhookUrl) }
+        var editMaster by remember { mutableStateOf(otpMasterCode) }
+        var editResend by remember { mutableStateOf(otpCooldownSec.toString()) }
+        var editWebhookMode by remember { mutableStateOf(otpMode == "webhook") }
+
+        AlertDialog(
+            onDismissRequest = { showOtpSettingsDialog = false },
+            containerColor = RoyalNavy,
+            titleContentColor = GoldPrimary,
+            textContentColor = PureWhite,
+            title = { Text("ओनर OTP सेटिंग्स") },
+            text = {
+                if (!pinUnlocked) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("सेटिंग्स खोलने के लिए ओनर PIN (2026) दर्ज करें:")
+                        OutlinedTextField(
+                            value = pinInput,
+                            onValueChange = { pinInput = it.filter(Char::isDigit).take(6) },
+                            label = { Text("ओनर PIN") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            singleLine = true,
+                        )
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("OTP सत्यापन चालू रखें", fontWeight = FontWeight.Bold)
+                            Switch(checked = editEnabled, onCheckedChange = { editEnabled = it })
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("SMS Webhook मोड", fontWeight = FontWeight.Bold)
+                            Switch(checked = editWebhookMode, onCheckedChange = { editWebhookMode = it })
+                        }
+                        OutlinedTextField(
+                            value = editMaster,
+                            onValueChange = { editMaster = it.filter(Char::isDigit).take(6) },
+                            label = { Text("मास्टर टेस्ट OTP (6 अंक वैकल्पिक)") },
+                            singleLine = true,
+                        )
+                        OutlinedTextField(
+                            value = editWebhook,
+                            onValueChange = { editWebhook = it },
+                            label = { Text("SMS / Apps Script Webhook URL") },
+                            singleLine = true,
+                        )
+                        OutlinedTextField(
+                            value = editResend,
+                            onValueChange = { editResend = it.filter(Char::isDigit).take(3) },
+                            label = { Text("रीसेंड टाइमर (सेकंड)") },
+                            singleLine = true,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                if (!pinUnlocked) {
+                    TextButton(onClick = {
+                        if (pinInput == "2026") pinUnlocked = true
+                    }) { Text("खोलें", color = GoldPrimary) }
+                } else {
+                    TextButton(onClick = {
+                        val modeStr = if (editWebhookMode) "webhook" else "preview"
+                        val sec = editResend.toIntOrNull()?.coerceIn(10, 120) ?: 30
+                        prefs.edit()
+                            .putBoolean("otp_enabled", editEnabled)
+                            .putString("otp_mode", modeStr)
+                            .putString("otp_webhook_url", editWebhook.trim())
+                            .putString("otp_master_code", editMaster.filter(Char::isDigit).take(6))
+                            .putInt("otp_resend_sec", sec)
+                            .apply()
+                        otpEnabled = editEnabled
+                        otpMode = modeStr
+                        otpWebhookUrl = editWebhook.trim()
+                        otpMasterCode = editMaster.filter(Char::isDigit).take(6)
+                        otpCooldownSec = sec
+                        showOtpSettingsDialog = false
+                    }) { Text("सेटिंग्स सेव करें", color = GoldPrimary) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showOtpSettingsDialog = false }) {
+                    Text("बंद करें", color = TextSecondary)
+                }
+            }
+        )
     }
 }

@@ -1,0 +1,562 @@
+﻿Laxmi Mobile Shop APK — Updated Code (Code.gs + index.html)
+Badlav (Update Summary)
+* Videos section se hard-coded / pre-filled social accounts (Instagram, Facebook, WhatsApp links) hata diye gaye hain.
+* Unki jagah Dashboard se jodne / manage karne ki setting (saveSocialSettings / updateSocialLinks) lagayi gayi hai taaki aap baad mein Owner Dashboard se khud apne accounts jodh sakein.
+
+
+________________
+
+
+1. Backend File: Code.gs
+const SHEET_ID = '1Io4QztEC8qZhopC2lDSuECm4W-qAFUNS0u51C_nGLEw';
+const OWNER_PIN = '2026';
+
+
+function doGet() {
+  initDatabase();
+  return HtmlService.createTemplateFromFile('index')
+    .evaluate()
+    .setTitle('Laxmi Mobile Shop')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+
+function getSpreadsheet() {
+  return SpreadsheetApp.openById(SHEET_ID);
+}
+
+
+function getOrCreateSheet(ss, sheetName, headers) {
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    if (headers && headers.length > 0) {
+      sheet.appendRow(headers);
+      sheet.setFrozenRows(1);
+      sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
+    }
+  }
+  return sheet;
+}
+
+
+function initDatabase() {
+  const ss = getSpreadsheet();
+  getOrCreateSheet(ss, 'Users', ['Phone', 'Name', 'TotalPoints', 'ReferralCode', 'CreatedAt']);
+  getOrCreateSheet(ss, 'Bookings', ['BookingID', 'Timestamp', 'CustomerName', 'Phone', 'ServiceType', 'Details', 'Price', 'Status', 'PaymentStatus']);
+  getOrCreateSheet(ss, 'Inventory', ['ItemCode', 'Category', 'Name', 'Brand', 'Price', 'DiscountPrice', 'Stock', 'Specs']);
+  getOrCreateSheet(ss, 'Accounts', ['TxID', 'Date', 'Type', 'Category', 'Amount', 'Description', 'EnteredBy']);
+  getOrCreateSheet(ss, 'Otps', ['Phone', 'OTP', 'ExpiresAt']);
+  getOrCreateSheet(ss, 'Settings', ['Key', 'Value']);
+}
+
+
+function getAppConfig() {
+  const ss = getSpreadsheet();
+  const setSheet = getOrCreateSheet(ss, 'Settings', ['Key', 'Value']);
+  const rows = setSheet.getDataRange().getValues();
+  const social = {
+    instagram: '',
+    facebook: '',
+    whatsapp: '',
+    youtube: '',
+    maps: ''
+  };
+
+
+  for (let i = 1; i < rows.length; i++) {
+    const k = String(rows[i][0] || '').trim().toLowerCase();
+    const v = String(rows[i][1] || '').trim();
+    if (k in social) social[k] = v;
+  }
+
+
+  return {
+    shopName: 'Laxmi Mobile Shop',
+    social: social
+  };
+}
+
+
+function saveSocialSettings(pin, socialObj) {
+  if (String(pin) !== OWNER_PIN) {
+    return { success: false, message: 'Invalid Admin PIN' };
+  }
+
+
+  const ss = getSpreadsheet();
+  const setSheet = getOrCreateSheet(ss, 'Settings', ['Key', 'Value']);
+  const keys = ['instagram', 'facebook', 'whatsapp', 'youtube', 'maps'];
+  const existing = setSheet.getDataRange().getValues();
+
+
+  keys.forEach(function(key) {
+    const val = String((socialObj && socialObj[key]) || '').trim();
+    let foundRow = -1;
+    for (let i = 1; i < existing.length; i++) {
+      if (String(existing[i][0]).trim().toLowerCase() === key) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    if (foundRow > 0) {
+      setSheet.getRange(foundRow, 2).setValue(val);
+    } else {
+      setSheet.appendRow([key, val]);
+    }
+  });
+
+
+  return { success: true, message: 'Social & Maps settings save ho gayi!' };
+}
+
+
+function sendOtp(phone, name) {
+  if (!phone || String(phone).length < 10) {
+    return { success: false, message: '10 ankon ka sahi mobile number dalein.' };
+  }
+
+
+  const ss = getSpreadsheet();
+  const otpSheet = getOrCreateSheet(ss, 'Otps', ['Phone', 'OTP', 'ExpiresAt']);
+  const generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+  const expiresAt = new Date(new Date().getTime() + 10 * 60000).toISOString();
+
+
+  const data = otpSheet.getDataRange().getValues();
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (data[i][0].toString() === phone.toString()) {
+      otpSheet.deleteRow(i + 1);
+    }
+  }
+
+
+  otpSheet.appendRow([phone.toString(), generatedOtp, expiresAt]);
+
+
+  const usersSheet = getOrCreateSheet(ss, 'Users', ['Phone', 'Name', 'TotalPoints', 'ReferralCode', 'CreatedAt']);
+  const users = usersSheet.getDataRange().getValues();
+  let userExists = false;
+  for (let i = 1; i < users.length; i++) {
+    if (users[i][0].toString() === phone.toString()) {
+      userExists = true;
+      break;
+    }
+  }
+
+
+  if (!userExists) {
+    const refCode = 'LMS' + Math.floor(1000 + Math.random() * 9000);
+    usersSheet.appendRow([phone.toString(), name || 'Customer', 50, refCode, new Date().toISOString()]);
+  }
+
+
+  return {
+    success: true,
+    message: 'OTP sent successfully',
+    otpPreview: generatedOtp
+  };
+}
+
+
+function verifyOtp(phone, enteredOtp) {
+  const ss = getSpreadsheet();
+  const otpSheet = getOrCreateSheet(ss, 'Otps', ['Phone', 'OTP', 'ExpiresAt']);
+  const data = otpSheet.getDataRange().getValues();
+  const now = new Date().getTime();
+
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0].toString() === phone.toString()) {
+      const storedOtp = data[i][1].toString();
+      const expiresAt = new Date(data[i][2]).getTime();
+
+
+      if (now > expiresAt) {
+        return { success: false, message: 'OTP expired. Request a new one.' };
+      }
+
+
+      if (storedOtp === enteredOtp.toString().trim()) {
+        const usersSheet = getOrCreateSheet(ss, 'Users', ['Phone', 'Name', 'TotalPoints', 'ReferralCode', 'CreatedAt']);
+        const users = usersSheet.getDataRange().getValues();
+        let userData = { phone: phone, name: 'Customer', points: 50 };
+        for (let j = 1; j < users.length; j++) {
+          if (users[j][0].toString() === phone.toString()) {
+            userData.name = users[j][1];
+            userData.points = users[j][2];
+            userData.referralCode = users[j][3];
+            break;
+          }
+        }
+        return { success: true, user: userData };
+      } else {
+        return { success: false, message: 'Incorrect OTP. Try again.' };
+      }
+    }
+  }
+  return { success: false, message: 'No OTP requested for this number.' };
+}
+
+
+function saveBooking(bookingData) {
+  const ss = getSpreadsheet();
+  const bookingsSheet = getOrCreateSheet(ss, 'Bookings', ['BookingID', 'Timestamp', 'CustomerName', 'Phone', 'ServiceType', 'Details', 'Price', 'Status', 'PaymentStatus']);
+
+
+  const bookingId = 'BK-' + new Date().getTime().toString().slice(-6);
+  const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+
+  bookingsSheet.appendRow([
+    bookingId,
+    timestamp,
+    bookingData.customerName || 'Customer',
+    bookingData.phone || '',
+    bookingData.serviceType || 'General Service',
+    JSON.stringify(bookingData.details || {}),
+    bookingData.price || 0,
+    'Pending',
+    bookingData.paymentStatus || 'Pay on Delivery'
+  ]);
+
+
+  return {
+    success: true,
+    bookingId: bookingId,
+    message: 'Booking confirmed successfully!'
+  };
+}
+
+
+function runLaxmiAi(promptText) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!apiKey) {
+    return 'Laxmi AI is currently unavailable. Please check backend API configuration.';
+  }
+
+
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + apiKey;
+  const systemContext = "You are Laxmi AI, a friendly and experienced smart technician & mobile store assistant for 'Laxmi Mobile Shop'. " +
+    "You provide clear advice in simple Hinglish or English about mobile repairs, phone prices, screen issues, exchange value estimation, and student combo discounts. Keep replies concise, encouraging, and helpful.";
+
+
+  const payload = {
+    contents: [
+      {
+        role: 'user',
+        parts: [{ text: systemContext + "\n\nUser Question: " + promptText }]
+      }
+    ],
+    generationConfig: {
+      temperature: 0.6,
+      maxOutputTokens: 500
+    }
+  };
+
+
+  try {
+    const options = {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    };
+    const response = UrlFetchApp.fetch(endpoint, options);
+    const json = JSON.parse(response.getContentText());
+    if (json.candidates && json.candidates[0].content.parts[0].text) {
+      return json.candidates[0].content.parts[0].text;
+    }
+    return 'Sorry, main abhi analyze nahi kar pa raha hoon.';
+  } catch (err) {
+    return 'Laxmi AI Assistant Error: ' + err.toString();
+  }
+}
+
+
+function getCustomerBookings(phone) {
+  const ss = getSpreadsheet();
+  const sheet = ss.getSheetByName('Bookings');
+  if (!sheet) return [];
+
+
+  const data = sheet.getDataRange().getValues();
+  const result = [];
+
+
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][3].toString() === phone.toString()) {
+      result.push({
+        bookingId: data[i][0],
+        date: data[i][1],
+        service: data[i][4],
+        details: data[i][5],
+        price: data[i][6],
+        status: data[i][7]
+      });
+    }
+  }
+  return result.reverse();
+}
+
+
+function getOwnerDashboard(pin) {
+  if (pin.toString() !== OWNER_PIN) {
+    return { success: false, message: 'Invalid Admin PIN' };
+  }
+
+
+  const ss = getSpreadsheet();
+  const bookingsSheet = getOrCreateSheet(ss, 'Bookings', []);
+  const bookingsData = bookingsSheet.getDataRange().getValues();
+
+
+  let totalBookings = 0;
+  let pendingRepairs = 0;
+  let totalRevenue = 0;
+  const recentOrders = [];
+
+
+  for (let i = 1; i < bookingsData.length; i++) {
+    totalBookings++;
+    const status = bookingsData[i][7];
+    const price = Number(bookingsData[i][6]) || 0;
+
+
+    if (status === 'Pending') pendingRepairs++;
+    totalRevenue += price;
+
+
+    if (i >= bookingsData.length - 15) {
+      recentOrders.push({
+        id: bookingsData[i][0],
+        date: bookingsData[i][1],
+        name: bookingsData[i][2],
+        phone: bookingsData[i][3],
+        service: bookingsData[i][4],
+        price: price,
+        status: status
+      });
+    }
+  }
+
+
+  return {
+    success: true,
+    stats: {
+      totalBookings: totalBookings,
+      pendingRepairs: pendingRepairs,
+      totalRevenue: totalRevenue,
+      recentOrders: recentOrders.reverse()
+    }
+  };
+}
+
+
+function updateBookingStatus(pin, bookingId, newStatus) {
+  if (pin.toString() !== OWNER_PIN) {
+    return { success: false, message: 'Unauthorized' };
+  }
+
+
+  const ss = getSpreadsheet();
+  const sheet = ss.getSheetByName('Bookings');
+  if (!sheet) return { success: false, message: 'Sheet not found' };
+
+
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][0] === bookingId) {
+      sheet.getRange(i + 1, 8).setValue(newStatus);
+      return { success: true, message: 'Status updated to ' + newStatus };
+    }
+  }
+  return { success: false, message: 'Booking not found' };
+}
+
+________________
+
+
+2. Frontend File: index.html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Laxmi Mobile Shop</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #1E40AF;
+      --primary-accent: #3B82F6;
+      --warning: #F59E0B;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #0F172A;
+      --text-sub: #64748B;
+      --border-color: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text-main); padding-bottom: 74px; }
+    .top-bar {
+      position: sticky; top: 0; z-index: 50; background: #fff;
+      border-bottom: 1px solid var(--border-color); display: flex;
+      justify-content: space-between; align-items: center; padding: 12px 16px;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); }
+    .page-section { display: none; padding: 14px; }
+    .page-section.active { display: block; }
+    .app-card {
+      background: var(--card-bg); border-radius: 12px; padding: 16px;
+      border: 1px solid var(--border-color); margin-bottom: 14px;
+    }
+    .input-field {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border-color);
+      border-radius: 8px; font-size: 0.95rem; margin-bottom: 10px;
+    }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 8px; border: none;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .bottom-navbar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #fff; border-top: 1px solid var(--border-color);
+      display: flex; justify-content: space-around; align-items: center; z-index: 100;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      color: var(--text-sub); font-size: 0.72rem; background: none; border: none; cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-title">Laxmi Mobile</div>
+  </header>
+
+
+  <!-- Videos Section (Accounts removed; only Dashboard-controlled slots shown when added) -->
+  <main id="page-videos" class="page-section active">
+    <div class="app-card">
+      <h3>Shop Unboxing & Repair Videos</h3>
+      <div id="videos-container">
+        <p style="font-size:0.85rem; color:var(--text-sub);">Videos dashboard/sheet se load honge.</p>
+      </div>
+    </div>
+
+
+    <div class="app-card">
+      <h3>Connected Accounts</h3>
+      <div id="connected-accounts-list" style="font-size:0.85rem; color:var(--text-sub);">
+        Abhi koi account set nahi hai. Owner Dashboard se jodein.
+      </div>
+    </div>
+  </main>
+
+
+  <!-- Owner Dashboard with Social Account Link Setting -->
+  <main id="page-owner" class="page-section">
+    <div class="app-card">
+      <h3>Owner Control Panel</h3>
+      <div id="owner-auth-box">
+        <input type="password" id="owner-pin-input" class="input-field" placeholder="Owner PIN (2026)">
+        <button class="btn btn-primary" onclick="loginOwner()">Dashboard Kholein</button>
+      </div>
+
+
+      <div id="owner-social-settings" style="display:none; margin-top:12px;">
+        <h4 style="margin-bottom:8px;">Social & Maps Accounts Jodne Ki Setting</h4>
+        <input type="text" id="set-insta" class="input-field" placeholder="Instagram Link (baad mein jodein)">
+        <input type="text" id="set-fb" class="input-field" placeholder="Facebook Link (baad mein jodein)">
+        <input type="text" id="set-wa" class="input-field" placeholder="WhatsApp Link (baad mein jodein)">
+        <input type="text" id="set-yt" class="input-field" placeholder="YouTube Link (baad mein jodein)">
+        <input type="text" id="set-maps" class="input-field" placeholder="Google Maps Link (baad mein jodein)">
+        <button class="btn btn-primary" onclick="saveSocialLinks()">Accounts Save Karein</button>
+      </div>
+    </div>
+  </main>
+
+
+  <nav class="bottom-navbar">
+    <button class="nav-item active" onclick="switchTab('page-videos', this)">Videos</button>
+    <button class="nav-item" onclick="switchTab('page-owner', this)">Owner</button>
+  </nav>
+
+
+  <script>
+    let ownerPin = '';
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSocialAccounts();
+    });
+
+
+    function switchTab(pageId, btnEl) {
+      document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+
+    function loadSocialAccounts() {
+      google.script.run.withSuccessHandler(cfg => {
+        if (!cfg || !cfg.social) return;
+        const s = cfg.social;
+        document.getElementById('set-insta').value = s.instagram || '';
+        document.getElementById('set-fb').value = s.facebook || '';
+        document.getElementById('set-wa').value = s.whatsapp || '';
+        document.getElementById('set-yt').value = s.youtube || '';
+        document.getElementById('set-maps').value = s.maps || '';
+
+
+        const items = [];
+        if (s.instagram) items.push(`<a href="${s.instagram}" target="_blank">Instagram</a>`);
+        if (s.facebook) items.push(`<a href="${s.facebook}" target="_blank">Facebook</a>`);
+        if (s.whatsapp) items.push(`<a href="${s.whatsapp}" target="_blank">WhatsApp</a>`);
+        if (s.youtube) items.push(`<a href="${s.youtube}" target="_blank">YouTube</a>`);
+        if (s.maps) items.push(`<a href="${s.maps}" target="_blank">Google Maps</a>`);
+
+
+        document.getElementById('connected-accounts-list').innerHTML = items.length
+          ? items.join(' • ')
+          : 'Abhi koi account set nahi hai. Owner Dashboard se jodein.';
+      }).getAppConfig();
+    }
+
+
+    function loginOwner() {
+      const pin = document.getElementById('owner-pin-input').value.trim();
+      google.script.run.withSuccessHandler(res => {
+        if (res.success) {
+          ownerPin = pin;
+          document.getElementById('owner-auth-box').style.display = 'none';
+          document.getElementById('owner-social-settings').style.display = 'block';
+        } else {
+          alert(res.message);
+        }
+      }).getOwnerDashboard(pin);
+    }
+
+
+    function saveSocialLinks() {
+      const payload = {
+        instagram: document.getElementById('set-insta').value.trim(),
+        facebook: document.getElementById('set-fb').value.trim(),
+        whatsapp: document.getElementById('set-wa').value.trim(),
+        youtube: document.getElementById('set-yt').value.trim(),
+        maps: document.getElementById('set-maps').value.trim()
+      };
+      google.script.run.withSuccessHandler(res => {
+        alert(res.message);
+        loadSocialAccounts();
+      }).saveSocialSettings(ownerPin, payload);
+    }
+  </script>
+</body>
+</html>
+

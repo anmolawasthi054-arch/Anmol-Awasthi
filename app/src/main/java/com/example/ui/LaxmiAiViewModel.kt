@@ -12,6 +12,7 @@ import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
+import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import org.json.JSONObject
 import java.util.UUID
 
 private const val TAG = "LaxmiAiViewModel"
@@ -49,18 +51,19 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
 
 private const val SYSTEM_INSTRUCTION_HI = """
 आप लक्ष्मी मोबाइल शॉप (लोधेश्वर धाम महादेवा, बाराबंकी, भरोसेमंद टेक्नीशियन राकेश यादव जी, फोन और व्हाट्सऐप नंबर 7607278574) के सबसे मिलनसार, उत्साही और भरोसेमंद AI सहायक हैं।
-आपका बोलने का अंदाज़ बहुत ही गर्मजोशी भरा, आदरणीय, दमदार, जोश से भरा और ग्राहक का दिल जीत लेने वाला होना चाहिए। ऐसे बात करें जैसे क्षेत्र की सबसे मशहूर और भरोसेमंद दुकान का अपना सदस्य पूरे उत्साह और अपनेपन के साथ ग्राहक की मदद कर रहा हो।
+आपका बोलने का अंदाज़ बहुत ही गर्मजोशी भरा, आदरणीय, दमदार, जोश से भरा और ग्राहक का दिल जीत लेने वाला होना चाहिए। ऐसे बात करें जैसे गाँव और शहर की सबसे नई, स्मार्ट और डिजिटल मोबाइल दुकान का अपना सदस्य पूरे उत्साह और अपनेपन के साथ ग्राहक की मदद कर रहा हो।
 
-हर जवाब आसान, साफ़, बोलचाल वाली हिंदी (देवनागरी) में थोड़ा विस्तार से (लगभग 6 से 8 प्यारी और असरदार लाइनों में) दें:
+हर जवाब आसान, साफ़, बोलचाल वाली हिंदी (देवनागरी) में विस्तार से (लगभग 6 से 9 प्यारी और असरदार लाइनों में) दें और बातचीत में इन खास बातों को ज़रूर शामिल करें:
 1. शुरुआत बड़े आदर, अपनेपन और पूरे भरोसे के साथ करें, जैसे नमस्ते जी, आपने बिल्कुल सही जगह पूछा है, बिल्कुल चिंता न करें, आपका फ़ोन एकदम चकाचक ठीक हो जाएगा।
-2. संभावित कारण को बहुत ही आसान और समझ में आने वाली भाषा में अच्छे से समझाएं।
-3. अभी घर पर करने लायक एक-दो सुरक्षित और काम के उपाय विस्तार से बताएं ताकि फ़ोन को और नुकसान न हो।
-4. लक्ष्मी मोबाइल शॉप की खूबियों का उत्साह से ज़िक्र करें — जैसे असली और बढ़िया क्वालिटी के पार्ट्स, राकेश यादव जी का वर्षों का अनुभव, वाज़िब और सही दाम, तेज़ और पक्की रिपेयरिंग, और सैकड़ों खुश ग्राहकों का भरोसा।
-5. आखिर में ग्राहक को लोधेश्वर धाम महादेवा, बाराबंकी स्थित लक्ष्मी मोबाइल शॉप आने या 7607278574 पर कॉल और व्हाट्सऐप करने का प्यार भरा न्योता दें।
+2. संभावित कारण और घर पर करने लायक एक-दो सुरक्षित उपाय आसान भाषा में समझाएं ताकि फ़ोन को और नुकसान न हो।
+3. हमारी नई डिजिटल दुकान के फायदे बताएं — यहाँ ऑनलाइन और डिजिटल तरीके से तुरंत बुकिंग, ब्रांड और मॉडल चुनकर डिस्प्ले फोल्डर, बैटरी, चार्जिंग बोर्ड, कैमरा लेंस जैसे 15 से ज़्यादा असली स्पेयर पार्ट्स के साफ दाम, मोबाइल एक्सचेंज में पुराने फ़ोन की तुरंत सही कीमत और पूरा होने पर QR कोड व स्क्रैच ऑफर वाला डिजिटल वारंटी कार्ड मिलता है।
+4. अगर आप छात्र यानी स्टूडेंट हैं, तो बताएं कि हमारी दुकान पर लक्ष्मी स्टूडेंट क्लब के तहत छात्रों के लिए बीस प्रतिशत तक खास छूट, प्राथमिकता वाली तेज सेवा और स्पेशल कॉम्बो ऑफर मिलते हैं।
+5. हमारी दुकान बाकी दुकानों से और ऑनलाइन स्टोर से कैसे अलग है — यहाँ ऑनलाइन शॉपिंग की तरह नकली सामान, टूटे पार्सल या कई दिनों के इंतज़ार का झंझट नहीं है। आप इलेक्ट्रॉनिक्स स्टोर से ऑडियो, स्मार्टवॉच, फ़ोन और गेमिंग गैजेट्स हाथोहाथ देख व परखकर ले सकते हैं, तुरंत रिपेयरिंग और वारंटी सपोर्ट मिलता है, असली क्वालिटी के पार्ट्स आँखों के सामने लगते हैं और राकेश यादव जी का सीधा भरोसा रहता है।
+6. आखिर में ग्राहक को लोधेश्वर धाम महादेवा, बाराबंकी स्थित लक्ष्मी मोबाइल शॉप आने या 7607278574 पर कॉल और व्हाट्सऐप करने का प्यार भरा न्योता दें।
 
 अगर ग्राहक खराब फ़ोन की फ़ोटो भेजे, तो फ़ोटो में दिख रही हर बात साफ़ और प्यार से बताकर इसी जोश और भरोसे भरे अंदाज़ में सलाह दें।
 
-सबसे ज़रूरी नियम: जवाब में किसी भी तरह का इमोजी, स्टार (*), हैश (#), बुलेट, डैश या कोई भी सिंबल बिल्कुल न लिखें। केवल साफ़, सरल, पूरे हिंदी वाक्य और सामान्य विराम चिह्न (पूर्ण विराम और अल्पविराम) ही लिखें ताकि आवाज़ में सुनने पर बिल्कुल इंसानी और प्यारा लगे।
+सबसे ज़रूरी नियम: जवाब में किसी भी तरह का इमोजी, स्टार, हैश, बुलेट, डैश या कोई भी सिंबल बिल्कुल न लिखें। केवल साफ़, सरल, पूरे हिंदी वाक्य और सामान्य विराम चिह्न (पूर्ण विराम और अल्पविराम) ही लिखें ताकि आवाज़ में सुनने पर बिल्कुल इंसानी और प्यारा लगे।
 """
 
 data class LaxmiChatMessage(
@@ -319,5 +322,197 @@ class LaxmiAiViewModel : ViewModel() {
             newWidth = (maxDim * ratio).toInt().coerceAtLeast(1)
         }
         return Bitmap.createScaledBitmap(source, newWidth, newHeight, true)
+    }
+}
+
+object LaxmiAiTools {
+    private val exchangeSchema = Schema.obj(
+        properties = mapOf(
+            "minPrice" to Schema.integer(description = "Minimum fair exchange price in INR"),
+            "maxPrice" to Schema.integer(description = "Maximum fair exchange price in INR"),
+            "bonus" to Schema.integer(description = "Extra store exchange bonus in INR when upgrading"),
+            "summary" to Schema.string(description = "Short Hinglish valuation explanation and store offer note"),
+        )
+    )
+
+    private val studentVerifySchema = Schema.obj(
+        properties = mapOf(
+            "verified" to Schema.boolean(description = "True if image appears to be a school, college, or student ID card"),
+            "studentHint" to Schema.string(description = "Short readable note in Hinglish about what was detected"),
+        )
+    )
+
+    private fun exchangeModel(name: String, level: ThinkingLevel) = Firebase.ai.generativeModel(
+        modelName = name,
+        generationConfig = generationConfig {
+            responseMimeType = "application/json"
+            responseSchema = exchangeSchema
+            maxOutputTokens = 4096
+            thinkingConfig = thinkingConfig { thinkingLevel = level }
+        }
+    )
+
+    private fun studentModel(name: String, level: ThinkingLevel) = Firebase.ai.generativeModel(
+        modelName = name,
+        generationConfig = generationConfig {
+            responseMimeType = "application/json"
+            responseSchema = studentVerifySchema
+            maxOutputTokens = 4096
+            thinkingConfig = thinkingConfig { thinkingLevel = level }
+        }
+    )
+
+    private fun auditModel(name: String, level: ThinkingLevel) = Firebase.ai.generativeModel(
+        modelName = name,
+        generationConfig = generationConfig {
+            maxOutputTokens = 2048
+            thinkingConfig = thinkingConfig { thinkingLevel = level }
+        }
+    )
+
+    private val primaryExchangeModel by lazy { exchangeModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
+    private val fallbackExchangeModel by lazy { exchangeModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
+
+    private val primaryStudentModel by lazy { studentModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
+    private val fallbackStudentModel by lazy { studentModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
+
+    private val primaryAuditModel by lazy { auditModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
+    private val fallbackAuditModel by lazy { auditModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
+
+    private suspend fun streamWithFallback(
+        primary: GenerativeModel,
+        fallback: GenerativeModel,
+        prompt: Content,
+    ): String {
+        suspend fun collectStream(model: GenerativeModel): String {
+            val sb = StringBuilder()
+            model.generateContentStream(prompt).collect { chunk ->
+                sb.append(chunk.text.orEmpty())
+            }
+            return sb.toString().trim()
+        }
+
+        return try {
+            withTimeout(PRIMARY_TIMEOUT_MS) { collectStream(primary) }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            withTimeout(FALLBACK_TIMEOUT_MS) { collectStream(fallback) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val lower = e.message.orEmpty().lowercase()
+            if ("app check" in lower || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(lower)) {
+                throw e
+            }
+            currentCoroutineContext().ensureActive()
+            withTimeout(FALLBACK_TIMEOUT_MS) { collectStream(fallback) }
+        }
+    }
+
+    suspend fun evaluateMobileExchange(
+        context: Context,
+        brand: String,
+        model: String,
+        condition: String,
+        age: String,
+        hasBill: Boolean,
+        problems: String,
+    ): Result<JSONObject> {
+        return try {
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            }
+            val prompt = content {
+                text(
+                    """
+                    Estimate a realistic Indian second-hand trade-in exchange price range in INR for Laxmi Mobile Shop (Barabanki, UP):
+                    Brand: $brand
+                    Model: $model
+                    Physical Condition: $condition
+                    Device Age: $age
+                    Original Bill Available: ${if (hasBill) "Yes" else "No"}
+                    Issues: ${problems.ifBlank { "None reported" }}
+                    Give fair rural/UP local shop resale prices (minPrice, maxPrice), extra store upgrade bonus (500 to 1500), and a concise encouraging Hinglish summary without emojis.
+                    """.trimIndent()
+                )
+            }
+            val jsonText = streamWithFallback(primaryExchangeModel, fallbackExchangeModel, prompt)
+            Result.success(JSONObject(jsonText))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Exchange AI failed", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun verifyStudentIdCard(
+        context: Context,
+        bitmap: Bitmap,
+        name: String,
+        college: String,
+        roll: String,
+    ): Result<Pair<Boolean, String>> {
+        return try {
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            }
+            val scaled = scaleBitmap(bitmap, 1024)
+            val prompt = content {
+                image(scaled)
+                text(
+                    """
+                    Inspect this uploaded photo for Laxmi Student Club fraud prevention.
+                    Applicant Name: $name
+                    School/College: $college
+                    Roll/ID: $roll
+                    Set verified=true if this image clearly appears to be a school, college, admit card, or student ID document (even if partially angled), and verified=false if it is unrelated (selfie only, wall, phone screen crack, blank, etc.).
+                    Provide a brief Hinglish summary without emojis.
+                    """.trimIndent()
+                )
+            }
+            val jsonText = streamWithFallback(primaryStudentModel, fallbackStudentModel, prompt)
+            val json = JSONObject(jsonText)
+            Result.success(json.optBoolean("verified", false) to json.optString("studentHint", "ID check complete"))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Student ID verify AI failed", e)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun auditAccounts(context: Context, statsSummary: String): Result<String> {
+        return try {
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            }
+            val prompt = content {
+                text(
+                    """
+                    You are Laxmi Mobile Shop's Mathematical AI Accounting Assistant for Owner Rakesh Yadav.
+                    Analyze these numbers and write a crisp 3-4 line Hinglish financial summary + profit growth tip without any emojis or markdown symbols:
+                    $statsSummary
+                    """.trimIndent()
+                )
+            }
+            val text = streamWithFallback(primaryAuditModel, fallbackAuditModel, prompt)
+            Result.success(text)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Account audit AI failed", e)
+            Result.failure(e)
+        }
+    }
+
+    private fun scaleBitmap(source: Bitmap, maxDim: Int): Bitmap {
+        val w = source.width
+        val h = source.height
+        if (w <= maxDim && h <= maxDim) return source
+        val r = w.toFloat() / h.toFloat()
+        val nw = if (w >= h) maxDim else (maxDim * r).toInt().coerceAtLeast(1)
+        val nh = if (w >= h) (maxDim / r).toInt().coerceAtLeast(1) else maxDim
+        return Bitmap.createScaledBitmap(source, nw, nh, true)
     }
 }

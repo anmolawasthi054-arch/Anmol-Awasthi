@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
             LaxmiMobileShopTheme {
                 var savedMobile by remember { mutableStateOf(prefs.getString("user_mobile", "").orEmpty()) }
                 var savedName by remember { mutableStateOf(prefs.getString("user_name", "Customer").orEmpty()) }
+                var savedIsStudent by remember { mutableStateOf(prefs.getBoolean("is_student", true)) }
                 var route by remember { mutableStateOf(AppRoute.SPLASH) }
                 var aiAutoMic by remember { mutableStateOf(false) }
                 var aiAutoScanner by remember { mutableStateOf(false) }
@@ -52,7 +53,8 @@ class MainActivity : ComponentActivity() {
                         AppRoute.SPLASH -> {
                             LaxmiSplashScreen(
                                 onContinueClick = {
-                                    route = if (savedMobile.length == 10) {
+                                    val otpEnabled = prefs.getBoolean("otp_enabled", true)
+                                    route = if (savedMobile.length == 10 || !otpEnabled) {
                                         AppRoute.WEB_APP
                                     } else {
                                         AppRoute.OTP_LOGIN
@@ -71,6 +73,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                     savedMobile = mobile
                                     savedName = name
+                                    savedIsStudent = isStudent
                                     route = AppRoute.WEB_APP
                                 }
                             )
@@ -80,6 +83,7 @@ class MainActivity : ComponentActivity() {
                             LaxmiWebViewScreen(
                                 userMobile = savedMobile,
                                 userName = savedName,
+                                isStudent = savedIsStudent,
                                 onLogout = {
                                     prefs.edit {
                                         remove("user_mobile")
@@ -88,6 +92,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                     savedMobile = ""
                                     savedName = "Customer"
+                                    savedIsStudent = true
                                     route = AppRoute.OTP_LOGIN
                                 },
                                 onOpenAiAgent = { launchMic, launchScan ->

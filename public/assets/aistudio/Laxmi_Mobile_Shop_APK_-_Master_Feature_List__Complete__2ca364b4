@@ -1,0 +1,130 @@
+﻿LAXMI MOBILE SHOP APK — Master Feature List (Complete)
+Digital Store for a Smart India — Complete Technical & Functional Specification Document
+1. Electronics and Repairing Store (With Mobile Exchange Highlight)
+* Electronics Store Design:
+   * Electronics store ka interface ultra-modern aur high-impact look ke sath build hoga.
+   * Deep dark-green aur subtle card styling use hogi.
+   * "Shop By Category" module direct access dega: Audio, Smartwatches, Phones, Accessories, Gaming gadgets aur connected devices ko.
+   * Reference layout ke anusaar smooth horizontal carousels aur card grid implement honge.
+* Repairing Store (Brand & Model Selection):
+   * Landing page par saare functional smartphone brand options grid format mein milenge: Apple, Asus, BlackBerry, Coolpad, Gionee, Google, HMD, Honor, HTC, Huawei, Infinix aur market ke baaki active brands.
+   * Model selection ke turant baad spare parts ki comprehensive inventory list open hogi jisme retail/repair prices listed rahenge:
+      * Display Combo Folder
+      * Front Glass Only
+      * Back Cover Panel
+      * Camera Lens
+      * Volume Button Outer
+      * Battery
+      * Front Camera
+      * Power Button Flex Cable
+      * Back Camera
+      * Ringer
+      * Sim Tray Holder
+      * Charging Connector Flex PCB Board
+      * LCD Flex Cable
+      * Main Board Flex
+      * Har chhota-mota cover, frame, panel aur related micro-components.
+* Auto-AI Confirmation Routing:
+   * Jaise hi grahak apna order ya repair spare select karke booking confirm karega, AI automation turant trigger hogi.
+   * Customer details, product model, spare item ka photo aur repair requirements bina delay repairing engineer/technician ke system par forward ho jayenge.
+* Special Highlight — Mobile Exchange Box:
+   * Store ke main dashboard par prominent "Mobile Exchange" interactive module rahega.
+   * Customer purane phone ka brand, exact model number, current physical condition, device age (kitna purana hai), original invoice availability (bill hai ya nahi), aur exact technical/hardware problems enter karega.
+   * Built-in AI module current market resale trends aur user input data ko scan/recover karega.
+   * Instant dynamic fair-market value evaluate karke anumanit exchange price display karega aur new smartphone purchase par milne wale store exclusive offers prompt karega.
+2. Student Ke Liye (Laxmi Student Club — App Growth Base)
+* Attractive Student Page & Offers:
+   * Laxmi Student Club platform ka key organic growth driver banega.
+   * Highly interactive visual presentation ke sath exclusive discounts, repair coupons, accessory offers aur cashback promotions show honge.
+* Fraud Prevention & AI ID Verification:
+   * Fake claims aur platform misuse rokne ke liye mandatory student identity verification flow hoga.
+   * College/School ID card photo upload hote hi AI image scanning model details inspect aur verify karega.
+* Auto-Save & Routing:
+   * Booking confirmation step par student identity details, verified photo, booking summary aur student discount logs real-time Google Sheet backend mein insert honge.
+   * Same notification technician counter par flag hogi aur Owner Dashboard ke dedicated "Student" folder mein lifetime record ke liye archive ho jayegi.
+3. Repairing Booking Photo Upload System
+* Problem Capture System:
+   * Grahak device display, scratch, liquid damage ya inner hardware error ki actual photo direct mobile camera ya gallery se upload kar sakega.
+* Instant WhatsApp Integration:
+   * Booking push hote hi high-resolution problem image customer contact details aur fault notes ke sath registered WhatsApp business channel ke zariye repairing department ke counter par transmit ho jayegi.
+4. AI Assistant (Smart Sales & Benefits Pitch)
+* Smart Conversational Style:
+   * Interactive sales agent ki tarah AI grahak ko guide karega ki Laxmi Mobile Shop se judne ke kya unique benefits hain.
+   * Dukaan ka digital model, transparent pricing structure, genuine spare guarantees, local warranty support, fast turnaround time aur traditional local dukaano ya e-commerce websites se behtar service difference pitch karega.
+* Natural Voice (No Symbols/Icons):
+   * Speech engine clean natural human tone generate karega.
+   * System voice synthesis me kisi bhi asterisk, bullet, emoji ya structural punctuation code ko pronounce nahi karega, balki fluid Hinglish conversation bolega.
+* Auto-Sync with Offers & Features:
+   * Engine central database se dynamically bind rahega taaki har active student discount, festival code ya newly arrived gadget catalog conversation flow me bina delay auto-pitch ho sake.
+5. Videos aur Social Media Content & Accounts
+* Engaging Hub:
+   * App me aate hi video auto-preview container attention grab karega jisme intuitive, frictionless gestures honge.
+* Active Social Links:
+   * Direct deep-link routing enabled hogi: Instagram, Facebook, WhatsApp channel, YouTube aur direct physical navigation ke liye Google Maps card.
+   * Saare handles aur redirection endpoints Owner Dashboard se bina app rebuild kiye toggle aur modify kiye ja sakte hain.
+* Trust-Building Videos:
+   * Real repair footage, micro-soldering proof, unboxing videos aur AI-driven visual walk-throughs stream honge jisse dukaan par complete customer trust build ho.
+6. My Profile (Live Status & Auto-Close Twist)
+* Live Status Tracking:
+   * Customer screen par real-time progress phases dikhai denge (Received > Inspection > Parts Allocation > In Repair > Quality Testing > Ready For Pickup).
+   * Central engine se sync status display hoga; background me technician updates auto-reflect honge.
+* Auto-Close Pickup Twist:
+   * Customer jaise hi repair counter se device collect karega, QR validation ya handoff confirmation hote hi AI engine ticket status ko exact time-stamp ke sath automatically close karke archive kar dega.
+7. Owner Dashboard (24x7 Control Panel & Branded Digital Card)
+* Full Control Panel:
+   * Real-time master access panel jo 24/7 run karega. Products, price tags, model folders, discount rules aur marketing banners yahin se push honge.
+* Complete Customer Ledger:
+   * Grahak profile details, timestamped order history, actual counter collection amount, pending credits aur student identity records ek unified console me manage honge.
+* Completed -> Branded AI Digital Card + QR + Scratch Offer:
+   * Owner jaise hi booking status ko "Completed" mark karega, system customer ke registered WhatsApp/phone par AI-crafted dynamic digital voucher issue karega.
+   * Digital card par "Laxmi Mobile Shop" official watermark, unique repair ID aur dynamic QR code print hoga (jo scan karte hi live owner backend record show karega).
+   * Card me interactive digital "Scratch" card inbuilt hoga jisme customized repurchase discount unlock hoga taaki grahak store par repeat return kare.
+* Mathematical AI Accounting Tool:
+   * Dashboard me built-in financial reconciliation AI engine chalega.
+   * Repair counters aur sales checkout ke total payments ka auto-tally karega: daily footfall count, customer name, executed job type aur billing amount.
+   * Daily, weekly aur monthly profit-loss summary generate karega bina manual accounting errors ke.
+8. Front Page (Real OTP + Welcome Sound + Shop Photo)
+* Real OTP Verification:
+   * Front gatekeeper verification SMS gateway-driven real-time single-use OTP flow par authenticate hoga.
+* Welcome Sound:
+   * Verification passing stage aur app entry animation trigger hote hi crisp audio cue run hoga: "Welcome to Laxmi Mobile Shop" ya "Laxmi Mobile Shop mein aapka swagat hai".
+* Shop Branding & Photo:
+   * Reference design styling based splash banner display hoga: Blue glowing Laxmi Mobile Shop insignia, dynamic helpline desk details, core brand tagline "Repair • Book • Save • Visit" aur positioning subtitle "Digital Store for a Smart India".
+9. All Page Changes (Dummy Design, Background Video & Full-Screen Android Fit)
+* Dummy Photos & Slide Design:
+   * Blank catalog states handle karne ke liye professional dummy cards, placeholder prices aur category banners dynamic slides ke format me screen par ready milenge.
+* Background AI Repairing Video:
+   * Application views ke background canvas me ultra-light low-opacity slow-motion repairing workflow visual stream hoga bina background audio impact ke.
+* Responsive Android Full-Screen Layout:
+   * Adaptive responsive frame har standard Android density (HD, FHD, QHD, punch-hole display ratio) ke according perfectly stretch aur fit hoga.
+10. App Ka Final External Connect System (Google Sheets Database)
+* Google Sheets Backend & Auto-Sync (LAXMI MOBILE SHOP – DATABASE):
+   * Platform ka backbone multi-tab Google Sheet data store se live connect rahega jisme dedicated synchronized structures honge:
+
+
+Sheet Name
+	Data Description & Sync Fields
+	Bookings
+	Booking ID, Customer Name, Phone, Brand, Model, Selected Repair Spare, Total Price, Status, Timestamp
+	Users
+	User Unique ID, Phone Number, Registration Date, Device Info, Last Active Log
+	AI_Checks / AI_Assistant_Logs
+	Assistant Interaction ID, Query Log, Recommended Products, Conversion Flags
+	Products
+	Brand, Model, Category, Component Name, Part Photo URL, Retail Price, Inventory Count
+	Offers
+	Campaign Name, Coupon Code, Discount %, Student Eligibility Rule, Valid Till
+	Repair Jobs
+	Job Ticket ID, Technician Name, Part Replaced, Intake Condition, Diagnostic Notes, Final Cost
+	Videos / Videos_Gallery
+	Video Title, Video Source URL, Category Tag, Display Priority Rank, Active Status
+	Customers
+	Customer Ledger, Total Lifetime Spend, Visit Count, Loyalty Scratch Balance
+	Settings
+	App Maintenance Toggle, Social Links (Instagram, WhatsApp, Maps), Welcome Audio Toggles
+	Merged_Master
+	Real-time consolidated sync engine combining Booking, User, Revenue and Audit Trails
+	
+
+* Final Dashboard Sync:
+   * App console aur front-facing actions ka har event bina kisi manual intervention ke "Laxmi Mobile Shop APK" Google Sheet engine me automatically persist aur lock ho jayega.

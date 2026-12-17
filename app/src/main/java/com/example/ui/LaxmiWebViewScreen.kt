@@ -5,9 +5,12 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.speech.tts.TextToSpeech
+import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JsResult
@@ -68,6 +71,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,6 +89,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
 import com.example.AppConfig
 import com.example.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Locale
 
 private sealed interface JsDialogState {
     data class Alert(val message: String, val result: JsResult) : JsDialogState
@@ -96,12 +107,27 @@ private sealed interface JsDialogState {
 fun LaxmiWebViewScreen(
     userMobile: String = "",
     userName: String = "Customer",
+    isStudent: Boolean = true,
     onLogout: (() -> Unit)? = null,
     onOpenAiAgent: ((launchMic: Boolean, launchScanner: Boolean) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var ttsReady by remember { mutableStateOf(false) }
+
+    val tts = remember(context) {
+        var engine: TextToSpeech? = null
+        engine = TextToSpeech(context) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val res = engine?.setLanguage(Locale("hi", "IN"))
+                ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+                engine?.setSpeechRate(0.95f)
+            }
+        }
+        engine
+    }
     var progress by remember { mutableIntStateOf(0) }
     var isInitialLoading by remember { mutableStateOf(true) }
     var hasError by remember { mutableStateOf(false) }
@@ -137,6 +163,8 @@ fun LaxmiWebViewScreen(
         onDispose {
             filePathCallback?.onReceiveValue(emptyArray())
             filePathCallback = null
+            tts.stop()
+            tts.shutdown()
             webViewRef?.destroy()
             webViewRef = null
         }
@@ -163,7 +191,7 @@ fun LaxmiWebViewScreen(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
                             )
-                            setBackgroundColor(android.graphics.Color.parseColor("#070C18"))
+                            setBackgroundColor(android.graphics.Color.parseColor("#041512"))
 
                             val currentWebView = this
                             CookieManager.getInstance().apply {
@@ -189,6 +217,14 @@ fun LaxmiWebViewScreen(
 
                             addJavascriptInterface(
                                 LaxmiNativeBridge(
+                                    context = ctx,
+                                    scope = scope,
+                                    webView = currentWebView,
+                                    onSpeak = { message ->
+                                        if (ttsReady) {
+                                            tts.speak(message, TextToSpeech.QUEUE_FLUSH, null, "laxmi_bridge_tts")
+                                        }
+                                    },
                                     onLogoutRequested = {
                                         onLogout?.let { cb -> currentWebView.post { cb() } }
                                     },
@@ -229,9 +265,9 @@ fun LaxmiWebViewScreen(
                                                 (document.head || document.documentElement).appendChild(style);
                                               }
                                               if ($safeMob.length === 10) {
-                                                localStorage.setItem('lms_user', JSON.stringify({ mob: $safeMob, name: $safeName }));
+                                                localStorage.setItem('lms_user', JSON.stringify({ mob: $safeMob, name: $safeName, isStudent: $isStudent }));
                                                 if (typeof applySession === 'function') {
-                                                  applySession($safeMob, $safeName);
+                                                  applySession($safeMob, $safeName, $isStudent);
                                                 }
                                               }
                                               var sp = document.getElementById('splashScreen');
@@ -742,6 +778,10 @@ private fun openExternalIntent(context: Context, uri: Uri) {
 }
 
 private class LaxmiNativeBridge(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val webView: WebView,
+    private val onSpeak: (String) -> Unit,
     private val onLogoutRequested: () -> Unit,
     private val onOpenAiRequested: (launchMic: Boolean, launchScanner: Boolean) -> Unit,
 ) {
@@ -763,6 +803,159 @@ private class LaxmiNativeBridge(
     @android.webkit.JavascriptInterface
     fun openScanner() {
         onOpenAiRequested(false, true)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun speakWelcome(message: String) {
+        webView.post { onSpeak(message) }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun evaluateExchange(
+        brand: String,
+        model: String,
+        condition: String,
+        age: String,
+        hasBill: Boolean,
+        problems: String,
+    ) {
+        scope.launch {
+            val result = LaxmiAiTools.evaluateMobileExchange(
+                context = context,
+                brand = brand,
+                model = model,
+                condition = condition,
+                age = age,
+                hasBill = hasBill,
+                problems = problems,
+            )
+            val payload = result.fold(
+                onSuccess = { json -> json.apply { put("ok", true) }.toString() },
+                onFailure = { err ->
+                    JSONObject().apply {
+                        put("ok", false)
+                        put("error", err.localizedMessage ?: "AI exchange error")
+                    }.toString()
+                }
+            )
+            val quoted = JSONObject.quote(payload)
+            webView.post {
+                webView.evaluateJavascript(
+                    "window.onNativeExchangeResult && window.onNativeExchangeResult($quoted);",
+                    null
+                )
+            }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun verifyStudentId(dataUrl: String, name: String, college: String, roll: String) {
+        scope.launch {
+            val bmp = decodeDataUrlBitmap(dataUrl)
+            if (bmp == null) {
+                val errMsg = JSONObject.quote("Photo read nahi ho payi, kripya clear Student ID photo chunein.")
+                webView.post {
+                    webView.evaluateJavascript(
+                        "window.onNativeStudentVerifyResult && window.onNativeStudentVerifyResult(false, $errMsg);",
+                        null
+                    )
+                }
+                return@launch
+            }
+            val result = LaxmiAiTools.verifyStudentIdCard(context, bmp, name, college, roll)
+            val (verified, summary) = result.getOrElse {
+                false to (it.localizedMessage ?: "AI verification complete")
+            }
+            val quotedSummary = JSONObject.quote(summary)
+            webView.post {
+                webView.evaluateJavascript(
+                    "window.onNativeStudentVerifyResult && window.onNativeStudentVerifyResult($verified, $quotedSummary);",
+                    null
+                )
+            }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun auditAccounts(statsSummary: String) {
+        scope.launch {
+            val result = LaxmiAiTools.auditAccounts(context, statsSummary)
+            val text = result.getOrElse {
+                it.localizedMessage ?: "Abhi AI audit connect nahi ho paya."
+            }
+            val quoted = JSONObject.quote(text)
+            webView.post {
+                webView.evaluateJavascript(
+                    "window.onNativeAccountAuditResult && window.onNativeAccountAuditResult($quoted);",
+                    null
+                )
+            }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun getOtpSettings(): String {
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        return JSONObject().apply {
+            put("enabled", prefs.getBoolean("otp_enabled", true))
+            put("mode", prefs.getString("otp_mode", "preview") ?: "preview")
+            put("webhookUrl", prefs.getString("otp_webhook_url", "") ?: "")
+            put("masterOtp", prefs.getString("otp_master_code", "") ?: "")
+            put("resendSeconds", prefs.getInt("otp_resend_sec", 30))
+        }.toString()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun saveOtpSettings(
+        enabled: Boolean,
+        mode: String,
+        webhookUrl: String,
+        masterOtp: String,
+        resendSeconds: Int,
+    ) {
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean("otp_enabled", enabled)
+            .putString("otp_mode", mode.ifBlank { "preview" })
+            .putString("otp_webhook_url", webhookUrl.trim())
+            .putString("otp_master_code", masterOtp.filter(Char::isDigit).take(6))
+            .putInt("otp_resend_sec", resendSeconds.coerceIn(10, 120))
+            .apply()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun syncToAppsScript(webAppUrl: String, payloadJson: String) {
+        val targetUrl = webAppUrl.trim().ifEmpty { AppConfig.WEB_APP_URL }
+        if (!targetUrl.startsWith("https://")) return
+        scope.launch(Dispatchers.IO) {
+            try {
+                val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                }
+                conn.outputStream.use { os ->
+                    os.write(payloadJson.toByteArray(Charsets.UTF_8))
+                }
+                conn.responseCode
+                conn.disconnect()
+            } catch (_: Exception) {
+                // Local persistence remains primary; remote sync is best-effort.
+            }
+        }
+    }
+
+    private fun decodeDataUrlBitmap(dataUrl: String): Bitmap? {
+        return try {
+            val commaIdx = dataUrl.indexOf(',')
+            val pureB64 = if (commaIdx >= 0) dataUrl.substring(commaIdx + 1) else dataUrl
+            val bytes = Base64.decode(pureB64, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        } catch (_: Exception) {
+            null
+        }
     }
 }
 
