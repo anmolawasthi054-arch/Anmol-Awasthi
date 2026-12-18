@@ -1190,8 +1190,8 @@ private class LaxmiNativeBridge(
                 onFailure = { err ->
                     val raw = err.localizedMessage.orEmpty().lowercase()
                     val msg = when {
-                        "gemini_api_key" in raw || "api key" in raw ->
-                            "AI एक्सचेंज रेट के लिए Secrets पैनल में GEMINI_API_KEY सेट करें — नीचे अनुमानित दुकान रेट देखें।"
+                        "app check" in raw || "attestation" in raw || "403" in raw ->
+                            "AI सुरक्षा जांच पूरी नहीं हुई — नीचे अनुमानित दुकान रेट देखें।"
                         else -> "अभी AI सर्वर व्यस्त है — नीचे अनुमानित दुकान रेट देखें।"
                     }
                     JSONObject().apply {
@@ -1252,8 +1252,8 @@ private class LaxmiNativeBridge(
             val text = result.getOrElse { err ->
                 val raw = err.localizedMessage.orEmpty().lowercase()
                 when {
-                    "gemini_api_key" in raw || "api key" in raw ->
-                        "AI हिसाब देखने के लिए कृपया AI Studio के Secrets पैनल में GEMINI_API_KEY जोड़कर नया APK बिल्ड करें।"
+                    "app check" in raw || "attestation" in raw || "403" in raw ->
+                        "AI सुरक्षा जांच पूरी नहीं हो पाई। Play Store से ऐप अपडेट करें या कुछ समय बाद पुनः प्रयास करें।"
                     "network" in raw || "timeout" in raw || "resolve host" in raw ->
                         "इंटरनेट कनेक्शन धीमा या बंद है। मोबाइल डेटा चालू करके फिर प्रयास करें।"
                     else ->
@@ -1583,9 +1583,9 @@ private class LaxmiNativeBridge(
     @android.webkit.JavascriptInterface
     fun getShopShareUrl(): String {
         val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
-        val defaultUrl = AppConfig.WEB_APP_URL
+        val defaultUrl = AppConfig.PUBLIC_APP_URL
         val saved = prefs.getString("shop_share_url", defaultUrl).orEmpty().trim()
-        return if (saved.startsWith("http") && !saved.contains("ais-pre-")) saved else defaultUrl
+        return if (saved.startsWith("http") && !saved.contains("ais-pre-") && saved != AppConfig.WEB_APP_URL) saved else defaultUrl
     }
 
     @android.webkit.JavascriptInterface

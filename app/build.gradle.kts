@@ -19,15 +19,6 @@ android {
     versionCode = 5
     versionName = "2.0"
 
-    val envGeminiKey = providers.environmentVariable("GEMINI_API_KEY")
-      .orElse(providers.gradleProperty("GEMINI_API_KEY"))
-      .orElse("")
-      .get()
-      .trim()
-      .replace("\\", "\\\\")
-      .replace("\"", "\\\"")
-    buildConfigField("String", "ENV_GEMINI_API_KEY", "\"$envGeminiKey\"")
-
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -85,6 +76,7 @@ secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
+  ignoreList.add("GEMINI_API_KEY")
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }

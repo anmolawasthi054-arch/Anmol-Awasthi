@@ -627,7 +627,7 @@ window.lmsInitScratchCanvas = function(bid, alreadyScratched, reward) {
 };
 
 // ===== REAL SCANNABLE SHOP APP QR POSTER (ZXing Powered) =====
-window.LMS_DEFAULT_APP_URL = 'https://script.google.com/macros/s/AKfycbzAeW89wSI-43PQFNe4t4DDeVZIG_To0jQipE2RMzjOBBLv1ZsHgrFDr1t2Gotln3XJ/exec';
+window.LMS_DEFAULT_APP_URL = 'https://anmolawasthi054-arch.github.io/Anmol-Awasthi/';
 
 window.lmsGetActiveShopAppUrl = function() {
   if (window.LaxmiNative && typeof window.LaxmiNative.getShopShareUrl === 'function') {

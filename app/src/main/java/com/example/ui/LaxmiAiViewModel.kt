@@ -2,12 +2,9 @@ package com.example.ui
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.util.Base64
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.BuildConfig
-import com.example.getActiveAppCheckMode
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.GenerativeModel
@@ -22,7 +19,6 @@ import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -30,26 +26,28 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 private const val TAG = "LaxmiAiViewModel"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
 private const val FALLBACK_TIMEOUT_MS = 35_000L
 private const val MAX_IMAGE_DIM = 1024
-private const val GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-private const val KEY_PLACEHOLDER = "GEMINI_API_KEY_DEFAULT_VALUE"
 
+private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
 private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
+    "unavailable",
+    "overloaded",
+    "high demand",
+    "resource exhausted",
+    "resource_exhausted",
+    "quota",
+    "rate limit",
+    "too many requests",
+    "deadline exceeded",
+)
 
 private const val SYSTEM_INSTRUCTION_HI = """
 आप लक्ष्मी मोबाइल शॉप (लोधेश्वर धाम महादेवा, बाराबंकी, भरोसेमंद टेक्नीशियन राकेश यादव जी, फोन और व्हाट्सऐप नंबर 7607278574) के सबसे मिलनसार, उत्साही और भरोसेमंद AI सहायक हैं।
@@ -74,156 +72,19 @@ data class LaxmiChatMessage(
     val isError: Boolean = false,
 )
 
-private class MissingGeminiKeyException : IllegalStateException("GEMINI_API_KEY is not configured.")
-
-private class GeminiRestException(val httpCode: Int, message: String) : Exception(message)
-
-internal object GeminiRestClient {
-    private val jsonMedia = "application/json; charset=utf-8".toMediaType()
-    private val httpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(35, TimeUnit.SECONDS)
-            .writeTimeout(25, TimeUnit.SECONDS)
-            .build()
+private fun isTransientAiFailure(e: Exception): Boolean {
+    if (e is RequestTimeoutException || e is QuotaExceededException) {
+        return true
     }
-
-    fun resolveApiKey(): String {
-        val candidates = listOf(
-            runCatching { BuildConfig.GEMINI_API_KEY }.getOrDefault(""),
-            runCatching { BuildConfig.ENV_GEMINI_API_KEY }.getOrDefault(""),
-        )
-        return candidates
-            .map { it.trim() }
-            .firstOrNull { it.isNotBlank() && it != KEY_PLACEHOLDER }
-            .orEmpty()
-    }
-
-    fun bitmapToBase64Jpeg(bitmap: Bitmap): String {
-        val out = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
-        return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
-    }
-
-    suspend fun generateWithFallback(
-        apiKey: String,
-        contents: JSONArray,
-        systemInstruction: String? = null,
-        maxOutputTokens: Int = 2048,
-        responseSchema: JSONObject? = null,
-    ): String {
-        val candidates = listOf(
-            Triple("gemini-4-hydrogen", "LOW", true),
-            Triple("gemini-3.5-flash-lite", "MINIMAL", true),
-            Triple("gemini-3.5-flash-lite", null, false),
-        )
-        var lastError: Exception? = null
-        for ((modelName, thinkingLevel, includeThinking) in candidates) {
-            currentCoroutineContext().ensureActive()
-            try {
-                val timeoutMs = if (modelName == "gemini-4-hydrogen") PRIMARY_TIMEOUT_MS else FALLBACK_TIMEOUT_MS
-                val text = withTimeout(timeoutMs) {
-                    callGenerateContent(
-                        apiKey = apiKey,
-                        modelName = modelName,
-                        contents = contents,
-                        systemInstruction = systemInstruction,
-                        thinkingLevel = if (includeThinking) thinkingLevel else null,
-                        maxOutputTokens = maxOutputTokens,
-                        responseSchema = responseSchema,
-                    )
-                }
-                if (text.isNotBlank()) return text
-            } catch (e: CancellationException) {
-                if (e is TimeoutCancellationException) {
-                    currentCoroutineContext().ensureActive()
-                    lastError = e
-                    Log.w(TAG, "Gemini REST model $modelName timed out; trying fallback")
-                    continue
-                }
-                throw e
-            } catch (e: GeminiRestException) {
-                lastError = e
-                // Only abort early on invalid API key (401 / invalid key 400); otherwise try fallback model
-                val msgLower = e.message.orEmpty().lowercase()
-                if (e.httpCode == 401 || ("api key not valid" in msgLower) || ("api_key_invalid" in msgLower)) {
-                    throw e
-                }
-                Log.w(TAG, "Gemini REST model $modelName failed (${e.httpCode}): ${e.message}; trying next")
-            } catch (e: Exception) {
-                lastError = e
-                Log.w(TAG, "Gemini REST model $modelName error: ${e.message}; trying next")
-            }
+    if (e is ServerException) {
+        val message = e.message.orEmpty().lowercase()
+        if ("app check" in message || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message)) {
+            return false
         }
-        throw lastError ?: IllegalStateException("Gemini API returned empty response.")
+        return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(message) ||
+            TRANSIENT_SERVER_ERROR_PHRASES.any { phrase -> phrase in message }
     }
-
-    private suspend fun callGenerateContent(
-        apiKey: String,
-        modelName: String,
-        contents: JSONArray,
-        systemInstruction: String?,
-        thinkingLevel: String?,
-        maxOutputTokens: Int,
-        responseSchema: JSONObject?,
-    ): String = withContext(Dispatchers.IO) {
-        val bodyJson = JSONObject().apply {
-            if (!systemInstruction.isNullOrBlank()) {
-                put(
-                    "systemInstruction",
-                    JSONObject().put(
-                        "parts",
-                        JSONArray().put(JSONObject().put("text", systemInstruction))
-                    )
-                )
-            }
-            put("contents", contents)
-            put("generationConfig", JSONObject().apply {
-                put("maxOutputTokens", maxOutputTokens)
-                if (responseSchema != null) {
-                    put("responseMimeType", "application/json")
-                    put("responseSchema", responseSchema)
-                }
-                if (!thinkingLevel.isNullOrBlank()) {
-                    put("thinkingConfig", JSONObject().put("thinkingLevel", thinkingLevel))
-                }
-            })
-        }
-
-        val req = Request.Builder()
-            .url("$GEMINI_API_BASE/$modelName:generateContent")
-            .addHeader("x-goog-api-key", apiKey)
-            .addHeader("Content-Type", "application/json; charset=utf-8")
-            .post(bodyJson.toString().toRequestBody(jsonMedia))
-            .build()
-
-        httpClient.newCall(req).execute().use { resp ->
-            val rawBody = resp.body?.string().orEmpty()
-            if (!resp.isSuccessful) {
-                val parsedMsg = runCatching {
-                    JSONObject(rawBody).optJSONObject("error")?.optString("message")
-                }.getOrNull().orEmpty().ifBlank { rawBody.take(180) }
-                throw GeminiRestException(resp.code, "HTTP ${resp.code}: $parsedMsg")
-            }
-
-            val root = JSONObject(rawBody)
-            val candidatesArr = root.optJSONArray("candidates") ?: return@use ""
-            if (candidatesArr.length() == 0) return@use ""
-            val parts = candidatesArr.optJSONObject(0)
-                ?.optJSONObject("content")
-                ?.optJSONArray("parts")
-                ?: return@use ""
-
-            val sb = StringBuilder()
-            for (i in 0 until parts.length()) {
-                val p = parts.optJSONObject(i) ?: continue
-                if (p.optBoolean("thought", false)) continue
-                val txt = p.optString("text", "")
-                if (txt.isNotEmpty()) sb.append(txt)
-            }
-            sb.toString().trim()
-        }
-    }
+    return false
 }
 
 class LaxmiAiViewModel : ViewModel() {
@@ -239,6 +100,7 @@ class LaxmiAiViewModel : ViewModel() {
         )
 
     private val primaryModel by lazy {
+        // gemini-4-hydrogen defaults to HIGH and rejects MINIMAL with HTTP 400; LOW keeps latency fast.
         createModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
     }
 
@@ -247,7 +109,6 @@ class LaxmiAiViewModel : ViewModel() {
     }
 
     private val firebaseHistory = mutableListOf<Content>()
-    private val restHistory = mutableListOf<Pair<String, String>>()
 
     private val _messages = MutableStateFlow(
         listOf(
@@ -284,30 +145,18 @@ class LaxmiAiViewModel : ViewModel() {
         if ((cleaned.isEmpty() && attachedPhoto == null) || _isLoading.value) return
 
         val scaledPhoto = attachedPhoto?.let { scaleDownBitmap(it, MAX_IMAGE_DIM) }
-        val displayPrompt = cleaned.ifEmpty { "कृपया इस फ़ोन की फ़ोटो देखकर बताएं कि क्या खराबी है और क्या करना चाहिए।" }
+        val displayPrompt = cleaned.ifEmpty {
+            "कृपया इस फ़ोन की फ़ोटो देखकर बताएं कि क्या खराबी है और क्या करना चाहिए।"
+        }
 
-        val userMsg = LaxmiChatMessage(
+        _messages.value = _messages.value + LaxmiChatMessage(
             fromUser = true,
             text = displayPrompt,
             photo = scaledPhoto
         )
-        _messages.value = _messages.value + userMsg
         _isLoading.value = true
 
         val appContext = context.applicationContext ?: context
-        val apiKey = GeminiRestClient.resolveApiKey()
-        val isHarnessPreview = getActiveAppCheckMode(appContext).startsWith("debug_harness")
-
-        if (apiKey.isBlank() && !isHarnessPreview) {
-            _isLoading.value = false
-            _messages.value = _messages.value + LaxmiChatMessage(
-                fromUser = false,
-                text = "सीधे फ़ोन APK पर AI चलाने के लिए कृपया AI Studio के **Secrets** पैनल में `GEMINI_API_KEY` जोड़कर नया APK बिल्ड करें।",
-                isError = true
-            )
-            return
-        }
-
         val botMsgId = UUID.randomUUID().toString()
 
         fun upsertBotMessage(text: String) {
@@ -328,101 +177,70 @@ class LaxmiAiViewModel : ViewModel() {
         viewModelScope.launch {
             var streamedPartial = ""
             try {
-                val replyText = if (apiKey.isNotBlank()) {
-                    val contentsArr = JSONArray()
-                    restHistory.takeLast(12).forEach { (role, txt) ->
-                        contentsArr.put(
-                            JSONObject().apply {
-                                put("role", role)
-                                put("parts", JSONArray().put(JSONObject().put("text", txt)))
-                            }
-                        )
-                    }
-                    val currentParts = JSONArray()
-                    if (scaledPhoto != null) {
-                        val b64 = withContext(Dispatchers.Default) {
-                            GeminiRestClient.bitmapToBase64Jpeg(scaledPhoto)
-                        }
-                        currentParts.put(
-                            JSONObject().put(
-                                "inlineData",
-                                JSONObject().apply {
-                                    put("mimeType", "image/jpeg")
-                                    put("data", b64)
-                                }
-                            )
-                        )
-                    }
-                    currentParts.put(JSONObject().put("text", displayPrompt))
-                    contentsArr.put(
-                        JSONObject().apply {
-                            put("role", "user")
-                            put("parts", currentParts)
-                        }
-                    )
+                if (!ensureFirebaseReady(appContext)) {
+                    throw IllegalStateException("Firebase AI service is not initialized.")
+                }
+                val historySnapshot = firebaseHistory.toList()
+                val userContent = content("user") {
+                    if (scaledPhoto != null) image(scaledPhoto)
+                    text(displayPrompt)
+                }
 
-                    GeminiRestClient.generateWithFallback(
-                        apiKey = apiKey,
-                        contents = contentsArr,
-                        systemInstruction = SYSTEM_INSTRUCTION_HI,
-                        maxOutputTokens = 2048,
-                    )
-                } else {
-                    if (!ensureFirebaseReady(appContext)) {
-                        throw MissingGeminiKeyException()
-                    }
-                    val historySnapshot = firebaseHistory.toList()
-                    val userContent = content("user") {
-                        if (scaledPhoto != null) image(scaledPhoto)
-                        text(displayPrompt)
-                    }
-                    try {
-                        withTimeout(PRIMARY_TIMEOUT_MS) {
-                            val chat = primaryModel.startChat(history = historySnapshot)
-                            val accumulated = StringBuilder()
-                            chat.sendMessageStream(userContent).collect { chunk ->
-                                val delta = chunk.text
-                                if (!delta.isNullOrEmpty()) {
-                                    accumulated.append(delta)
-                                    streamedPartial = accumulated.toString()
-                                    upsertBotMessage(streamedPartial)
-                                }
+                val replyText = try {
+                    withTimeout(PRIMARY_TIMEOUT_MS) {
+                        val chat = primaryModel.startChat(history = historySnapshot)
+                        val accumulated = StringBuilder()
+                        chat.sendMessageStream(userContent).collect { chunk ->
+                            val delta = chunk.text
+                            if (!delta.isNullOrEmpty()) {
+                                accumulated.append(delta)
+                                streamedPartial = accumulated.toString()
+                                upsertBotMessage(streamedPartial)
                             }
-                            accumulated.toString().trim()
                         }
-                    } catch (e: CancellationException) {
-                        if (e is TimeoutCancellationException) {
-                            currentCoroutineContext().ensureActive()
-                            withTimeout(FALLBACK_TIMEOUT_MS) {
-                                fallbackModel.startChat(history = historySnapshot)
-                                    .sendMessage(userContent)
-                                    .text
-                                    .orEmpty()
-                                    .trim()
+                        accumulated.toString().trim()
+                    }
+                } catch (e: TimeoutCancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    Log.w(TAG, "Primary model timed out; falling back", e)
+                    withTimeout(FALLBACK_TIMEOUT_MS) {
+                        val chat = fallbackModel.startChat(history = historySnapshot)
+                        val accumulated = StringBuilder()
+                        chat.sendMessageStream(userContent).collect { chunk ->
+                            val delta = chunk.text
+                            if (!delta.isNullOrEmpty()) {
+                                accumulated.append(delta)
+                                streamedPartial = accumulated.toString()
+                                upsertBotMessage(streamedPartial)
                             }
-                        } else {
-                            throw e
                         }
-                    } catch (e: Exception) {
-                        val lower = e.message.orEmpty().lowercase()
-                        if ("app check" in lower || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(lower)) {
-                            throw e
+                        accumulated.toString().trim()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (!isTransientAiFailure(e)) {
+                        throw e
+                    }
+                    Log.w(TAG, "Primary model hit transient error; falling back", e)
+                    currentCoroutineContext().ensureActive()
+                    withTimeout(FALLBACK_TIMEOUT_MS) {
+                        val chat = fallbackModel.startChat(history = historySnapshot)
+                        val accumulated = StringBuilder()
+                        chat.sendMessageStream(userContent).collect { chunk ->
+                            val delta = chunk.text
+                            if (!delta.isNullOrEmpty()) {
+                                accumulated.append(delta)
+                                streamedPartial = accumulated.toString()
+                                upsertBotMessage(streamedPartial)
+                            }
                         }
-                        currentCoroutineContext().ensureActive()
-                        withTimeout(FALLBACK_TIMEOUT_MS) {
-                            fallbackModel.startChat(history = historySnapshot)
-                                .sendMessage(userContent)
-                                .text
-                                .orEmpty()
-                                .trim()
-                        }
+                        accumulated.toString().trim()
                     }
                 }
 
                 val finalReply = replyText.ifBlank { streamedPartial }.trim()
                 if (finalReply.isNotBlank()) {
-                    restHistory.add("user" to displayPrompt)
-                    restHistory.add("model" to finalReply)
                     firebaseHistory.add(content("user") { text(displayPrompt) })
                     firebaseHistory.add(content("model") { text(finalReply) })
                     upsertBotMessage(finalReply)
@@ -449,7 +267,7 @@ class LaxmiAiViewModel : ViewModel() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini AI call failed (${e::class.simpleName}): ${e.message}", e)
+                Log.e(TAG, "Firebase AI call failed (${e::class.simpleName}): ${e.message}", e)
                 if (streamedPartial.isNotBlank()) {
                     upsertBotMessage(streamedPartial)
                     onCompleteReply(streamedPartial)
@@ -468,17 +286,15 @@ class LaxmiAiViewModel : ViewModel() {
 
     private fun friendlyAiErrorMessage(e: Exception): String {
         val raw = e.message.orEmpty().lowercase()
-        val shortDetail = e.message?.trim()?.replace('\n', ' ')?.take(100).orEmpty()
-        val detailSuffix = if (shortDetail.isNotEmpty()) "\n[$shortDetail]" else ""
         return when {
-            e is MissingGeminiKeyException || "api key not valid" in raw || "api_key_invalid" in raw ->
-                "आपकी Gemini API Key सही नहीं है या Secrets पैनल में सेट नहीं है। कृपया AI Studio के Secrets पैनल में `GEMINI_API_KEY` जांचें।"
+            "app check" in raw || "attestation" in raw || "403" in raw ->
+                "AI सुरक्षा जांच पूरी नहीं हो पाई। Play Store से ऐप अपडेट करें या सीधे दुकान नंबर 7607278574 पर WhatsApp करें।"
             "quota" in raw || "429" in raw || "resource exhausted" in raw ->
                 "अभी बहुत से ग्राहक AI से बात कर रहे हैं। कृपया कुछ सेकंड बाद दोबारा प्रयास करें।"
             "network" in raw || "unable to resolve host" in raw || "timeout" in raw || "failed to connect" in raw ->
                 "इंटरनेट कनेक्शन धीमा या बंद है। कृपया मोबाइल डेटा चालू करके फिर कोशिश करें।"
             else ->
-                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या WhatsApp पर पूछें।$detailSuffix"
+                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या 7607278574 पर WhatsApp करें।"
         }
     }
 
@@ -510,38 +326,12 @@ object LaxmiAiTools {
         )
     )
 
-    private val exchangeSchemaJson = JSONObject().apply {
-        put("type", "OBJECT")
-        put(
-            "properties",
-            JSONObject().apply {
-                put("minPrice", JSONObject().put("type", "INTEGER"))
-                put("maxPrice", JSONObject().put("type", "INTEGER"))
-                put("bonus", JSONObject().put("type", "INTEGER"))
-                put("summary", JSONObject().put("type", "STRING"))
-            }
-        )
-        put("required", JSONArray().put("minPrice").put("maxPrice").put("bonus").put("summary"))
-    }
-
     private val studentVerifySchema = Schema.obj(
         properties = mapOf(
             "verified" to Schema.boolean(description = "True if image appears to be a school, college, or student ID card"),
             "studentHint" to Schema.string(description = "Short readable note in Hinglish about what was detected"),
         )
     )
-
-    private val studentSchemaJson = JSONObject().apply {
-        put("type", "OBJECT")
-        put(
-            "properties",
-            JSONObject().apply {
-                put("verified", JSONObject().put("type", "BOOLEAN"))
-                put("studentHint", JSONObject().put("type", "STRING"))
-            }
-        )
-        put("required", JSONArray().put("verified").put("studentHint"))
-    }
 
     private fun exchangeModel(name: String, level: ThinkingLevel) = Firebase.ai.generativeModel(
         modelName = name,
@@ -597,31 +387,17 @@ object LaxmiAiTools {
             withTimeout(PRIMARY_TIMEOUT_MS) { collectStream(primary) }
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Primary tool model timed out; falling back", e)
             withTimeout(FALLBACK_TIMEOUT_MS) { collectStream(fallback) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val lower = e.message.orEmpty().lowercase()
-            if ("app check" in lower || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(lower)) {
+            if (!isTransientAiFailure(e)) {
                 throw e
             }
+            Log.w(TAG, "Primary tool model hit transient error; falling back", e)
             currentCoroutineContext().ensureActive()
             withTimeout(FALLBACK_TIMEOUT_MS) { collectStream(fallback) }
-        }
-    }
-
-    private fun extractJsonObject(raw: String): JSONObject {
-        val trimmed = raw.trim()
-        return try {
-            JSONObject(trimmed)
-        } catch (_: Exception) {
-            val start = trimmed.indexOf('{')
-            val end = trimmed.lastIndexOf('}')
-            if (start >= 0 && end > start) {
-                JSONObject(trimmed.substring(start, end + 1))
-            } else {
-                throw IllegalStateException("Invalid JSON response")
-            }
         }
     }
 
@@ -629,47 +405,10 @@ object LaxmiAiTools {
         context: Context,
         textPrompt: String,
         bitmap: Bitmap? = null,
-        maxOutputTokens: Int = 2048,
-        restSchema: JSONObject? = null,
         firebasePrimary: GenerativeModel,
         firebaseFallback: GenerativeModel,
     ): String {
         val appContext = context.applicationContext ?: context
-        val apiKey = GeminiRestClient.resolveApiKey()
-        if (apiKey.isNotBlank()) {
-            val parts = JSONArray()
-            if (bitmap != null) {
-                val b64 = withContext(Dispatchers.Default) {
-                    GeminiRestClient.bitmapToBase64Jpeg(bitmap)
-                }
-                parts.put(
-                    JSONObject().put(
-                        "inlineData",
-                        JSONObject().apply {
-                            put("mimeType", "image/jpeg")
-                            put("data", b64)
-                        }
-                    )
-                )
-            }
-            parts.put(JSONObject().put("text", textPrompt))
-            val contents = JSONArray().put(
-                JSONObject().apply {
-                    put("role", "user")
-                    put("parts", parts)
-                }
-            )
-            return GeminiRestClient.generateWithFallback(
-                apiKey = apiKey,
-                contents = contents,
-                maxOutputTokens = maxOutputTokens,
-                responseSchema = restSchema,
-            )
-        }
-
-        if (!getActiveAppCheckMode(appContext).startsWith("debug_harness")) {
-            throw MissingGeminiKeyException()
-        }
         if (FirebaseApp.getApps(appContext).isEmpty()) {
             FirebaseApp.initializeApp(appContext)
         }
@@ -703,12 +442,10 @@ object LaxmiAiTools {
             val jsonText = runToolPrompt(
                 context = context,
                 textPrompt = promptText,
-                maxOutputTokens = 4096,
-                restSchema = exchangeSchemaJson,
                 firebasePrimary = primaryExchangeModel,
                 firebaseFallback = fallbackExchangeModel,
             )
-            Result.success(extractJsonObject(jsonText))
+            Result.success(JSONObject(jsonText))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -725,7 +462,7 @@ object LaxmiAiTools {
         roll: String,
     ): Result<Pair<Boolean, String>> {
         return try {
-            val scaled = scaleBitmap(bitmap, 1024)
+            val scaled = scaleBitmap(bitmap, MAX_IMAGE_DIM)
             val promptText = """
                 Inspect this uploaded photo for Laxmi Student Club verification.
                 Applicant Name: $name
@@ -738,13 +475,13 @@ object LaxmiAiTools {
                 context = context,
                 textPrompt = promptText,
                 bitmap = scaled,
-                maxOutputTokens = 4096,
-                restSchema = studentSchemaJson,
                 firebasePrimary = primaryStudentModel,
                 firebaseFallback = fallbackStudentModel,
             )
-            val json = extractJsonObject(jsonText)
-            Result.success(json.optBoolean("verified", false) to json.optString("studentHint", "Student ID check complete"))
+            val json = JSONObject(jsonText)
+            Result.success(
+                json.optBoolean("verified", false) to json.optString("studentHint", "Student ID check complete")
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -763,7 +500,6 @@ object LaxmiAiTools {
             val text = runToolPrompt(
                 context = context,
                 textPrompt = promptText,
-                maxOutputTokens = 2048,
                 firebasePrimary = primaryAuditModel,
                 firebaseFallback = fallbackAuditModel,
             )
@@ -794,7 +530,6 @@ object LaxmiAiTools {
             runToolPrompt(
                 context = context,
                 textPrompt = promptText,
-                maxOutputTokens = 1024,
                 firebasePrimary = primaryAuditModel,
                 firebaseFallback = fallbackAuditModel,
             )

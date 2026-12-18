@@ -58,12 +58,7 @@ jobs:
           fi
 
       - name: Build Debug APK
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -n "$GEMINI_API_KEY" ]; then
-            printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY" > .env
-          fi
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
