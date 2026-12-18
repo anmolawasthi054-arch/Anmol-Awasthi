@@ -550,8 +550,12 @@
         return;
       }
     }
-    window.showToast('WhatsApp par seedhe madad khul rahi hai...');
-    window.openWhatsAppChat('Namaste Laxmi Mobile Shop! Mujhe mobile repairing / 0% Finance ke baare mein AI help chahiye.');
+    var webAiUrl = 'https://script.google.com/macros/s/AKfycbznNCIkHaguDJCyMYo3dHDyZuNzhe2l0tEfgdDAz3I_teR4woLE8wPdVoFtv8hwAf9K/exec';
+    window.showToast('🤖 Lakshmi AI Assistant khul raha hai...');
+    var win = window.open(webAiUrl, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = webAiUrl;
+    }
   };
 
   window.applySession = function(mob, name, isStudent) {
