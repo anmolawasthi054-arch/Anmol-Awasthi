@@ -1500,6 +1500,37 @@
   </div>
 </div>
 
+<!-- SLEEK WEB AI & INSTANT SUPPORT MODAL (USED ON GITHUB PAGES WEB LINK) -->
+<div id="webAiSupportModal" class="modal-backdrop">
+  <div class="dc-bank-shell" style="max-width:390px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div>
+        <div style="font-size:10px;font-weight:900;color:var(--lime);letter-spacing:0.5px;">LAXMI MOBILE SHOP</div>
+        <h3 style="margin:2px 0 0;color:#FFFFFF;font-size:16.5px;">🤖 लक्ष्मी AI व तुरंत मदद</h3>
+      </div>
+      <button type="button" class="chip-dark" style="min-height:36px;padding:4px 10px;" onclick="closeWebAiSupportModal()">✕</button>
+    </div>
+    <p class="hint" style="margin-bottom:8px;">
+      सुरक्षा कारणों से लाइव Gemini AI (कैमरा + वॉइस) केवल हमारे <b>Android App (APK)</b> में चलता है। यहाँ से आप अपना सवाल लिखकर सीधे राकेश यादव जी को भेज सकते हैं या लाइव रेट देख सकते हैं:
+    </p>
+    <div class="field" style="margin-bottom:8px;">
+      <label>अपना सवाल या फ़ोन की खराबी लिखें</label>
+      <textarea id="webAiQuestionInput" rows="2" placeholder="जैसे: स्क्रीन टूट गई है / 0% ब्याज Finance बताएं / बैटरी बदलवानी है"></textarea>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;">
+      <button type="button" class="ex-quick-chip" onclick="fillWebAiPrompt('0% ब्याज पर Finance की जानकारी चाहिए')">0% ब्याज Finance</button>
+      <button type="button" class="ex-quick-chip" onclick="fillWebAiPrompt('मेरे फोन की स्क्रीन टूट गई है, रेट बताएं')">स्क्रीन टूट गई</button>
+      <button type="button" class="ex-quick-chip" onclick="fillWebAiPrompt('फोन चार्ज नहीं हो रहा है')">चार्जिंग दिक्कत</button>
+      <button type="button" class="ex-quick-chip" onclick="fillWebAiPrompt('Student Club 20% छूट कैसे मिलेगी?')">Student 20% Off</button>
+    </div>
+    <button type="button" class="btn-wa" style="margin-bottom:7px;" onclick="sendWebAiQuestionToWhatsApp()">💬 WhatsApp पर तुरंत जवाब पाएं</button>
+    <div class="grid-2" style="margin-bottom:0;">
+      <button type="button" class="btn-lime" onclick="closeWebAiSupportModal();goPage('repair')">🔧 रिपेयर रेट देखें</button>
+      <button type="button" class="btn-gold" onclick="callShop()">📞 कॉल: 7607278574</button>
+    </div>
+  </div>
+</div>
+
 <!-- BOTTOM NAVIGATION -->
 <nav class="nav" id="bottomNav">
   <button type="button" class="active" data-page="home" onclick="goPage('home', this)">🏠<span>होम</span></button>

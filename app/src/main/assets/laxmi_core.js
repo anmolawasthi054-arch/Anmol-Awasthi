@@ -550,12 +550,34 @@
         return;
       }
     }
-    var webAiUrl = 'https://script.google.com/macros/s/AKfycbznNCIkHaguDJCyMYo3dHDyZuNzhe2l0tEfgdDAz3I_teR4woLE8wPdVoFtv8hwAf9K/exec';
-    window.showToast('🤖 Lakshmi AI Assistant khul raha hai...');
-    var win = window.open(webAiUrl, '_blank', 'noopener,noreferrer');
-    if (!win) {
-      window.location.href = webAiUrl;
+    if (typeof window.openWebAiSupportModal === 'function') {
+      window.openWebAiSupportModal();
+      return;
     }
+    window.showToast('WhatsApp par madad khul rahi hai...');
+    window.openWhatsAppChat('Namaste Laxmi Mobile Shop! Mujhe mobile repairing / 0% Finance ki jankari chahiye.');
+  };
+
+  window.openWebAiSupportModal = function() {
+    var modal = document.getElementById('webAiSupportModal');
+    if (modal) modal.style.display = 'flex';
+  };
+
+  window.closeWebAiSupportModal = function() {
+    var modal = document.getElementById('webAiSupportModal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.fillWebAiPrompt = function(text) {
+    var inp = document.getElementById('webAiQuestionInput');
+    if (inp) inp.value = text || '';
+  };
+
+  window.sendWebAiQuestionToWhatsApp = function() {
+    var inp = document.getElementById('webAiQuestionInput');
+    var q = inp && inp.value.trim() ? inp.value.trim() : 'Mujhe mobile repairing / 0% Finance ki jankari chahiye.';
+    window.closeWebAiSupportModal();
+    window.openWhatsAppChat('Namaste Laxmi Mobile Shop! ' + q);
   };
 
   window.applySession = function(mob, name, isStudent) {
