@@ -305,15 +305,17 @@ class LaxmiAiViewModel : ViewModel() {
 
     private fun friendlyAiErrorMessage(e: Exception): String {
         val raw = e.message.orEmpty().lowercase()
+        val shortDetail = e.message?.trim()?.replace('\n', ' ')?.take(90).orEmpty()
+        val detailSuffix = if (shortDetail.isNotEmpty()) "\n[$shortDetail]" else ""
         return when {
             "app check" in raw || "403" in raw || "attestation" in raw ->
-                "AI सुरक्षा जांच (App Check) अभी सर्वर से सिंक हो रही है। कृपया ऐप को अपडेट रखें या सीधे हमारे WhatsApp बटन से राकेश यादव जी से मदद लें।"
+                "AI सुरक्षा जांच (App Check) सर्वर से पूरी नहीं हो पाई। कृपया अपना मोबाइल नेटवर्क और Play Services अपडेट रखें, या सीधे WhatsApp से राकेश यादव जी से मदद लें।$detailSuffix"
             "quota" in raw || "429" in raw || "resource exhausted" in raw ->
                 "अभी बहुत से ग्राहक AI से बात कर रहे हैं। कृपया कुछ सेकंड बाद दोबारा प्रयास करें।"
             "network" in raw || "unable to resolve host" in raw || "timeout" in raw ->
                 "इंटरनेट कनेक्शन धीमा या बंद है। कृपया मोबाइल डेटा चालू करके फिर कोशिश करें।"
             else ->
-                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या WhatsApp पर पूछें।"
+                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या WhatsApp पर पूछें।$detailSuffix"
         }
     }
 
