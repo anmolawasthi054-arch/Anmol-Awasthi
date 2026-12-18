@@ -23,7 +23,6 @@ import com.google.firebase.appcheck.FirebaseAppCheck
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -219,7 +218,17 @@ class LaxmiAiViewModel : ViewModel() {
             var streamedPartial = ""
             var appCheckDiagnostic = ""
             try {
-                appCheckDiagnostic = prewarmAppCheckToken(appContext)
+                val (tokenOk, acDiag) = prewarmAppCheckToken(appContext)
+                appCheckDiagnostic = acDiag
+                if (!tokenOk) {
+                    _messages.value = _messages.value + LaxmiChatMessage(
+                        fromUser = false,
+                        text = buildAppCheckFailureMessage(acDiag),
+                        isError = true
+                    )
+                    return@launch
+                }
+
                 val replyText = try {
                     withTimeout(PRIMARY_TIMEOUT_MS) {
                         val chat = primaryModel.startChat(history = historySnapshot)
@@ -312,12 +321,12 @@ class LaxmiAiViewModel : ViewModel() {
         }
     }
 
-    private suspend fun prewarmAppCheckToken(context: Context): String {
+    private suspend fun prewarmAppCheckToken(context: Context): Pair<Boolean, String> {
         val mode = getActiveAppCheckMode(context)
-        suspend fun fetch(forceRefresh: Boolean): String =
-            withTimeout(10_000L) {
+        return try {
+            val token = withTimeout(12_000L) {
                 suspendCancellableCoroutine { cont ->
-                    FirebaseAppCheck.getInstance().getAppCheckToken(forceRefresh)
+                    FirebaseAppCheck.getInstance().getAppCheckToken(false)
                         .addOnSuccessListener { result ->
                             if (cont.isActive) cont.resume(result.token)
                         }
@@ -326,38 +335,32 @@ class LaxmiAiViewModel : ViewModel() {
                         }
                 }
             }
-
-        return try {
-            val token = fetch(false)
-            if (token.startsWith("eyJlcnJvciI")) {
-                "mode=$mode, token=err_stub"
+            if (token.isBlank() || token.startsWith("eyJlcnJvciI")) {
+                false to "mode=$mode, token=err_stub"
             } else {
-                "mode=$mode, token=ok(${token.length})"
+                true to "mode=$mode, token=ok(${token.length})"
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (firstErr: Exception) {
-            Log.w(TAG, "AppCheck prewarm first try failed ($mode): ${firstErr.message}")
-            delay(350L)
-            try {
-                val retryToken = fetch(true)
-                if (retryToken.startsWith("eyJlcnJvciI")) {
-                    "mode=$mode, retry=err_stub"
-                } else {
-                    "mode=$mode, retry=ok(${retryToken.length})"
-                }
-            } catch (e2: CancellationException) {
-                throw e2
-            } catch (secondErr: Exception) {
-                val causeMsg = secondErr.message?.trim()?.replace('\n', ' ')?.take(90).orEmpty()
-                "mode=$mode, err=${secondErr::class.simpleName}:$causeMsg"
-            }
+        } catch (err: Exception) {
+            val causeMsg = err.message?.trim()?.replace('\n', ' ')?.take(160).orEmpty()
+            Log.e(TAG, "AppCheck token fetch failed ($mode): ${err::class.simpleName}: $causeMsg", err)
+            false to "mode=$mode, err=${err::class.simpleName}:$causeMsg"
         }
+    }
+
+    private fun buildAppCheckFailureMessage(acDiag: String): String {
+        val retryHint = if ("too many attempts" in acDiag.lowercase()) {
+            "कृपया ऐप को पूरी तरह बंद करके दोबारा खोलें।"
+        } else {
+            "कृपया इंटरनेट व Google Play Services जाँचें या WhatsApp पर मदद लें।"
+        }
+        return "AI सुरक्षा जांच (App Check) पूरी नहीं हो पाई। $retryHint\n[$acDiag]"
     }
 
     private fun friendlyAiErrorMessage(e: Exception, appCheckDiagnostic: String = ""): String {
         val raw = e.message.orEmpty().lowercase()
-        val shortDetail = e.message?.trim()?.replace('\n', ' ')?.take(90).orEmpty()
+        val shortDetail = e.message?.trim()?.replace('\n', ' ')?.take(110).orEmpty()
         val acSuffix = if (appCheckDiagnostic.isNotBlank()) " | $appCheckDiagnostic" else ""
         val detailSuffix = if (shortDetail.isNotEmpty() || acSuffix.isNotEmpty()) {
             "\n[$shortDetail$acSuffix]"
