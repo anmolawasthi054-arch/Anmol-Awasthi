@@ -732,6 +732,7 @@
               (item.mrp ? '<span class="em-mrp">₹' + item.mrp + '</span>' : '') +
             '</div>' +
             (savedAmt > 0 ? '<div class="em-save-txt">₹' + savedAmt + ' सीधी बचत</div>' : '') +
+            (Number(item.price) >= 1200 ? '<div class="lms-finance-chip">💳 0% ब्याज Finance</div>' : '') +
           '</div>' +
           '<button type="button" class="em-book-btn ' + (inStock ? '' : 'oos') + '">' + (inStock ? '📅 बुक करें (Booking)' : '❌ स्टॉक ख़त्म') + '</button>' +
         '</div>';
@@ -1845,6 +1846,9 @@
         '<div style="color:#CBD5E1;margin-bottom:4px;">🔧 ' + escapeHtml(b['Problem / Item'] || '') + ' • <b style="color:var(--lime);">₹' + (b['Price'] || 0) + '</b></div>' +
         '<div style="color:#94A3B8;font-size:10px;margin-bottom:6px;">🕒 ' + escapeHtml(b['Timestamp'] || '') + (b['ClosedAt'] ? (' • Pickup: ' + escapeHtml(b['ClosedAt'])) : '') + '</div>' +
         stepsHtml +
+        (!isCompleted
+          ? '<div class="lms-pickup-alert">⚡ <b>जल्द से जल्द Pickup करें:</b> आपका काम तेज़ी से पूरा किया जा रहा है, तैयार होते ही दुकान से तुरंत अपना फोन / सामान ले जाएं!</div>'
+          : '') +
         '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
           (isCardReady
             ? '<button type="button" class="btn-gold" style="flex:1;padding:8px;font-size:11px;" onclick="openDigitalCardModal(\'' + escapeHtml(bid) + '\')">🏆 Golden Digital Card</button>'

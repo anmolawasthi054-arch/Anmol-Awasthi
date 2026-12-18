@@ -106,6 +106,7 @@ import com.example.ui.theme.WhatsAppGreen
 import java.util.Locale
 
 private val STARTER_CHIPS = listOf(
+    "0% ब्याज पर Finance बताओ",
     "Screen toot gayi hai",
     "Phone charge nahi ho raha",
     "Battery jaldi khatam",

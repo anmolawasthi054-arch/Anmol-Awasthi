@@ -161,6 +161,54 @@
   }
   @keyframes pulseDot { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.25); } }
 
+  /* 0% FINANCE & FAST PICKUP HIGHLIGHT BANNERS */
+  .lms-highlight-dual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  .lms-hl-card {
+    border-radius: 16px; padding: 11px 10px; cursor: pointer;
+    position: relative; overflow: hidden; backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    transition: transform 0.15s ease;
+  }
+  .lms-hl-card:active { transform: scale(0.98); }
+  .lms-hl-finance {
+    background: linear-gradient(135deg, rgba(245, 197, 66, 0.24) 0%, rgba(12, 39, 25, 0.94) 100%);
+    border: 1.5px solid var(--gold);
+  }
+  .lms-hl-pickup {
+    background: linear-gradient(135deg, rgba(196, 245, 66, 0.22) 0%, rgba(10, 34, 22, 0.94) 100%);
+    border: 1.5px solid var(--lime);
+  }
+  .lms-hl-badge {
+    display: inline-block; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    margin-bottom: 5px; letter-spacing: 0.3px;
+  }
+  .lms-hl-finance .lms-hl-badge { background: var(--gold); color: #07140E; }
+  .lms-hl-pickup .lms-hl-badge { background: var(--lime); color: #07140E; }
+  .lms-hl-title { font-size: 13px; font-weight: 900; color: #FFFFFF; line-height: 1.2; margin-bottom: 3px; }
+  .lms-hl-sub { font-size: 10px; color: #E2E8F0; line-height: 1.32; }
+  .lms-hl-cta { margin-top: 6px; font-size: 10px; font-weight: 900; }
+  .lms-hl-finance .lms-hl-cta { color: var(--gold); }
+  .lms-hl-pickup .lms-hl-cta { color: var(--lime); }
+
+  .lms-notice-strip {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: linear-gradient(90deg, rgba(245, 197, 66, 0.16), rgba(196, 245, 66, 0.14));
+    border: 1.2px solid var(--border-gold); border-radius: 12px;
+    padding: 8px 10px; margin-bottom: 9px; font-size: 11px; color: #FFFFFF; line-height: 1.38;
+  }
+  .lms-pickup-alert {
+    margin: 7px 0 4px; padding: 7px 9px; border-radius: 10px;
+    background: linear-gradient(90deg, rgba(245, 197, 66, 0.22), rgba(196, 245, 66, 0.16));
+    border: 1px solid var(--gold); color: #FEF08A; font-size: 10.5px; font-weight: 800; line-height: 1.35;
+  }
+  .lms-finance-chip {
+    display: inline-block; background: rgba(245, 197, 66, 0.2); border: 1px solid var(--gold);
+    color: var(--gold); font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    margin-bottom: 5px;
+  }
+
   .page { display: none; }
   .page.active { display: block; animation: fadePage 0.22s ease; }
   @keyframes fadePage { from { opacity: 0.45; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -610,7 +658,23 @@
   <!-- SUBTLE LIVE WORKSHOP INDICATOR -->
   <div class="ai-work-ribbon">
     <span><span class="pulse-dot"></span><b>We Work Live:</b> चिप-लेवल IC व डिस्प्ले रिपेयरिंग लैब</span>
-    <span style="color:var(--gold);font-weight:800;">90 मिनट एक्सप्रेस</span>
+    <span style="color:var(--gold);font-weight:800;">90 मिनट • 0% Finance</span>
+  </div>
+
+  <!-- ALWAYS-VISIBLE HIGHLIGHT: 0% INTEREST FINANCE & FAST PICKUP -->
+  <div class="lms-highlight-dual" id="globalFinancePickupBanner">
+    <div class="lms-hl-card lms-hl-finance" onclick="openWhatsAppChat('Namaste Laxmi Mobile Shop! Mujhe 0% byaj (No-Cost EMI) Finance suvidha ki jankari chahiye.')">
+      <div class="lms-hl-badge">0% ब्याज • NO-COST EMI</div>
+      <div class="lms-hl-title">💳 0% ब्याज पर Finance सुविधा</div>
+      <div class="lms-hl-sub">आसान किस्तों पर नया फोन व गैजेट घर ले जाएं — कम कागज़ात, तुरंत मंजूरी!</div>
+      <div class="lms-hl-cta">अभी जानकारी लें →</div>
+    </div>
+    <div class="lms-hl-card lms-hl-pickup" onclick="goPage('profile')">
+      <div class="lms-hl-badge">⚡ FAST PICKUP ALERT</div>
+      <div class="lms-hl-title">🏃 जल्द से जल्द Pickup करें</div>
+      <div class="lms-hl-sub">रिपेयर या बुक किया सामान तैयार होते ही तुरंत दुकान से उठा लें!</div>
+      <div class="lms-hl-cta">मेरी बुकिंग देखें →</div>
+    </div>
   </div>
 
   <!-- ==================== 1. HOME ==================== -->
@@ -633,8 +697,8 @@
         <button type="button" class="em-btn-ghost" onclick="openNativeAi('mic')">🎙️ AI से बोलें</button>
       </div>
       <div class="em-trust-row">
-        <div class="em-trust-item"><b>100% असली</b>ब्रांडेड क्वालिटी</div>
-        <div class="em-trust-item"><b>1 साल</b>डिजिटल गारंटी</div>
+        <div class="em-trust-item"><b>0% ब्याज</b>Finance / EMI</div>
+        <div class="em-trust-item"><b>जल्दी Pickup</b>तैयार होते ही पाएं</div>
         <div class="em-trust-item"><b>90 मिनट</b>तेज रिपेयर</div>
         <div class="em-trust-item"><b>गोल्डन कार्ड</b>QR व स्क्रैच</div>
       </div>
@@ -761,6 +825,10 @@
   <section id="page-store" class="page">
     <div class="card-em">
       <h3>⚡ ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</h3>
+      <div class="lms-notice-strip">
+        <span>💳 <b style="color:var(--gold);">0% ब्याज पर Finance (No-Cost EMI):</b> फोन व बड़े सामान पर आसान किस्तें उपलब्ध हैं!</span>
+        <span>• ⚡ <b style="color:var(--lime);">जल्द से जल्द Pickup करें:</b> बुकिंग पक्की होते ही समय पर दुकान से उठा लें।</span>
+      </div>
       <p class="hint">Amazon/Flipkart जैसे साफ कार्ड, MRP छूट व पक्का स्टॉक — पसंद आने पर सीधा <b>📅 बुक करें</b> दबाएं। छात्र पास वालों को 10% एक्स्ट्रा छूट!</p>
       <div class="field" style="margin-bottom:6px;">
         <input type="text" id="storeSearchInput" placeholder="खोजें: boAt, AirPods, Watch, Samsung, Gaming, Charger..." oninput="filterStoreProducts()">
@@ -778,6 +846,7 @@
       <div class="field"><label>ग्राहक का नाम</label><input type="text" id="storeOrdName" placeholder="अपना नाम लिखें"></div>
       <div class="field"><label>ग्राहक का मोबाइल नंबर (Customer Number)</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="आपका 10 अंकों का नंबर"></div>
       <div class="field"><label>दुकान से लेने का समय / नोट</label><input type="text" id="storeOrdNote" placeholder="जैसे: आज शाम 5 बजे दुकान से लूंगा"></div>
+      <div class="lms-pickup-alert">💳 इस सामान पर <b>0% ब्याज Finance</b> की जानकारी दुकान पर उपलब्ध है। कृपया बुकिंग के बाद <b>जल्द से जल्द Pickup</b> करें!</div>
       <button type="button" class="btn-gold" onclick="submitStoreOrder()">📅 बुकिंग पक्का करें (Profile में लाइव देखें)</button>
     </div>
   </section>
@@ -818,6 +887,7 @@
 
       <div id="repairSelectionSummary" style="background:rgba(7,20,14,0.86);border:1px solid var(--border-soft);border-radius:10px;padding:9px;font-size:11.5px;line-height:1.5;margin-bottom:9px;"></div>
 
+      <div class="lms-pickup-alert">⚡ <b>Pickup निवेदन:</b> रिपेयरिंग पूरी होते ही अपना फोन <b>जल्द से जल्द दुकान से Pickup</b> करें! बड़े रिपेयर/अपग्रेड पर <b>0% ब्याज Finance</b> सुविधा उपलब्ध है।</div>
       <button type="button" class="btn-gold" onclick="submitRepairBooking()">🚀 रिपेयर बुक करें व WhatsApp भेजें</button>
       <div id="repairAiRoutingBox" class="confirm-box"></div>
     </div>
