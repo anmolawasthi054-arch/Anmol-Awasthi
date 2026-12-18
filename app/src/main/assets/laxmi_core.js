@@ -550,7 +550,8 @@
         return;
       }
     }
-    window.showToast('AI Assistant Android app ke andar open hota hai.');
+    window.showToast('WhatsApp par seedhe madad khul rahi hai...');
+    window.openWhatsAppChat('Namaste Laxmi Mobile Shop! Mujhe mobile repairing / 0% Finance ke baare mein AI help chahiye.');
   };
 
   window.applySession = function(mob, name, isStudent) {

@@ -63,9 +63,17 @@ window.lmsBuildQrMatrix = function(text) {
 };
 
 window.lmsGenerateQrSvg = function(text, sizePx) {
+  var sz = sizePx || 104;
+  if (window.LaxmiNative && typeof window.LaxmiNative.generateQrDataUrl === 'function') {
+    try {
+      var realDataUrl = window.LaxmiNative.generateQrDataUrl(String(text || 'LAXMI-MOBILE-SHOP'), Math.max(240, sz * 2));
+      if (realDataUrl && realDataUrl.indexOf('data:image/png;base64,') === 0) {
+        return '<img src="' + realDataUrl + '" width="' + sz + '" height="' + sz + '" alt="Scannable QR Code" style="display:block;width:' + sz + 'px;height:' + sz + 'px;background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);image-rendering:pixelated;">';
+      }
+    } catch (e) {}
+  }
   var grid = window.lmsBuildQrMatrix(text);
   var n = grid.length;
-  var sz = sizePx || 104;
   var cell = sz / n;
   var rects = '';
   for (var rr = 0; rr < n; rr++) {
@@ -616,4 +624,181 @@ window.lmsInitScratchCanvas = function(bid, alreadyScratched, reward) {
       scratchAt(e.touches[0].clientX, e.touches[0].clientY);
     }
   };
+};
+
+// ===== REAL SCANNABLE SHOP APP QR POSTER (ZXing Powered) =====
+window.LMS_DEFAULT_APP_URL = 'https://script.google.com/macros/s/AKfycbzAeW89wSI-43PQFNe4t4DDeVZIG_To0jQipE2RMzjOBBLv1ZsHgrFDr1t2Gotln3XJ/exec';
+
+window.lmsGetActiveShopAppUrl = function() {
+  if (window.LaxmiNative && typeof window.LaxmiNative.getShopShareUrl === 'function') {
+    try {
+      var u = String(window.LaxmiNative.getShopShareUrl() || '').trim();
+      if (u.indexOf('http') === 0 && u.indexOf('ais-pre-') === -1) return u;
+    } catch (e) {}
+  }
+  try {
+    var saved = localStorage.getItem('lms_shop_share_url');
+    if (saved && saved.indexOf('http') === 0 && saved.indexOf('ais-pre-') === -1) return saved;
+  } catch (e) {}
+  try {
+    if (window.location && window.location.protocol === 'https:' && window.location.hostname.indexOf('github.io') >= 0) {
+      return window.location.href.split('#')[0].split('?')[0];
+    }
+  } catch (e) {}
+  return window.LMS_DEFAULT_APP_URL;
+};
+
+window.lmsRenderShopQrPosterIntoModal = function(targetUrl) {
+  var url = String(targetUrl || window.lmsGetActiveShopAppUrl()).trim();
+  var imgWrap = document.getElementById('appQrImageWrap');
+  var urlText = document.getElementById('appQrUrlDisplay');
+  var urlInput = document.getElementById('appQrUrlInput');
+  if (urlText) urlText.textContent = url;
+  if (urlInput) urlInput.value = url;
+  if (imgWrap) {
+    imgWrap.innerHTML = window.lmsGenerateQrSvg(url, 210);
+  }
+};
+
+window.openAppQrModal = function() {
+  var modal = document.getElementById('appQrPosterModal');
+  if (!modal) return;
+  window.lmsRenderShopQrPosterIntoModal(window.lmsGetActiveShopAppUrl());
+  modal.style.display = 'flex';
+};
+
+window.closeAppQrModal = function() {
+  var modal = document.getElementById('appQrPosterModal');
+  if (modal) modal.style.display = 'none';
+};
+
+window.saveAndRefreshAppQrUrl = function() {
+  var inp = document.getElementById('appQrUrlInput');
+  var val = inp ? inp.value.trim() : '';
+  if (!val || (val.indexOf('https://') !== 0 && val.indexOf('http://') !== 0)) {
+    if (typeof showToast === 'function') showToast('सही https:// लिंक डालें (जैसे Play Store या App Link)', true);
+    return;
+  }
+  try { localStorage.setItem('lms_shop_share_url', val); } catch (e) {}
+  if (window.LaxmiNative && typeof window.LaxmiNative.saveShopShareUrl === 'function') {
+    window.LaxmiNative.saveShopShareUrl(val);
+  }
+  window.lmsRenderShopQrPosterIntoModal(val);
+  if (typeof showToast === 'function') showToast('✅ नया App QR स्कैनर तैयार हो गया!');
+};
+
+window.copyShopAppUrl = function() {
+  var url = window.lmsGetActiveShopAppUrl();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function() {
+      if (typeof showToast === 'function') showToast('✅ App Link कॉपी हो गया!');
+    }).catch(function() {
+      if (typeof showToast === 'function') showToast('लिंक: ' + url);
+    });
+  } else {
+    if (typeof showToast === 'function') showToast('लिंक: ' + url);
+  }
+};
+
+window.shareShopAppUrlWhatsApp = function() {
+  var url = window.lmsGetActiveShopAppUrl();
+  var msg = '📱 *Laxmi Mobile Shop App* खोलने के लिए इस लिंक पर दबाएं:\n' + url + '\n\n' +
+    '✅ 0% ब्याज पर Finance (No-Cost EMI)\n' +
+    '✅ 90 मिनट में Express Mobile Repair\n' +
+    '✅ छात्रों को 20% खास छूट\n' +
+    '📍 लोधेश्वर धाम महादेवा, बाराबंकी • 7607278574';
+  var waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  if (window.LaxmiNative && typeof window.LaxmiNative.openExternalUrl === 'function') {
+    window.LaxmiNative.openExternalUrl(waUrl);
+  } else {
+    window.open(waUrl, '_blank');
+  }
+};
+
+window.shareShopAppQrPoster = function() {
+  var url = window.lmsGetActiveShopAppUrl();
+  var qrDataUrl = '';
+  if (window.LaxmiNative && typeof window.LaxmiNative.generateQrDataUrl === 'function') {
+    qrDataUrl = window.LaxmiNative.generateQrDataUrl(url, 480);
+  }
+  var canvas = document.createElement('canvas');
+  canvas.width = 760;
+  canvas.height = 1040;
+  var ctx = canvas.getContext('2d');
+
+  // Rich emerald-gold printable shop poster
+  var bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, '#0B2B1C');
+  bg.addColorStop(1, '#05100B');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#F5C542';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#C4F542';
+  ctx.font = 'bold 24px Arial, sans-serif';
+  ctx.fillText('SCAN TO OPEN APP • स्कैन करें और ऐप खोलें', canvas.width / 2, 92);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 50px Arial, sans-serif';
+  ctx.fillText('LAXMI MOBILE SHOP', canvas.width / 2, 160);
+
+  ctx.fillStyle = '#F5C542';
+  ctx.font = 'bold 24px Arial, sans-serif';
+  ctx.fillText('लोधेश्वर धाम महादेवा, बाराबंकी • 7607278574', canvas.width / 2, 206);
+
+  // White QR container
+  var qBox = 470;
+  var qX = (canvas.width - qBox) / 2;
+  var qY = 248;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(qX, qY, qBox, qBox);
+  ctx.strokeStyle = '#C4F542';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(qX, qY, qBox, qBox);
+
+  function finishShare(dataUrl) {
+    var caption = '📲 Laxmi Mobile Shop App — QR स्कैन करें या लिंक खोलें:\n' + url;
+    if (window.LaxmiNative && typeof window.LaxmiNative.shareAppQrImage === 'function') {
+      window.LaxmiNative.shareAppQrImage(dataUrl, caption);
+    } else if (typeof showToast === 'function') {
+      showToast('QR पोस्टर तैयार है — इसे WhatsApp या प्रिंट से शेयर करें।');
+    }
+  }
+
+  function drawFooterAndExport() {
+    ctx.fillStyle = '#F5C542';
+    ctx.font = 'bold 26px Arial, sans-serif';
+    ctx.fillText('💳 0% ब्याज पर Finance सुविधा (No-Cost EMI)', canvas.width / 2, 782);
+    ctx.fillStyle = '#C4F542';
+    ctx.font = 'bold 24px Arial, sans-serif';
+    ctx.fillText('⚡ 90 मिनट Express Repair • 🎓 20% छात्र छूट', canvas.width / 2, 830);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 22px Arial, sans-serif';
+    ctx.fillText('🏃 तैयार होते ही जल्द से जल्द Pickup करें!', canvas.width / 2, 878);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '18px Arial, sans-serif';
+    ctx.fillText(url.length > 56 ? url.slice(0, 56) + '...' : url, canvas.width / 2, 938);
+    ctx.fillStyle = '#94A3B8';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.fillText('राकेश यादव जी • भरोसेमंद डिजिटल मोबाइल स्टोर', canvas.width / 2, 982);
+    finishShare(canvas.toDataURL('image/png'));
+  }
+
+  if (qrDataUrl && qrDataUrl.indexOf('data:image/png;base64,') === 0) {
+    var qrImg = new Image();
+    qrImg.onload = function() {
+      ctx.drawImage(qrImg, qX + 20, qY + 20, qBox - 40, qBox - 40);
+      drawFooterAndExport();
+    };
+    qrImg.onerror = function() {
+      drawFooterAndExport();
+    };
+    qrImg.src = qrDataUrl;
+  } else {
+    drawFooterAndExport();
+  }
 };

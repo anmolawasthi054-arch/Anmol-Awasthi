@@ -1580,6 +1580,87 @@ private class LaxmiNativeBridge(
         }
     }
 
+    @android.webkit.JavascriptInterface
+    fun getShopShareUrl(): String {
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        val defaultUrl = AppConfig.WEB_APP_URL
+        val saved = prefs.getString("shop_share_url", defaultUrl).orEmpty().trim()
+        return if (saved.startsWith("http") && !saved.contains("ais-pre-")) saved else defaultUrl
+    }
+
+    @android.webkit.JavascriptInterface
+    fun saveShopShareUrl(url: String): Boolean {
+        val clean = url.trim()
+        if (!clean.startsWith("https://") && !clean.startsWith("http://")) return false
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putString("shop_share_url", clean).apply()
+        return true
+    }
+
+    @android.webkit.JavascriptInterface
+    fun generateQrDataUrl(text: String, sizePx: Int): String {
+        val payload = text.trim().ifBlank { getShopShareUrl() }
+        val size = sizePx.coerceIn(160, 1024)
+        return try {
+            val hints = mapOf(
+                com.google.zxing.EncodeHintType.CHARACTER_SET to "UTF-8",
+                com.google.zxing.EncodeHintType.ERROR_CORRECTION to com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.M,
+                com.google.zxing.EncodeHintType.MARGIN to 2,
+            )
+            val matrix = com.google.zxing.qrcode.QRCodeWriter()
+                .encode(payload, com.google.zxing.BarcodeFormat.QR_CODE, size, size, hints)
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val dark = android.graphics.Color.parseColor("#07140E")
+            val white = android.graphics.Color.WHITE
+            val pixels = IntArray(size * size)
+            for (y in 0 until size) {
+                val offset = y * size
+                for (x in 0 until size) {
+                    pixels[offset + x] = if (matrix.get(x, y)) dark else white
+                }
+            }
+            bmp.setPixels(pixels, 0, size, 0, 0, size, size)
+            val out = java.io.ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+            bmp.recycle()
+            "data:image/png;base64,${Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)}"
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun shareAppQrImage(base64DataUrl: String, caption: String) {
+        scope.launch(Dispatchers.IO) {
+            try {
+                val comma = base64DataUrl.indexOf(',')
+                val pureB64 = if (comma >= 0) base64DataUrl.substring(comma + 1) else base64DataUrl
+                val bytes = Base64.decode(pureB64, Base64.DEFAULT)
+                val dir = File(context.cacheDir, "cards").apply { mkdirs() }
+                val outFile = File(dir, "Laxmi_Mobile_Shop_App_QR.png")
+                outFile.writeBytes(bytes)
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+                webView.post {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_TEXT, caption)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    try {
+                        context.startActivity(
+                            Intent.createChooser(shareIntent, "Laxmi Mobile Shop QR पोस्टर शेयर / प्रिंट करें")
+                        )
+                    } catch (_: ActivityNotFoundException) {}
+                }
+            } catch (_: Exception) {
+                webView.post {
+                    Toast.makeText(context, "QR पोस्टर शेयर करने में दिक्कत आई।", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private fun decodeDataUrlBitmap(dataUrl: String): Bitmap? {
         return try {
             val commaIdx = dataUrl.indexOf(',')

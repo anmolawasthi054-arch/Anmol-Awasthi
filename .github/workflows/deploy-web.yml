@@ -1,0 +1,65 @@
+name: Deploy Live Web App (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static web site (assets only, zero secrets)
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r app/src/main/assets/* _site/
+          cp _site/laxmi_app.html _site/index.html
+          touch _site/.nojekyll
+          cat > _site/manifest.webmanifest << 'EOF'
+          {
+            "name": "Laxmi Mobile Shop",
+            "short_name": "Laxmi Shop",
+            "description": "Mobile Repair, 0% Finance, Electronics Store & Golden Digital Card - Lodheshwar Dham Mahadeva, Barabanki",
+            "start_url": "./",
+            "display": "standalone",
+            "background_color": "#07140E",
+            "theme_color": "#07140E",
+            "icons": [
+              {
+                "src": "img/laxmi_logo.jpg",
+                "sizes": "512x512",
+                "type": "image/jpeg"
+              }
+            ]
+          }
+          EOF
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
