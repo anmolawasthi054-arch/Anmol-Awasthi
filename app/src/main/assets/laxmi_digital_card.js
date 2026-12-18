@@ -1,6 +1,6 @@
 // Laxmi Mobile Shop — Branded Golden Bank-Style Digital Card, Balanced Scratch Card, Full QR Verification Slip & WhatsApp Sync
 
-window.lmsGenerateQrSvg = function(text, sizePx) {
+window.lmsBuildQrMatrix = function(text) {
   var n = 25;
   var grid = [];
   for (var r = 0; r < n; r++) {
@@ -59,7 +59,12 @@ window.lmsGenerateQrSvg = function(text, sizePx) {
       bitIdx++;
     }
   }
+  return grid;
+};
 
+window.lmsGenerateQrSvg = function(text, sizePx) {
+  var grid = window.lmsBuildQrMatrix(text);
+  var n = grid.length;
   var sz = sizePx || 104;
   var cell = sz / n;
   var rects = '';
@@ -71,6 +76,190 @@ window.lmsGenerateQrSvg = function(text, sizePx) {
     }
   }
   return '<svg viewBox="0 0 ' + sz + ' ' + sz + '" width="' + sz + '" height="' + sz + '" style="background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);">' + rects + '</svg>';
+};
+
+// Render Golden Bank Digital Card to crisp PNG dataURL (taint-free) for auto-sending ONLY Card Photo to customerPhone
+window.lmsRenderDigitalCardImageDataUrl = function(record, avatarSrc, qrText) {
+  var canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 540;
+  var ctx = canvas.getContext('2d');
+  var w = 900;
+  var h = 540;
+
+  function drawRoundedRect(x, y, rw, rh, rad) {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + rw - rad, y);
+    ctx.quadraticCurveTo(x + rw, y, x + rw, y + rad);
+    ctx.lineTo(x + rw, y + rh - rad);
+    ctx.quadraticCurveTo(x + rw, y + rh, x + rw - rad, y + rh);
+    ctx.lineTo(x + rad, y + rh);
+    ctx.quadraticCurveTo(x, y + rh, x, y + rh - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  // Deep Emerald frame
+  ctx.fillStyle = '#07140E';
+  ctx.fillRect(0, 0, w, h);
+
+  // Metallic Golden Bank Card Body
+  drawRoundedRect(24, 24, w - 48, h - 48, 34);
+  var grad = ctx.createLinearGradient(24, 24, w - 24, h - 24);
+  grad.addColorStop(0, '#B8860B');
+  grad.addColorStop(0.32, '#F5C542');
+  grad.addColorStop(0.55, '#FFF1A8');
+  grad.addColorStop(0.80, '#D4AF37');
+  grad.addColorStop(1, '#8F6404');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#FFF3B0';
+  ctx.stroke();
+
+  // Subtle Diagonal Watermark
+  ctx.save();
+  ctx.translate(w / 2, h / 2 + 12);
+  ctx.rotate(-0.22);
+  ctx.fillStyle = 'rgba(7, 20, 14, 0.07)';
+  ctx.font = 'bold 54px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('LAXMI MOBILE SHOP', 0, 0);
+  ctx.restore();
+
+  // Top Header Row
+  ctx.fillStyle = '#07140E';
+  ctx.font = 'bold 26px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('LAXMI MOBILE SHOP', 62, 82);
+  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.fillStyle = 'rgba(7, 20, 14, 0.78)';
+  ctx.fillText('LAXMI PRIVILEGE GOLDEN DIGITAL CARD', 62, 108);
+
+  // Golden EMV Chip
+  drawRoundedRect(w - 146, 56, 84, 58, 12);
+  var chipGrad = ctx.createLinearGradient(w - 146, 56, w - 62, 114);
+  chipGrad.addColorStop(0, '#FEF3C7');
+  chipGrad.addColorStop(1, '#D97706');
+  ctx.fillStyle = chipGrad;
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#07140E';
+  ctx.stroke();
+  ctx.strokeRect(w - 134, 68, 60, 34);
+
+  // Customer Avatar Circle (Left)
+  var avCx = 148;
+  var avCy = 266;
+  var avR = 76;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fillStyle = '#07140E';
+  ctx.fill();
+  ctx.clip();
+
+  var drewImg = false;
+  var domAvatar = document.getElementById('dcAvatarImg');
+  var imgToDraw = (domAvatar && domAvatar.complete && domAvatar.naturalWidth > 0) ? domAvatar : null;
+  if (imgToDraw) {
+    try {
+      ctx.drawImage(imgToDraw, avCx - avR, avCy - avR, avR * 2, avR * 2);
+      drewImg = true;
+    } catch (e) { drewImg = false; }
+  }
+  if (!drewImg) {
+    ctx.fillStyle = '#0C2117';
+    ctx.fillRect(avCx - avR, avCy - avR, avR * 2, avR * 2);
+    ctx.fillStyle = '#F5C542';
+    ctx.font = 'bold 48px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    var initials = String(record.customerName || 'LM').trim().slice(0, 2).toUpperCase();
+    ctx.fillText(initials || 'LM', avCx, avCy + 16);
+  }
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#07140E';
+  ctx.stroke();
+
+  // VERIFIED Pill under Avatar
+  drawRoundedRect(avCx - 58, avCy + avR + 14, 116, 30, 15);
+  ctx.fillStyle = '#07140E';
+  ctx.fill();
+  ctx.fillStyle = '#F5C542';
+  ctx.font = 'bold 14px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('VERIFIED ✓', avCx, avCy + avR + 34);
+
+  // Center Details: ONLY Customer ID + Date + Clean Bank Look
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(7, 20, 14, 0.72)';
+  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.fillText('CUSTOMER ID (ग्राहक ID)', 258, 204);
+
+  ctx.fillStyle = '#07140E';
+  ctx.font = 'bold 34px Arial, sans-serif';
+  ctx.fillText(String(record.customerId || 'LMS-VIP'), 258, 246);
+
+  ctx.fillStyle = 'rgba(7, 20, 14, 0.72)';
+  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.fillText('DATE (जारी तारीख)', 258, 302);
+
+  ctx.fillStyle = '#07140E';
+  ctx.font = 'bold 28px Arial, sans-serif';
+  ctx.fillText(String(record.bookingDate || '').split(',')[0], 258, 340);
+
+  if (record.customerPhone) {
+    ctx.fillStyle = 'rgba(7, 20, 14, 0.76)';
+    ctx.font = 'bold 16px Arial, sans-serif';
+    ctx.fillText('MOB: +91 ' + record.customerPhone, 258, 384);
+  }
+
+  // Right Side Scannable QR Box
+  var qrBoxX = w - 246;
+  var qrBoxY = 172;
+  var qrBoxSz = 186;
+  drawRoundedRect(qrBoxX, qrBoxY, qrBoxSz, qrBoxSz, 16);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#07140E';
+  ctx.stroke();
+
+  var matrix = window.lmsBuildQrMatrix(qrText);
+  var mn = matrix.length;
+  var qrPad = 12;
+  var cell = (qrBoxSz - qrPad * 2) / mn;
+  ctx.fillStyle = '#07140E';
+  for (var r = 0; r < mn; r++) {
+    for (var c = 0; c < mn; c++) {
+      if (matrix[r][c]) {
+        ctx.fillRect(qrBoxX + qrPad + c * cell, qrBoxY + qrPad + r * cell, cell + 0.4, cell + 0.4);
+      }
+    }
+  }
+  ctx.fillStyle = '#07140E';
+  ctx.font = 'bold 13px Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SCAN QR FOR FULL SLIP', qrBoxX + qrBoxSz / 2, qrBoxY + qrBoxSz + 22);
+
+  // Bottom Strip
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(7, 20, 14, 0.85)';
+  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.fillText('📍 लोधेश्वर धाम महादेवा, बाराबंकी • डिजिटल गारंटी व स्क्रैच कार्ड', 62, h - 52);
+
+  try {
+    return canvas.toDataURL('image/png');
+  } catch (e) {
+    return '';
+  }
 };
 
 // Shopkeeper-friendly balanced scratch outcome:
@@ -149,6 +338,7 @@ window.lmsToggleQrSlipDetails = function() {
 };
 
 window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
+  var SHOP_PHONE_CONST = '7607278574';
   var b = bookingObj;
   if (typeof b === 'string') {
     var list = [];
@@ -159,11 +349,13 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
       try { cards = JSON.parse(localStorage.getItem('lms_digital_cards') || '[]'); } catch (e) {}
       var foundCard = cards.find(function(c) { return c.bookingId === bookingObj || c.cardId === bookingObj; });
       if (foundCard) {
+        var resolvedMob = foundCard.customerPhone || foundCard.mobile || '';
         b = {
           'Booking ID': foundCard.bookingId,
           'CustomerId': foundCard.customerId,
           'Customer Name': foundCard.customerName,
-          'Mobile Number': foundCard.mobile,
+          'customerPhone': resolvedMob,
+          'Mobile Number': resolvedMob,
           'Device / Product': foundCard.device,
           'Problem / Item': foundCard.problem,
           'Price': foundCard.amount,
@@ -183,8 +375,15 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
 
   var bid = b['Booking ID'] || 'LMS-VIP';
   var cname = b['Customer Name'] || userObj.name || 'Customer';
-  var cmob = String(b['Mobile Number'] || userObj.mob || '7607278574').replace(/\D/g, '').slice(-10);
-  var mobTail = cmob.slice(-4) || '0000';
+  // Strict Customer Phone Extraction — NEVER fall back to SHOP_PHONE_CONST (repair/shop number)
+  var rawCandidateMob = b['customerPhone'] || b['Mobile Number'] || userObj.mob || '';
+  var cmob = String(rawCandidateMob).replace(/\D/g, '').slice(-10);
+  if (cmob === SHOP_PHONE_CONST) {
+    var loggedMob = String(userObj.mob || '').replace(/\D/g, '').slice(-10);
+    cmob = (loggedMob.length === 10 && loggedMob !== SHOP_PHONE_CONST) ? loggedMob : '';
+  }
+
+  var mobTail = cmob.slice(-4) || 'VIP0';
   var custId = b['CustomerId'] || ('LMS-' + mobTail + '-' + String(bid).replace(/[^A-Za-z0-9]/g, '').slice(-4));
   var cdev = b['Device / Product'] || 'Smartphone Device';
   var citem = b['Problem / Item'] || 'Repair & Service';
@@ -199,7 +398,9 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
     customerId: custId,
     bookingId: bid,
     customerName: cname,
+    customerPhone: cmob,
     mobile: cmob,
+    repairPhone: SHOP_PHONE_CONST,
     device: cdev,
     problem: citem,
     amount: rawPrice,
@@ -213,7 +414,7 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   var qrPayload =
     'LAXMI MOBILE SHOP - DIGITAL RECEIPT\n' +
     'Shop: Lodheshwar Dham Mahadeva, Barabanki (+91 7607278574)\n' +
-    'Customer Name: ' + cname + '\n' +
+    'Customer Name: ' + cname + (cmob ? (' (+91 ' + cmob + ')') : '') + '\n' +
     'Customer ID: ' + custId + ' (Ticket #' + bid + ')\n' +
     'Booking Date: ' + bookingDate + '\n' +
     'Pickup Date: ' + pickupDate + '\n' +
@@ -232,7 +433,10 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   // Card Face (ONLY Customer ID, Date, Scanner, and Customer Avatar Photo — clean Golden Bank Card!)
   var avatarEl = document.getElementById('dcAvatarImg');
   if (avatarEl) {
-    avatarEl.src = custAvatar || 'img/laxmi_logo.jpg?v=5';
+    var safeFallbackLogo = (window.LaxmiNative && typeof window.LaxmiNative.getAssetDataUri === 'function')
+      ? (window.LaxmiNative.getAssetDataUri('img/laxmi_logo.jpg') || 'img/laxmi_logo.jpg?v=6')
+      : 'img/laxmi_logo.jpg?v=6';
+    avatarEl.src = custAvatar || safeFallbackLogo;
     avatarEl.onerror = function() { if (window.lmsFixImg) window.lmsFixImg(avatarEl); };
   }
   var idEl = document.getElementById('dcCustId');
@@ -244,7 +448,7 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
 
   // Full Scannable QR Verification Slip Details (shown when QR is tapped/scanned)
   var mapSet = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
-  mapSet('qrSlipCustName', cname + ' (+91 ' + cmob + ')');
+  mapSet('qrSlipCustName', cname + (cmob ? (' (+91 ' + cmob + ')') : ''));
   mapSet('qrSlipCustId', custId + ' / #' + bid);
   mapSet('qrSlipBookingDate', bookingDate);
   mapSet('qrSlipPickupDate', pickupDate);
@@ -261,7 +465,7 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   var buildWaMsg = function() {
     return '🏆 *LAXMI MOBILE SHOP — OFFICIAL GOLDEN DIGITAL CARD*\n' +
       '🆔 Customer ID: *' + custId + '* (Ticket #' + bid + ')\n' +
-      '👤 Customer Name: ' + cname + ' (+91 ' + cmob + ')\n' +
+      '👤 Customer Name: ' + cname + (cmob ? (' (+91 ' + cmob + ')') : '') + '\n' +
       '📅 Booking Date: ' + bookingDate + '\n' +
       '📦 Pickup Date: ' + pickupDate + '\n' +
       '📱 Device: ' + cdev + '\n' +
@@ -271,16 +475,31 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
       '📍 Laxmi Mobile Shop, Lodheshwar Dham Mahadeva, Barabanki • Tech: Rakesh Yadav (+91 7607278574)';
   };
 
+  function sendOnlyDigitalCardPhotoToCustomer() {
+    if (cmob.length !== 10 || cmob === SHOP_PHONE_CONST) {
+      if (typeof window.showToast === 'function') {
+        window.showToast('ग्राहक का सही 10-अंकों का लॉगिन नंबर नहीं है — रिपेयर नंबर पर कार्ड नहीं भेजा जाएगा।', true);
+      }
+      return;
+    }
+    var cardPngDataUrl = window.lmsRenderDigitalCardImageDataUrl(record, custAvatar, qrPayload);
+    if (cardPngDataUrl && window.LaxmiNative && typeof window.LaxmiNative.shareDigitalCardImageToWhatsApp === 'function') {
+      window.LaxmiNative.shareDigitalCardImageToWhatsApp(cardPngDataUrl, cmob, 'Laxmi_Digital_Card_' + custId + '.png');
+      if (typeof window.showToast === 'function') {
+        window.showToast('🪪 +91 ' + cmob + ' पर सिर्फ़ Digital Card फ़ोटो भेजा जा रहा है!');
+      }
+    } else if (window.LaxmiNative && typeof window.LaxmiNative.openCustomerWhatsAppTo === 'function') {
+      window.LaxmiNative.openCustomerWhatsAppTo(cmob, buildWaMsg());
+    }
+  }
+
   var custWaBtn = document.getElementById('dcSendCustWaBtn');
   if (custWaBtn) {
-    custWaBtn.textContent = '📲 Customer WhatsApp (' + (cmob || 'Logged Number') + ') Par Bhejein';
+    custWaBtn.textContent = cmob
+      ? ('🪪 सिर्फ़ Card Photo (+91 ' + cmob + ') पर भेजें')
+      : '⚠️ ग्राहक का नंबर मौजूद नहीं है';
     custWaBtn.onclick = function() {
-      var msg = buildWaMsg();
-      if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
-        window.LaxmiNative.openWhatsAppTo(cmob, msg);
-      } else if (typeof openWhatsAppChat === 'function') {
-        openWhatsAppChat(msg);
-      }
+      sendOnlyDigitalCardPhotoToCustomer();
     };
   }
 
@@ -297,12 +516,10 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   if (typeof renderProfilePage === 'function') renderProfilePage();
   if (typeof renderOwnerDashboard === 'function') renderOwnerDashboard();
 
-  if (autoSendCustomerWa && cmob.length === 10) {
+  if (autoSendCustomerWa) {
     setTimeout(function() {
-      if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
-        window.LaxmiNative.openWhatsAppTo(cmob, buildWaMsg());
-      }
-    }, 650);
+      sendOnlyDigitalCardPhotoToCustomer();
+    }, 550);
   }
 };
 

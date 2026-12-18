@@ -1,24 +1,24 @@
 // Laxmi Mobile Shop — Branded Electronics Store, 18+ Repair Brands, 15 Spare Parts (Gramin Hinglish + Cache-Busted Assets)
 
 window.LMS_CATEGORIES = [
-  { id: 'all', name: 'सारा सामान', tag: 'सब देखें →', icon: '⚡', image: 'img/hero_showcase.jpg?v=5' },
-  { id: 'Audio', name: 'इयरबड्स व हेडफोन', tag: 'खरीदें →', icon: '🎧', image: 'img/prod_earbuds.jpg?v=5' },
-  { id: 'Smartwatches', name: 'स्मार्ट घड़ी', tag: 'खरीदें →', icon: '⌚', image: 'img/prod_smartwatch.jpg?v=5' },
-  { id: 'Phones', name: 'नए 5G फ़ोन', tag: 'खरीदें →', icon: '📱', image: 'img/prod_phone.jpg?v=5' },
-  { id: 'Accessories', name: 'पावरबैंक व अन्य', tag: 'खरीदें →', icon: '🔋', image: 'img/prod_charger.jpg?v=5' },
-  { id: 'Gaming', name: 'गेमिंग कंट्रोलर', tag: 'खरीदें →', icon: '🎮', image: 'img/prod_gaming.jpg?v=5' },
-  { id: 'Chargers', name: 'तेज़ चार्जर', tag: 'खरीदें →', icon: '🔌', image: 'img/prod_charger.jpg?v=5' }
+  { id: 'all', name: 'सारा सामान', tag: 'सब देखें →', icon: '⚡', image: 'img/hero_showcase.jpg?v=6' },
+  { id: 'Audio', name: 'इयरबड्स व हेडफोन', tag: 'बुक करें →', icon: '🎧', image: 'img/prod_earbuds.jpg?v=6' },
+  { id: 'Smartwatches', name: 'स्मार्ट घड़ी', tag: 'बुक करें →', icon: '⌚', image: 'img/prod_smartwatch.jpg?v=6' },
+  { id: 'Phones', name: 'नए 5G फ़ोन', tag: 'बुक करें →', icon: '📱', image: 'img/prod_phone.jpg?v=6' },
+  { id: 'Accessories', name: 'पावरबैंक व अन्य', tag: 'बुक करें →', icon: '🔋', image: 'img/prod_charger.jpg?v=6' },
+  { id: 'Gaming', name: 'गेमिंग कंट्रोलर', tag: 'बुक करें →', icon: '🎮', image: 'img/prod_gaming.jpg?v=6' },
+  { id: 'Chargers', name: 'तेज़ चार्जर', tag: 'बुक करें →', icon: '🔌', image: 'img/prod_charger.jpg?v=6' }
 ];
 
 window.LMS_DEFAULT_PRODUCTS = [
-  { id: 'P101', category: 'Audio', name: 'boAt Nirvana ANC हेडफ़ोन (Original)', brand: 'boAt', price: 1499, mrp: 2999, badge: '50% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 8, svgType: 'headphones', image: 'img/prod_headphones.jpg?v=5' },
-  { id: 'P102', category: 'Audio', name: 'AirPods Pro Max TWS इयरबड्स', brand: 'Apple / OEM', price: 699, mrp: 1599, badge: 'नया स्टॉक', warranty: '6 महीने दुकान वारंटी', stock: 14, svgType: 'earbuds', image: 'img/prod_earbuds.jpg?v=5' },
-  { id: 'P103', category: 'Smartwatches', name: 'Fire-Boltt कॉलिंग स्मार्टवॉच', brand: 'Fire-Boltt', price: 1299, mrp: 2499, badge: '48% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 6, svgType: 'watch', image: 'img/prod_smartwatch.jpg?v=5' },
-  { id: 'P104', category: 'Accessories', name: 'Mi 20000mAh 33W पावरबैंक', brand: 'Xiaomi / Mi', price: 899, mrp: 1699, badge: 'बढ़िया मांग', warranty: '1 साल वारंटी', stock: 10, svgType: 'powerbank', image: 'img/prod_charger.jpg?v=5' },
-  { id: 'P105', category: 'Phones', name: 'Samsung Galaxy A16 5G (128GB)', brand: 'Samsung', price: 12999, mrp: 15499, badge: 'एक्सचेंज डील', warranty: '1 साल कंपनी वारंटी', stock: 4, svgType: 'phone', image: 'img/prod_phone.jpg?v=5' },
-  { id: 'P106', category: 'Phones', name: 'Redmi Note 13 / 13C 5G फ़ोन', brand: 'Redmi / Xiaomi', price: 9499, mrp: 10999, badge: 'छात्र पसंद', warranty: '1 साल कंपनी वारंटी', stock: 5, svgType: 'phone', image: 'img/prod_phone.jpg?v=5' },
-  { id: 'P107', category: 'Gaming', name: 'EvoFox वायरलेस गेमिंग रिमोट', brand: 'EvoFox', price: 999, mrp: 1899, badge: 'गेमिंग प्रो', warranty: '6 महीने वारंटी', stock: 7, svgType: 'gamepad', image: 'img/prod_gaming.jpg?v=5' },
-  { id: 'P108', category: 'Chargers', name: '33W SuperVOOC फास्ट चार्जर', brand: 'Original OEM', price: 349, mrp: 799, badge: '56% छूट', warranty: '6 महीने बदली वारंटी', stock: 25, svgType: 'charger', image: 'img/prod_charger.jpg?v=5' }
+  { id: 'P101', category: 'Audio', name: 'boAt Nirvana ANC हेडफ़ोन (Original)', brand: 'boAt', price: 1499, mrp: 2999, badge: '50% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 8, available: true, isDummy: true, svgType: 'headphones', image: 'img/prod_headphones.jpg?v=6' },
+  { id: 'P102', category: 'Audio', name: 'AirPods Pro Max TWS इयरबड्स', brand: 'Apple / OEM', price: 699, mrp: 1599, badge: 'नया स्टॉक', warranty: '6 महीने दुकान वारंटी', stock: 14, available: true, isDummy: true, svgType: 'earbuds', image: 'img/prod_earbuds.jpg?v=6' },
+  { id: 'P103', category: 'Smartwatches', name: 'Fire-Boltt कॉलिंग स्मार्टवॉच', brand: 'Fire-Boltt', price: 1299, mrp: 2499, badge: '48% छूट', warranty: '1 साल ब्रांड वारंटी', stock: 6, available: true, isDummy: true, svgType: 'watch', image: 'img/prod_smartwatch.jpg?v=6' },
+  { id: 'P104', category: 'Accessories', name: 'Mi 20000mAh 33W पावरबैंक', brand: 'Xiaomi / Mi', price: 899, mrp: 1699, badge: 'बढ़िया मांग', warranty: '1 साल वारंटी', stock: 10, available: true, isDummy: true, svgType: 'powerbank', image: 'img/prod_charger.jpg?v=6' },
+  { id: 'P105', category: 'Phones', name: 'Samsung Galaxy A16 5G (128GB)', brand: 'Samsung', price: 12999, mrp: 15499, badge: 'एक्सचेंज डील', warranty: '1 साल कंपनी वारंटी', stock: 4, available: true, isDummy: true, svgType: 'phone', image: 'img/prod_phone.jpg?v=6' },
+  { id: 'P106', category: 'Phones', name: 'Redmi Note 13 / 13C 5G फ़ोन', brand: 'Redmi / Xiaomi', price: 9499, mrp: 10999, badge: 'छात्र पसंद', warranty: '1 साल कंपनी वारंटी', stock: 5, available: true, isDummy: true, svgType: 'phone', image: 'img/prod_phone.jpg?v=6' },
+  { id: 'P107', category: 'Gaming', name: 'EvoFox वायरलेस गेमिंग रिमोट', brand: 'EvoFox', price: 999, mrp: 1899, badge: 'गेमिंग प्रो', warranty: '6 महीने वारंटी', stock: 7, available: true, isDummy: true, svgType: 'gamepad', image: 'img/prod_gaming.jpg?v=6' },
+  { id: 'P108', category: 'Chargers', name: '33W SuperVOOC फास्ट चार्जर', brand: 'Original OEM', price: 349, mrp: 799, badge: '56% छूट', warranty: '6 महीने बदली वारंटी', stock: 25, available: true, isDummy: true, svgType: 'charger', image: 'img/prod_charger.jpg?v=6' }
 ];
 
 window.LMS_REPAIR_BRANDS = [
@@ -43,21 +43,21 @@ window.LMS_REPAIR_BRANDS = [
 ];
 
 window.LMS_SPARE_PARTS = [
-  { id: 'SP01', group: 'स्क्रीन व डिस्प्ले', name: 'डिस्प्ले कॉम्बो फोल्डर (Original)', price: 1450, note: 'असली चमकदार डिस्प्ले व तेज़ टच क्वालिटी', svg: 'display', colors: [] },
-  { id: 'SP02', group: 'स्क्रीन व डिस्प्ले', name: 'सिर्फ़ ऊपर का ग्लास (OCA फिटिंग)', price: 550, note: 'बबल-फ्री मशीन से असली ग्लास बदली', svg: 'glass', colors: [] },
-  { id: 'SP03', group: 'बॉडी व कवर', name: 'पीछे का बैक पैनल (Back Cover)', price: 420, note: 'शोरूम जैसी नई फिनिशिंग वाला ढक्कन', svg: 'backcover', colors: ['#dc2626', '#2563eb', '#111827'] },
-  { id: 'SP04', group: 'बॉडी व कवर', name: 'कैमरा लेंस ग्लास', price: 180, note: 'साफ़ फ़ोटो के लिए नया कैमरा शीशा', svg: 'camlens', colors: [] },
-  { id: 'SP05', group: 'बॉडी व कवर', name: 'आवाज़ / साइड बटन सेट', price: 150, note: 'मज़बूत वॉल्यूम व पावर बटन', svg: 'volbtn', colors: ['#111827', '#2563eb'] },
-  { id: 'SP06', group: 'बैटरी व चार्जिंग', name: 'असली बैटरी बदली (6 माह गारंटी)', price: 780, note: 'लंबे बैकअप वाली ओरिजिनल बैटरी', svg: 'battery', colors: [] },
-  { id: 'SP07', group: 'बैटरी व चार्जिंग', name: 'चार्जिंग पिन व सब-बोर्ड (CC Board)', price: 450, note: 'फास्ट चार्जिंग पिन व साफ़ माइक बोर्ड', svg: 'pcb', colors: [] },
-  { id: 'SP08', group: 'कैमरा व स्पीकर', name: 'आगे का सेल्फ़ी कैमरा', price: 520, note: 'साफ़ और चमकदार सेल्फ़ी कैमरा', svg: 'camera', colors: [] },
-  { id: 'SP09', group: 'कैमरा व स्पीकर', name: 'पीछे का मेन कैमरा', price: 890, note: 'ओरिजिनल बड़ा कैमरा लेंस', svg: 'camera', colors: [] },
-  { id: 'SP10', group: 'कैमरा व स्पीकर', name: 'रिंगर / लाउड स्पीकर बॉक्स', price: 280, note: 'तेज़ व साफ़ आवाज़ वाला स्पीकर', svg: 'ringer', colors: [] },
-  { id: 'SP11', group: 'पत्ता व अंदरूनी IC', name: 'पावर / फिंगरप्रिंट पत्ता', price: 260, note: 'असली पावर बटन व फिंगर सेंसर पत्ता', svg: 'flex', colors: [] },
-  { id: 'SP12', group: 'पत्ता व अंदरूनी IC', name: 'डुअल सिम ट्रे होल्डर', price: 140, note: 'फ़ोन के रंग से मिलता सिम ट्रे', svg: 'simtray', colors: ['#2563eb', '#dc2626', '#111827'] },
-  { id: 'SP13', group: 'पत्ता व अंदरूनी IC', name: 'डिस्प्ले कनेक्टर पत्ता', price: 380, note: 'मेन स्क्रीन सप्लाई पत्ता', svg: 'flex', colors: [] },
-  { id: 'SP14', group: 'पत्ता व अंदरूनी IC', name: 'मेन बोर्ड से सब-बोर्ड पत्ता', price: 390, note: 'नेटवर्क और चार्जिंग सप्लाई पत्ता', svg: 'flex', colors: [] },
-  { id: 'SP15', group: 'पत्ता व अंदरूनी IC', name: 'डेड फ़ोन / CPU-IC रिपेयरिंग', price: 650, note: 'माइक्रोस्कोप से पानी या बंद फ़ोन चालू करना', svg: 'ic', colors: [] }
+  { id: 'SP01', group: 'स्क्रीन व डिस्प्ले', name: 'डिस्प्ले कॉम्बो फोल्डर (Original)', price: 1300, laborCharge: 150, quality: 'Original', stock: 8, available: true, isDummy: true, note: 'असली चमकदार डिस्प्ले व तेज़ टच क्वालिटी', svg: 'display', image: 'img/part_display.jpg?v=6', colors: [] },
+  { id: 'SP02', group: 'स्क्रीन व डिस्प्ले', name: 'सिर्फ़ ऊपर का ग्लास (OCA फिटिंग)', price: 450, laborCharge: 100, quality: 'Original', stock: 12, available: true, isDummy: true, note: 'बबल-फ्री मशीन से असली ग्लास बदली', svg: 'glass', image: 'img/part_display.jpg?v=6', colors: [] },
+  { id: 'SP03', group: 'बॉडी व कवर', name: 'पीछे का बैक पैनल (Back Cover)', price: 350, laborCharge: 70, quality: 'Original', stock: 10, available: true, isDummy: true, note: 'शोरूम जैसी नई फिनिशिंग वाला ढक्कन', svg: 'backcover', image: 'img/part_display.jpg?v=6', colors: ['#dc2626', '#2563eb', '#111827'] },
+  { id: 'SP04', group: 'बॉडी व कवर', name: 'कैमरा लेंस ग्लास', price: 130, laborCharge: 50, quality: 'Original', stock: 18, available: true, isDummy: true, note: 'साफ़ फ़ोटो के लिए नया कैमरा शीशा', svg: 'camlens', image: 'img/part_camera.jpg?v=6', colors: [] },
+  { id: 'SP05', group: 'बॉडी व कवर', name: 'आवाज़ / साइड बटन सेट', price: 100, laborCharge: 50, quality: 'Compatible', stock: 15, available: true, isDummy: true, note: 'मज़बूत वॉल्यूम व पावर बटन', svg: 'volbtn', image: 'img/part_charging.jpg?v=6', colors: ['#111827', '#2563eb'] },
+  { id: 'SP06', group: 'बैटरी व चार्जिंग', name: 'असली बैटरी बदली (6 माह गारंटी)', price: 680, laborCharge: 100, quality: 'Original', stock: 9, available: true, isDummy: true, note: 'लंबे बैकअप वाली ओरिजिनल बैटरी', svg: 'battery', image: 'img/part_battery.jpg?v=6', colors: [] },
+  { id: 'SP07', group: 'बैटरी व चार्जिंग', name: 'चार्जिंग पिन व सब-बोर्ड (CC Board)', price: 350, laborCharge: 100, quality: 'Original', stock: 14, available: true, isDummy: true, note: 'फास्ट चार्जिंग पिन व साफ़ माइक बोर्ड', svg: 'pcb', image: 'img/part_charging.jpg?v=6', colors: [] },
+  { id: 'SP08', group: 'कैमरा व स्पीकर', name: 'आगे का सेल्फ़ी कैमरा', price: 420, laborCharge: 100, quality: 'Original', stock: 7, available: true, isDummy: true, note: 'साफ़ और चमकदार सेल्फ़ी कैमरा', svg: 'camera', image: 'img/part_camera.jpg?v=6', colors: [] },
+  { id: 'SP09', group: 'कैमरा व स्पीकर', name: 'पीछे का मेन कैमरा', price: 790, laborCharge: 100, quality: 'Original', stock: 5, available: true, isDummy: true, note: 'ओरिजिनल बड़ा कैमरा लेंस', svg: 'camera', image: 'img/part_camera.jpg?v=6', colors: [] },
+  { id: 'SP10', group: 'कैमरा व स्पीकर', name: 'रिंगर / लाउड स्पीकर बॉक्स', price: 220, laborCharge: 60, quality: 'Original', stock: 11, available: true, isDummy: true, note: 'तेज़ व साफ़ आवाज़ वाला स्पीकर', svg: 'ringer', image: 'img/part_charging.jpg?v=6', colors: [] },
+  { id: 'SP11', group: 'पत्ता व अंदरूनी IC', name: 'पावर / फिंगरप्रिंट पत्ता', price: 200, laborCharge: 60, quality: 'Compatible', stock: 12, available: true, isDummy: true, note: 'असली पावर बटन व फिंगर सेंसर पत्ता', svg: 'flex', image: 'img/part_charging.jpg?v=6', colors: [] },
+  { id: 'SP12', group: 'पत्ता व अंदरूनी IC', name: 'डुअल सिम ट्रे होल्डर', price: 110, laborCharge: 30, quality: 'Compatible', stock: 20, available: true, isDummy: true, note: 'फ़ोन के रंग से मिलता सिम ट्रे', svg: 'simtray', image: 'img/part_charging.jpg?v=6', colors: ['#2563eb', '#dc2626', '#111827'] },
+  { id: 'SP13', group: 'पत्ता व अंदरूनी IC', name: 'डिस्प्ले कनेक्टर पत्ता', price: 280, laborCharge: 100, quality: 'Original', stock: 8, available: true, isDummy: true, note: 'मेन स्क्रीन सप्लाई पत्ता', svg: 'flex', image: 'img/part_display.jpg?v=6', colors: [] },
+  { id: 'SP14', group: 'पत्ता व अंदरूनी IC', name: 'मेन बोर्ड से सब-बोर्ड पत्ता', price: 290, laborCharge: 100, quality: 'Original', stock: 9, available: true, isDummy: true, note: 'नेटवर्क और चार्जिंग सप्लाई पत्ता', svg: 'flex', image: 'img/part_charging.jpg?v=6', colors: [] },
+  { id: 'SP15', group: 'पत्ता व अंदरूनी IC', name: 'डेड फ़ोन / CPU-IC रिपेयरिंग', price: 450, laborCharge: 200, quality: 'Original', stock: 6, available: true, isDummy: true, note: 'माइक्रोस्कोप से पानी या बंद फ़ोन चालू करना', svg: 'ic', image: 'img/part_charging.jpg?v=6', colors: [] }
 ];
 
 window.lmsProductSvg = function(type) {

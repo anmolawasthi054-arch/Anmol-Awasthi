@@ -7,14 +7,41 @@
   var SHEET_ID = '1Io4QztEC8qZhopC2lDSuECm4W-qAFUNS0u51C_nGLEw';
 
   var STATUS_STEPS = [
-    { key: 'Received', label: 'Booked' },
+    { key: 'Pending', label: 'Pending' },
+    { key: 'Received', label: 'Pending' },
     { key: 'Inspection', label: 'Check' },
-    { key: 'Parts Allocation', label: 'Part' },
-    { key: 'In Repair', label: 'Repair' },
+    { key: 'In Progress', label: 'In Progress' },
+    { key: 'In Repair', label: 'In Progress' },
     { key: 'Quality Testing', label: 'Testing' },
+    { key: 'Ready', label: 'Ready' },
     { key: 'Ready For Pickup', label: 'Ready' },
-    { key: 'Completed', label: 'Done' }
+    { key: 'Picked', label: 'Picked' },
+    { key: 'Completed ✅', label: 'Completed ✅' },
+    { key: 'Completed', label: 'Completed ✅' }
   ];
+
+  var PROFILE_STAGE_FLOW = [
+    { key: 'Pending', label: 'Pending' },
+    { key: 'In Progress', label: 'In Progress' },
+    { key: 'Ready', label: 'Ready' },
+    { key: 'Picked', label: 'Picked' },
+    { key: 'Completed ✅', label: 'Completed ✅' }
+  ];
+
+  function mapStatusStageIndex(statusStr) {
+    var s = String(statusStr || '').trim().toLowerCase();
+    if (s === 'completed ✅' || s === 'completed' || s === 'closed' || s === 'done') return 4;
+    if (s === 'picked') return 3;
+    if (s === 'ready' || s === 'ready for pickup') return 2;
+    if (s === 'in progress' || s === 'in repair' || s === 'inspection' || s === 'parts allocation' || s === 'quality testing') return 1;
+    return 0;
+  }
+
+  function sanitizeCustomerPhone(raw) {
+    var clean = String(raw || '').replace(/\D/g, '').slice(-10);
+    if (clean.length !== 10 || clean === SHOP_PHONE) return '';
+    return clean;
+  }
 
   var DEFAULT_OFFERS = [
     { id: 'OF1', title: 'छात्र क्लब कॉम्बो 20% छूट', code: 'STUDENT20', desc: 'डिस्प्ले कॉम्बो + 11D ग्लास + बैक स्किन पर 20% तक छात्र छूट!', badge: 'छात्र खास' },
@@ -29,13 +56,13 @@
       title: 'लाइव डिस्प्ले कॉम्बो फिटिंग व OCA मशीन लैब',
       duration: '00:24',
       views: '4.8K',
-      thumb: 'img/repair_work_1.jpg?v=5',
+      thumb: 'img/repair_work_1.jpg?v=6',
       desc: 'देखें कैसे मिस्त्री राकेश यादव बिना धूल और बिना बबल के OCA मशीन से असली क्वालिटी डिस्प्ले फिटिंग और टच जांच करते हैं। हर रिपेयर के बाद गोल्डन QR गारंटी कार्ड मिलता है।',
       scenes: [
-        { img: 'img/repair_work_1.jpg?v=5', caption: 'स्टेप 1: साफ वर्कबेंच पर पुरानी टूटी स्क्रीन अलग करना' },
-        { img: 'img/repair_work_2.jpg?v=5', caption: 'स्टेप 2: मदरबोर्ड कनेक्टर व पत्ते की सफाई और जांच' },
-        { img: 'img/repair_work_3.jpg?v=5', caption: 'स्टेप 3: OCA मशीन फिटिंग और टच ब्राइटनेस फाइनल टेस्ट' },
-        { img: 'img/shop_banner.jpg?v=5', caption: 'लक्ष्मी मोबाइल शॉप — लोधेश्वर धाम महादेवा काउंटर तैयार!' }
+        { img: 'img/repair_work_1.jpg?v=6', caption: 'स्टेप 1: साफ वर्कबेंच पर पुरानी टूटी स्क्रीन अलग करना' },
+        { img: 'img/repair_work_2.jpg?v=6', caption: 'स्टेप 2: मदरबोर्ड कनेक्टर व पत्ते की सफाई और जांच' },
+        { img: 'img/repair_work_3.jpg?v=6', caption: 'स्टेप 3: OCA मशीन फिटिंग और टच ब्राइटनेस फाइनल टेस्ट' },
+        { img: 'img/shop_banner.jpg?v=6', caption: 'लक्ष्मी मोबाइल शॉप — लोधेश्वर धाम महादेवा काउंटर तैयार!' }
       ]
     },
     {
@@ -44,12 +71,12 @@
       title: 'चार्जिंग IC, नेटवर्क व बंद फोन मदरबोर्ड रिपेयर',
       duration: '00:24',
       views: '6.2K',
-      thumb: 'img/repair_work_2.jpg?v=5',
+      thumb: 'img/repair_work_2.jpg?v=6',
       desc: 'माइक्रोस्कोप के नीचे बारीक IC सोल्डरिंग और CPU/चार्जिंग IC रिपेयर का लाइव वीडियो। पानी गए या बंद पड़े फोन का डेटा सुरक्षित रखते हुए चिप-लेवल रिपेयर।',
       scenes: [
-        { img: 'img/repair_work_2.jpg?v=5', caption: 'माइक्रोस्कोप जांच: शॉर्ट सर्किट और चार्जिंग IC लाइन चेक' },
-        { img: 'img/repair_work_3.jpg?v=5', caption: 'सही हीट गन सोल्डरिंग और असली चार्जिंग बोर्ड फिटिंग' },
-        { img: 'img/repair_work_1.jpg?v=5', caption: 'मीटर पर फास्ट चार्जिंग व नेटवर्क सिग्नल पक्की जांच' }
+        { img: 'img/repair_work_2.jpg?v=6', caption: 'माइक्रोस्कोप जांच: शॉर्ट सर्किट और चार्जिंग IC लाइन चेक' },
+        { img: 'img/repair_work_3.jpg?v=6', caption: 'सही हीट गन सोल्डरिंग और असली चार्जिंग बोर्ड फिटिंग' },
+        { img: 'img/repair_work_1.jpg?v=6', caption: 'मीटर पर फास्ट चार्जिंग व नेटवर्क सिग्नल पक्की जांच' }
       ]
     },
     {
@@ -58,13 +85,13 @@
       title: 'ब्रांडेड हेडफोन, ईयरबड्स व गेमिंग सामान देखें',
       duration: '00:24',
       views: '3.5K',
-      thumb: 'img/hero_showcase.jpg?v=5',
+      thumb: 'img/hero_showcase.jpg?v=6',
       desc: 'लक्ष्मी मोबाइल शॉप इलेक्ट्रॉनिक्स स्टोर के असली सामान की अनबॉक्सिंग: boAt ANC हेडफोन, AirPods TWS बड्स, Fire-Boltt स्मार्टवॉच और गेमिंग कंट्रोलर पक्की वारंटी के साथ।',
       scenes: [
-        { img: 'img/hero_showcase.jpg?v=5', caption: 'boAt स्टूडियो ANC हेडफोन — शानदार आवाज व 1 साल वारंटी' },
-        { img: 'img/prod_earbuds.jpg?v=5', caption: 'AirPods Pro Max TWS — छोटा साइज, दमदार साउंड!' },
-        { img: 'img/prod_smartwatch.jpg?v=5', caption: 'Fire-Boltt AMOLED कॉलिंग वॉच — चमकदार स्क्रीन व मजबूत बॉडी' },
-        { img: 'img/prod_gaming.jpg?v=5', caption: 'EvoFox वायरलेस गेमिंग कंट्रोलर — गेम खेलने का असली मजा' }
+        { img: 'img/hero_showcase.jpg?v=6', caption: 'boAt स्टूडियो ANC हेडफोन — शानदार आवाज व 1 साल वारंटी' },
+        { img: 'img/prod_earbuds.jpg?v=6', caption: 'AirPods Pro Max TWS — छोटा साइज, दमदार साउंड!' },
+        { img: 'img/prod_smartwatch.jpg?v=6', caption: 'Fire-Boltt AMOLED कॉलिंग वॉच — चमकदार स्क्रीन व मजबूत बॉडी' },
+        { img: 'img/prod_gaming.jpg?v=6', caption: 'EvoFox वायरलेस गेमिंग कंट्रोलर — गेम खेलने का असली मजा' }
       ]
     },
     {
@@ -73,12 +100,12 @@
       title: 'गोल्डन डिजिटल कार्ड, QR पर्ची व फोन एक्सचेंज जानकारी',
       duration: '00:20',
       views: '5.4K',
-      thumb: 'img/shop_banner.jpg?v=5',
+      thumb: 'img/shop_banner.jpg?v=6',
       desc: 'ऑनलाइन साइट और लक्ष्मी मोबाइल शॉप में फर्क: हर काम पर गोल्डन डिजिटल कार्ड, QR स्कैन करने पर बुकिंग/वापसी तारीख और खर्च की पर्ची, WhatsApp कॉपी व पुराने फोन पर ₹500 एक्स्ट्रा बोनस।',
       scenes: [
-        { img: 'img/shop_banner.jpg?v=5', caption: 'लक्ष्मी मोबाइल शॉप — लोधेश्वर धाम महादेवा, बाराबंकी' },
-        { img: 'img/banner_exchange.jpg?v=5', caption: 'पुराना फोन बदलें — बढ़िया दाम + ₹500 दुकान बोनस' },
-        { img: 'img/banner_student.jpg?v=5', caption: 'छात्रों को 20% छूट + गोल्डन QR कार्ड सीधे WhatsApp पर!' }
+        { img: 'img/shop_banner.jpg?v=6', caption: 'लक्ष्मी मोबाइल शॉप — लोधेश्वर धाम महादेवा, बाराबंकी' },
+        { img: 'img/banner_exchange.jpg?v=6', caption: 'पुराना फोन बदलें — बढ़िया दाम + ₹500 दुकान बोनस' },
+        { img: 'img/banner_student.jpg?v=6', caption: 'छात्रों को 20% छूट + गोल्डन QR कार्ड सीधे WhatsApp पर!' }
       ]
     }
   ];
@@ -110,11 +137,11 @@
   // ==================== ASSET RECOVERY HELPERS (WEBVIEW + BASE64 FALLBACK) ====================
   window.lmsResolveAssetUrl = function(src) {
     var s = String(src || '').trim();
-    if (!s) return 'img/laxmi_logo.jpg?v=5';
+    if (!s) return 'img/laxmi_logo.jpg?v=6';
     if (s.indexOf('data:') === 0 || s.indexOf('blob:') === 0 || s.indexOf('http://') === 0 || s.indexOf('https://') === 0) {
       return s;
     }
-    return s.indexOf('?') >= 0 ? s : (s + '?v=5');
+    return s.indexOf('?') >= 0 ? s.replace(/\?v=\d+/, '?v=6') : (s + '?v=6');
   };
 
   window.lmsFixImg = function(imgEl) {
@@ -248,32 +275,80 @@
     reader.readAsDataURL(file);
   }
 
-  // ==================== DATA ACCESSORS ====================
+  // ==================== DATA ACCESSORS (DUMMY VS REAL + STRICT PHONE SEPARATION) ====================
+  function isDummyPurged() {
+    try { return localStorage.getItem('lms_dummy_purged') === '1'; } catch (e) { return false; }
+  }
+
+  function isRealProductsMode() {
+    var custom = loadJson('lms_custom_products', []);
+    return (Array.isArray(custom) && custom.length > 0) || isDummyPurged();
+  }
+
+  function isRealPartsMode() {
+    var customParts = loadJson('lms_custom_spare_parts', []);
+    return (Array.isArray(customParts) && customParts.length > 0) || isDummyPurged();
+  }
+
   function getBookings() {
     var list = loadJson('lms_bookings', null);
+    var purged = isDummyPurged();
+    var custMob = sanitizeCustomerPhone(state.user.mob);
+
     if (!Array.isArray(list)) {
-      list = [
-        {
-          'Booking ID': 'LMS-2601',
-          'CustomerId': 'LMS-8574-2601',
-          'Customer Name': state.user.name || 'Customer',
-          'Mobile Number': state.user.mob || SHOP_PHONE,
-          'Device / Product': 'Redmi Note 13 Pro',
-          'Brand': 'Xiaomi / Redmi',
-          'Model': 'Redmi Note 13 / 13 Pro',
-          'Problem / Item': 'Display Combo Folder + 11D Glass',
-          'ProblemNote': 'OCA Dust-Free Fitting',
-          'Price': 1450,
-          'Status': 'In Repair',
-          'Timestamp': new Date(Date.now() - 86400000).toLocaleString('en-IN'),
-          'CompletedAt': '',
-          'ClosedAt': '',
-          'IsStudent': true
-        }
-      ];
+      if (purged) {
+        list = [];
+      } else {
+        list = [
+          {
+            'Booking ID': 'LMS-2601',
+            'CustomerId': custMob ? ('LMS-' + custMob.slice(-4) + '-2601') : 'LMS-DEMO-2601',
+            'Customer Name': (state.user.name && state.user.name !== 'Customer') ? state.user.name : 'ग्राहक (डेमो)',
+            'customerPhone': custMob,
+            'Mobile Number': custMob,
+            'repairPhone': SHOP_PHONE,
+            'Device / Product': 'Redmi Note 13 Pro',
+            'Brand': 'Xiaomi / Redmi',
+            'Model': 'Redmi Note 13 / 13 Pro',
+            'Problem / Item': 'Display Combo Folder + 11D Glass',
+            'ProblemNote': 'OCA Dust-Free Fitting',
+            'Price': 1450,
+            'Status': 'In Progress',
+            'Timestamp': new Date(Date.now() - 86400000).toLocaleString('en-IN'),
+            'CompletedAt': '',
+            'ClosedAt': '',
+            'IsStudent': false,
+            'isDummy': true
+          }
+        ];
+      }
       saveJson('lms_bookings', list);
     }
-    return list;
+
+    // Sanitize old cached records that accidentally stored SHOP_PHONE in Mobile Number
+    var changed = false;
+    var cleaned = list.map(function(b) {
+      var m = String(b['customerPhone'] || b['Mobile Number'] || '').replace(/\D/g, '').slice(-10);
+      if (m === SHOP_PHONE) {
+        changed = true;
+        var clone = Object.assign({}, b);
+        clone['customerPhone'] = custMob;
+        clone['Mobile Number'] = custMob;
+        clone['repairPhone'] = SHOP_PHONE;
+        return clone;
+      }
+      return b;
+    });
+    if (changed) saveJson('lms_bookings', cleaned);
+
+    // If real bookings exist alongside a dummy sample, automatically hide dummy sample so they never mix
+    var hasReal = cleaned.some(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
+    if (hasReal || purged) {
+      var filtered = cleaned.filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
+      if (filtered.length !== cleaned.length) saveJson('lms_bookings', filtered);
+      return filtered;
+    }
+    return cleaned;
   }
 
   function getProducts() {
@@ -281,13 +356,36 @@
     var base = Array.isArray(window.LMS_DEFAULT_PRODUCTS) ? window.LMS_DEFAULT_PRODUCTS : [];
     var overrides = loadJson('lms_catalog_overrides', {});
     var deletedIds = loadJson('lms_deleted_products', []);
-    var merged = custom.concat(base).filter(function(p) {
+    // Dummy vs Real Rule: As soon as first Real product exists OR Dummy Purged, hide all Dummy items!
+    var source = isRealProductsMode() ? custom : base;
+    return source.filter(function(p) {
       return deletedIds.indexOf(p.id) < 0;
     }).map(function(p) {
       var ov = overrides[p.id];
-      return ov ? Object.assign({}, p, ov) : p;
+      var merged = ov ? Object.assign({}, p, ov) : Object.assign({}, p);
+      if (typeof merged.available !== 'boolean') merged.available = (Number(merged.stock) || 0) > 0;
+      return merged;
     });
-    return merged;
+  }
+
+  function getSpareParts() {
+    var customParts = loadJson('lms_custom_spare_parts', []);
+    var baseParts = Array.isArray(window.LMS_SPARE_PARTS) ? window.LMS_SPARE_PARTS : [];
+    var overrides = loadJson('lms_part_overrides', {});
+    var deletedIds = loadJson('lms_deleted_parts', []);
+    // Dummy vs Real Rule: As soon as first Real spare part exists OR Dummy Purged, hide Dummy spare parts!
+    var source = isRealPartsMode() ? customParts : baseParts;
+    return source.filter(function(sp) {
+      return deletedIds.indexOf(sp.id) < 0;
+    }).map(function(sp) {
+      var ov = overrides[sp.id];
+      var merged = ov ? Object.assign({}, sp, ov) : Object.assign({}, sp);
+      if (typeof merged.laborCharge !== 'number') merged.laborCharge = Number(merged.laborCharge) || 100;
+      if (!merged.quality) merged.quality = 'Original';
+      if (typeof merged.stock !== 'number') merged.stock = Number(merged.stock) || 0;
+      if (typeof merged.available !== 'boolean') merged.available = merged.stock > 0;
+      return merged;
+    });
   }
 
   function getOffers() {
@@ -367,6 +465,7 @@
       digitalCards: getDigitalCards(),
       students: getStudents(),
       products: getProducts(),
+      spareParts: getSpareParts(),
       videos: getVideos(),
       offers: getOffers(),
       ledger: getLedger(),
@@ -513,11 +612,12 @@
 
   function updateProfileHeader() {
     var displayName = (!state.user.name || state.user.name === 'Customer') ? 'VIP ग्राहक' : state.user.name;
-    var tail = String(state.user.mob || '8574').replace(/\D/g, '').slice(-4) || '8574';
+    var custMob = sanitizeCustomerPhone(state.user.mob);
+    var tail = custMob ? custMob.slice(-4) : 'VIP0';
     var custCode = 'LMS-' + tail;
 
     setText('profName', displayName);
-    setText('profMob', state.user.mob ? ('+91 ' + state.user.mob) : 'सत्यापित ग्राहक');
+    setText('profMob', custMob ? ('+91 ' + custMob) : 'अपना नंबर लॉगिन करें');
     setText('profRoleBadge', state.user.isStudent ? '🎓 छात्र छूट पास चालू (20% Off)' : '⭐ VIP ग्राहक सदस्य');
     setText('profCustIdBadge', '🆔 ' + custCode);
     setText('homeUserGreeting', 'नमस्ते ' + displayName + ' • डिजिटल शोरूम व लैब');
@@ -525,17 +625,17 @@
     var avatarImg = document.getElementById('profAvatarImg');
     var savedAvatar = '';
     try { savedAvatar = localStorage.getItem('lms_customer_avatar') || ''; } catch (e) {}
-    if (avatarImg) avatarImg.src = savedAvatar || 'img/laxmi_logo.jpg?v=5';
+    if (avatarImg) avatarImg.src = savedAvatar || 'img/laxmi_logo.jpg?v=6';
 
     var inpName = document.getElementById('repCustName');
     var inpMob = document.getElementById('repCustMob');
     if (inpName && !inpName.value && displayName !== 'VIP ग्राहक') inpName.value = displayName;
-    if (inpMob && !inpMob.value && state.user.mob) inpMob.value = state.user.mob;
+    if (inpMob && !inpMob.value && custMob) inpMob.value = custMob;
 
     var stName = document.getElementById('stuName');
     var stMob = document.getElementById('stuMob');
     if (stName && !stName.value && displayName !== 'VIP ग्राहक') stName.value = displayName;
-    if (stMob && !stMob.value && state.user.mob) stMob.value = state.user.mob;
+    if (stMob && !stMob.value && custMob) stMob.value = custMob;
   }
 
   window.handleProfileAvatarUpload = function(inputEl) {
@@ -601,7 +701,7 @@
       });
 
       if (!filtered.length) {
-        prodWrap.innerHTML = '<div class="em-empty">इस कैटेगरी में अभी कोई सामान नहीं मिला — "सब देखें" पर दबाएं।</div>';
+        prodWrap.innerHTML = '<div class="em-empty">इस कैटेगरी में अभी कोई सामान नहीं मिला — "सब देखें" पर दबाएं या दुकानदार पेज से नया सामान जोड़ें।</div>';
         return;
       }
 
@@ -610,22 +710,30 @@
         var item = filtered[j];
         var svgHtml = typeof window.lmsProductSvg === 'function' ? window.lmsProductSvg(item.svgType || 'phone') : '📱';
         var artHtml = item.image
-          ? '<img class="em-prod-photo" src="' + escapeHtml(window.lmsResolveAssetUrl(item.image)) + '" alt="' + escapeHtml(item.name) + '" onerror="window.lmsFixImg && window.lmsFixImg(this)">'
+          ? '<img class="em-prod-photo img-shimmer" src="' + escapeHtml(window.lmsResolveAssetUrl(item.image)) + '" alt="' + escapeHtml(item.name) + '" onerror="window.lmsFixImg && window.lmsFixImg(this)">'
           : svgHtml;
         var discPct = item.mrp && item.mrp > item.price ? Math.round(((item.mrp - item.price) / item.mrp) * 100) : 0;
-        ph += '<div class="em-prod-card" onclick="selectStoreProduct(\'' + escapeHtml(item.id) + '\')">' +
+        var savedAmt = item.mrp && item.mrp > item.price ? (item.mrp - item.price) : 0;
+        var stockNum = Math.max(0, Number(item.stock) || 0);
+        var inStock = item.available !== false && stockNum > 0;
+        ph += '<div class="em-prod-card ' + (inStock ? '' : 'oos') + '" onclick="selectStoreProduct(\'' + escapeHtml(item.id) + '\')">' +
           '<div class="em-prod-top">' +
-            '<span class="em-badge">' + escapeHtml(item.badge || (discPct > 0 ? discPct + '% छूट' : 'स्टॉक में')) + '</span>' +
-            '<span class="em-stock">स्टॉक: ' + (item.stock || 5) + '</span>' +
+            '<span class="em-badge">' + (discPct > 0 ? (discPct + '% OFF') : escapeHtml(item.badge || 'स्टोर डील')) + '</span>' +
+            '<span class="em-stock ' + (inStock ? '' : 'oos') + '">' + (inStock ? ('✅ स्टॉक: ' + stockNum) : '❌ Out of Stock') + '</span>' +
           '</div>' +
           '<div class="em-prod-art">' + artHtml + '</div>' +
           '<div class="em-prod-brand">' + escapeHtml(item.brand || 'ब्रांडेड') + '</div>' +
           '<div class="em-prod-title">' + escapeHtml(item.name) + '</div>' +
+          '<div class="em-prod-rating"><span class="em-star-pill">4.9 ★</span><span>असली व जांचा हुआ</span></div>' +
           '<div class="em-prod-warr">✓ ' + escapeHtml(item.warranty || 'दुकान गारंटी') + '</div>' +
-          '<div class="em-prod-price-row">' +
-            '<div><span class="em-price">₹' + item.price + '</span> ' + (item.mrp ? '<span class="em-mrp">₹' + item.mrp + '</span>' : '') + '</div>' +
-            '<button type="button" class="em-buy-btn">बुक करें →</button>' +
+          '<div class="em-prod-price-block">' +
+            '<div class="em-price-line">' +
+              '<span class="em-price">₹' + item.price + '</span>' +
+              (item.mrp ? '<span class="em-mrp">₹' + item.mrp + '</span>' : '') +
+            '</div>' +
+            (savedAmt > 0 ? '<div class="em-save-txt">₹' + savedAmt + ' सीधी बचत</div>' : '') +
           '</div>' +
+          '<button type="button" class="em-book-btn ' + (inStock ? '' : 'oos') + '">' + (inStock ? '📅 बुक करें (Booking)' : '❌ स्टॉक ख़त्म') + '</button>' +
         '</div>';
       }
       prodWrap.innerHTML = ph;
@@ -646,6 +754,10 @@
     var list = getProducts();
     var p = list.find(function(x) { return x.id === productId; });
     if (!p) return;
+    if (p.available === false || (Number(p.stock) || 0) <= 0) {
+      window.showToast('यह सामान अभी Out of Stock है — कृपया दूसरा सामान चुनें।', true);
+      return;
+    }
     state.selectedProduct = p;
     var box = document.getElementById('storeCheckoutBox');
     var titleEl = document.getElementById('storeCheckoutTitle');
@@ -655,7 +767,7 @@
     if (priceEl) priceEl.textContent = '₹' + p.price + ' • ' + (p.warranty || 'Warranty Included');
     if (imgEl) {
       if (p.image) {
-        imgEl.src = p.image;
+        imgEl.src = window.lmsResolveAssetUrl(p.image);
         imgEl.style.display = 'block';
       } else {
         imgEl.style.display = 'none';
@@ -663,8 +775,9 @@
     }
     var ordName = document.getElementById('storeOrdName');
     var ordMob = document.getElementById('storeOrdMob');
+    var custMob = sanitizeCustomerPhone(state.user.mob);
     if (ordName && !ordName.value && state.user.name && state.user.name !== 'Customer') ordName.value = state.user.name;
-    if (ordMob && !ordMob.value && state.user.mob) ordMob.value = state.user.mob;
+    if (ordMob && !ordMob.value && custMob) ordMob.value = custMob;
 
     if (box) {
       box.style.display = 'block';
@@ -674,58 +787,55 @@
 
   window.submitStoreOrder = function() {
     if (!state.selectedProduct) {
-      window.showToast('Kripya pehle koi product select karein!', true);
+      window.showToast('कृपया पहले कोई सामान चुनें!', true);
       return;
     }
     var cname = getVal('storeOrdName') || state.user.name || 'Customer';
-    var cmob = getVal('storeOrdMob') || state.user.mob || '';
+    var rawMob = getVal('storeOrdMob') || state.user.mob || '';
+    var cleanMob = sanitizeCustomerPhone(rawMob);
     var cnote = getVal('storeOrdNote') || 'Shop Pickup';
 
-    if (cmob.replace(/\D/g, '').length < 10) {
-      window.showToast('Kripya 10-digit sahi WhatsApp number dalein.', true);
+    if (!cleanMob) {
+      window.showToast('कृपया ग्राहक का सही 10-अंकों का मोबाइल नंबर डालें (दुकान नंबर नहीं)।', true);
       return;
     }
 
     var p = state.selectedProduct;
     var finalPrice = state.user.isStudent ? Math.round(p.price * 0.9) : p.price;
     var bid = 'STR-' + String(Date.now()).slice(-5);
-    var custId = 'LMS-' + cmob.replace(/\D/g, '').slice(-4) + '-' + bid.slice(-4);
+    var custId = 'LMS-' + cleanMob.slice(-4) + '-' + bid.slice(-4);
     var booking = {
       'Booking ID': bid,
       'CustomerId': custId,
       'Customer Name': cname,
-      'Mobile Number': cmob.replace(/\D/g, '').slice(-10),
+      'customerPhone': cleanMob,
+      'Mobile Number': cleanMob,
+      'repairPhone': SHOP_PHONE,
       'Device / Product': p.name,
       'Brand': p.brand,
       'Model': p.category,
-      'Problem / Item': 'Electronics Store Order',
+      'Problem / Item': 'Electronics Store Booking',
       'ProblemNote': cnote + (state.user.isStudent ? ' (Student 10% Off Applied)' : ''),
       'Price': finalPrice,
-      'Status': 'Received',
+      'Status': 'Pending',
       'Timestamp': new Date().toLocaleString('en-IN'),
       'CompletedAt': '',
       'ClosedAt': '',
-      'IsStudent': state.user.isStudent
+      'IsStudent': state.user.isStudent,
+      'isDummy': false
     };
 
-    var list = getBookings();
+    var list = getBookings().filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
     list.unshift(booking);
     saveJson('lms_bookings', list);
     syncRemote('save_booking', booking);
 
-    window.showToast('Order Confirm Hua! Ticket #' + bid);
+    window.showToast('✅ बुकिंग पक्की हुई! Ticket #' + bid + ' आपकी Profile में लाइव दिखेगा।');
     renderHomeHighlights();
     renderProfilePage();
     renderOwnerDashboard();
-
-    var waText = '⚡ *NEW GADGET ORDER — LAXMI MOBILE SHOP*\n' +
-      '🔖 Ticket ID: #' + bid + '\n' +
-      '🆔 Customer ID: ' + custId + '\n' +
-      '🎧 Product: ' + p.name + '\n' +
-      '💰 Price: ₹' + finalPrice + '\n' +
-      '👤 Customer: ' + cname + ' (' + cmob + ')\n' +
-      '📝 Note: ' + cnote;
-    window.openWhatsAppChat(waText);
+    var box = document.getElementById('storeCheckoutBox');
+    if (box) box.style.display = 'none';
   };
 
   // ==================== 2. REPAIRING STORE ====================
@@ -795,14 +905,28 @@
 
   function renderSpareParts() {
     var wrap = document.getElementById('sparePartsList');
-    var parts = Array.isArray(window.LMS_SPARE_PARTS) ? window.LMS_SPARE_PARTS : [];
+    var parts = getSpareParts();
     if (!wrap) return;
+
+    if (!parts.length) {
+      wrap.innerHTML = '<div class="hint">अभी कोई रिपेयर पार्ट उपलब्ध नहीं है — दुकानदार पेज से नया पार्ट जोड़ें।</div>';
+      updateRepairTotalBanner();
+      return;
+    }
 
     var html = '';
     for (var i = 0; i < parts.length; i++) {
       var sp = parts[i];
-      var isSel = state.selectedParts.indexOf(sp.id) >= 0;
-      var svg = typeof window.lmsPartSvg === 'function' ? window.lmsPartSvg(sp.svg) : '🔧';
+      var isOos = sp.available === false || (Number(sp.stock) || 0) <= 0;
+      var isSel = !isOos && state.selectedParts.indexOf(sp.id) >= 0;
+      var imgHtml = sp.image
+        ? '<img src="' + escapeHtml(window.lmsResolveAssetUrl(sp.image)) + '" alt="' + escapeHtml(sp.name) + '" onerror="window.lmsFixImg && window.lmsFixImg(this)">'
+        : (typeof window.lmsPartSvg === 'function' ? window.lmsPartSvg(sp.svg) : '🔧');
+      var qual = sp.quality || 'Original';
+      var partCost = Number(sp.price) || 0;
+      var laborCost = Number(sp.laborCharge) || 0;
+      var fullCost = partCost + laborCost;
+
       var dots = '';
       if (sp.colors && sp.colors.length) {
         dots = '<div class="sp-colors">';
@@ -812,25 +936,36 @@
         dots += '</div>';
       }
 
-      html += '<div class="spare-card ' + (isSel ? 'active' : '') + '" onclick="toggleSparePart(\'' + sp.id + '\')">' +
-        '<div class="sp-ico">' + svg + '</div>' +
+      html += '<div class="spare-card ' + (isSel ? 'active ' : '') + (isOos ? 'oos' : '') + '" onclick="toggleSparePart(\'' + escapeHtml(sp.id) + '\')">' +
+        '<div class="sp-ico">' + imgHtml + '</div>' +
         '<div class="sp-mid">' +
-          '<div class="sp-grp">' + escapeHtml(sp.group) + '</div>' +
+          '<div class="sp-grp">' +
+            '<span>' + escapeHtml(sp.group) + '</span>' +
+            '<span class="sp-qual-pill ' + (qual === 'Compatible' ? 'compat' : '') + '">' + escapeHtml(qual) + '</span>' +
+            (isOos ? '<span class="sp-oos-pill">Part Unavailable / Out of Stock</span>' : '<span style="color:#86EFAC;font-size:8.5px;">स्टॉक: ' + sp.stock + '</span>') +
+          '</div>' +
           '<div class="sp-name">' + escapeHtml(sp.name) + '</div>' +
-          '<div class="sp-note">' + escapeHtml(sp.note) + '</div>' +
+          '<div class="sp-note">' + escapeHtml(sp.note || 'टेस्टेड व वारंटी वाला पार्ट') + (laborCost > 0 ? (' • पार्ट ₹' + partCost + ' + फिटिंग ₹' + laborCost) : '') + '</div>' +
           dots +
         '</div>' +
         '<div class="sp-right">' +
-          '<div class="sp-price">₹' + sp.price + '</div>' +
-          '<div class="sp-pick">' + (isSel ? '✓ Selected' : '+ Pick') + '</div>' +
+          '<div class="sp-price">₹' + fullCost + '</div>' +
+          '<div class="sp-pick">' + (isOos ? '❌ बंद' : (isSel ? '✓ चुना गया' : '+ चुनें')) + '</div>' +
         '</div>' +
       '</div>';
     }
     wrap.innerHTML = html;
+    setTimeout(repairAllDomImages, 80);
     updateRepairTotalBanner();
   }
 
   window.toggleSparePart = function(partId) {
+    var parts = getSpareParts();
+    var p = parts.find(function(x) { return x.id === partId; });
+    if (p && (p.available === false || (Number(p.stock) || 0) <= 0)) {
+      window.showToast('यह पार्ट अभी Out of Stock है — कृपया दूसरा पार्ट चुनें।', true);
+      return;
+    }
     var idx = state.selectedParts.indexOf(partId);
     if (idx >= 0) state.selectedParts.splice(idx, 1);
     else state.selectedParts.push(partId);
@@ -838,19 +973,19 @@
   };
 
   function updateRepairTotalBanner() {
-    var parts = Array.isArray(window.LMS_SPARE_PARTS) ? window.LMS_SPARE_PARTS : [];
-    var chosen = parts.filter(function(p) { return state.selectedParts.indexOf(p.id) >= 0; });
-    var total = chosen.reduce(function(acc, p) { return acc + (Number(p.price) || 0); }, 0);
+    var parts = getSpareParts();
+    var chosen = parts.filter(function(p) { return state.selectedParts.indexOf(p.id) >= 0 && p.available !== false; });
+    var total = chosen.reduce(function(acc, p) { return acc + (Number(p.price) || 0) + (Number(p.laborCharge) || 0); }, 0);
     if (state.user.isStudent && total > 0) total = Math.round(total * 0.85);
 
     var sumEl = document.getElementById('repairSelectionSummary');
     if (sumEl) {
-      var brandText = state.selectedBrand ? state.selectedBrand.name : 'Select Brand';
-      var modText = getVal('repModelInput') || state.selectedModel || 'Any Model';
-      sumEl.innerHTML = '<b>Device:</b> ' + escapeHtml(brandText) + ' — ' + escapeHtml(modText) +
-        '<br><b>Selected Parts:</b> ' + (chosen.length ? chosen.map(function(x) { return escapeHtml(x.name); }).join(', ') : 'Abhi koi part select nahi kiya') +
-        '<br><b>Estimated Cost:</b> <span style="color:var(--gold);font-size:14px;font-weight:900;">₹' + total + '</span>' +
-        (state.user.isStudent && total > 0 ? ' <span style="color:var(--lime);">(Student 15% Off Applied)</span>' : '');
+      var brandText = state.selectedBrand ? state.selectedBrand.name : 'कंपनी चुनें';
+      var modText = getVal('repModelInput') || state.selectedModel || 'कोई भी मॉडल';
+      sumEl.innerHTML = '<b>डिवाइस:</b> ' + escapeHtml(brandText) + ' — ' + escapeHtml(modText) +
+        '<br><b>चुने गए पार्ट्स:</b> ' + (chosen.length ? chosen.map(function(x) { return escapeHtml(x.name); }).join(', ') : 'अभी कोई पार्ट नहीं चुना') +
+        '<br><b>अनुमानित कुल खर्च (पार्ट + लेबर):</b> <span style="color:var(--gold);font-size:14px;font-weight:900;">₹' + total + '</span>' +
+        (state.user.isStudent && total > 0 ? ' <span style="color:var(--lime);">(छात्र 15% छूट लागू)</span>' : '');
     }
   }
 
@@ -865,56 +1000,59 @@
         prev.src = dataUrl;
         prev.style.display = 'block';
       }
-      if (lbl) lbl.textContent = '✓ Problem photo ready (' + file.name + ')';
+      if (lbl) lbl.textContent = '✓ खराबी की फोटो तैयार (' + file.name + ')';
     });
   };
 
   window.submitRepairBooking = function() {
     var cname = getVal('repCustName') || state.user.name || 'Customer';
-    var cmob = getVal('repCustMob') || state.user.mob || '';
+    var rawMob = getVal('repCustMob') || state.user.mob || '';
+    var cleanMob = sanitizeCustomerPhone(rawMob);
     var modelText = getVal('repModelInput') || state.selectedModel || '';
     var noteText = getVal('repIssueNote') || '';
 
-    if (cmob.replace(/\D/g, '').length < 10) {
-      window.showToast('Sahi 10-digit WhatsApp mobile number dalein!', true);
+    if (!cleanMob) {
+      window.showToast('कृपया ग्राहक का सही 10-अंकों का मोबाइल नंबर डालें (दुकान नंबर नहीं)!', true);
       return;
     }
     if (!modelText && !noteText) {
-      window.showToast('Kripya phone model ya problem details likhein!', true);
+      window.showToast('कृपया फोन मॉडल या खराबी लिखें!', true);
       return;
     }
 
-    var parts = Array.isArray(window.LMS_SPARE_PARTS) ? window.LMS_SPARE_PARTS : [];
-    var chosen = parts.filter(function(p) { return state.selectedParts.indexOf(p.id) >= 0; });
-    var total = chosen.reduce(function(acc, p) { return acc + (Number(p.price) || 0); }, 0);
+    var parts = getSpareParts();
+    var chosen = parts.filter(function(p) { return state.selectedParts.indexOf(p.id) >= 0 && p.available !== false; });
+    var total = chosen.reduce(function(acc, p) { return acc + (Number(p.price) || 0) + (Number(p.laborCharge) || 0); }, 0);
     if (total === 0) total = 450;
     if (state.user.isStudent) total = Math.round(total * 0.85);
 
     var brandName = state.selectedBrand ? state.selectedBrand.name : 'Smartphone';
     var itemsLabel = chosen.length ? chosen.map(function(p) { return p.name; }).join(', ') : (noteText || 'Technician Counter Check');
     var bid = 'REP-' + String(Date.now()).slice(-5);
-    var cleanMob = cmob.replace(/\D/g, '').slice(-10);
     var custId = 'LMS-' + cleanMob.slice(-4) + '-' + bid.slice(-4);
 
     var booking = {
       'Booking ID': bid,
       'CustomerId': custId,
       'Customer Name': cname,
+      'customerPhone': cleanMob,
       'Mobile Number': cleanMob,
+      'repairPhone': SHOP_PHONE,
       'Device / Product': brandName + ' ' + modelText,
       'Brand': brandName,
       'Model': modelText || brandName,
       'Problem / Item': itemsLabel,
       'ProblemNote': noteText + (state.repairPhotoDataUrl ? ' [Photo Attached]' : ''),
       'Price': total,
-      'Status': 'Received',
+      'Status': 'Pending',
       'Timestamp': new Date().toLocaleString('en-IN'),
       'CompletedAt': '',
       'ClosedAt': '',
-      'IsStudent': state.user.isStudent
+      'IsStudent': state.user.isStudent,
+      'isDummy': false
     };
 
-    var list = getBookings();
+    var list = getBookings().filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
     list.unshift(booking);
     saveJson('lms_bookings', list);
     syncRemote('save_repair_booking', booking);
@@ -922,26 +1060,18 @@
     var routeBox = document.getElementById('repairAiRoutingBox');
     if (routeBox) {
       routeBox.classList.add('show');
-      routeBox.innerHTML = '<b>✅ Repair Ticket Confirmed!</b><br>' +
-        '• Ticket ID: <b>#' + bid + '</b> (Customer ID: <b>' + custId + '</b>)<br>' +
-        '• Counter: <b>Technician Rakesh Yadav</b><br>' +
-        '• Device: <b>' + escapeHtml(brandName + ' ' + modelText) + '</b><br>' +
-        '• Service: ' + escapeHtml(itemsLabel) + ' (Est. ₹' + total + ')';
+      routeBox.innerHTML = '<b>✅ रिपेयर बुकिंग पक्की हो गई!</b><br>' +
+        '• Ticket ID: <b>#' + bid + '</b> (ग्राहक ID: <b>' + custId + '</b>)<br>' +
+        '• ग्राहक नंबर: <b>+91 ' + cleanMob + '</b><br>' +
+        '• डिवाइस: <b>' + escapeHtml(brandName + ' ' + modelText) + '</b><br>' +
+        '• काम / पार्ट्स: ' + escapeHtml(itemsLabel) + ' (अनुमानित ₹' + total + ')<br>' +
+        '• 📲 काम पूरा होते ही आपका गोल्डन डिजिटल कार्ड सीधे आपके नंबर (+91 ' + cleanMob + ') पर आएगा!';
     }
 
     renderHomeHighlights();
     renderProfilePage();
     renderOwnerDashboard();
-    window.showToast('Repair Ticket #' + bid + ' Technician ko bhej diya gaya!');
-
-    var waMsg = '🔧 *NEW REPAIR BOOKING — LAXMI MOBILE SHOP*\n' +
-      '🆔 Ticket ID: #' + bid + ' (Cust ID: ' + custId + ')\n' +
-      '👤 Customer: ' + cname + ' (' + cleanMob + ')\n' +
-      '📱 Device: ' + brandName + ' ' + modelText + '\n' +
-      '⚙️ Parts / Work: ' + itemsLabel + '\n' +
-      '💰 Estimated Rate: ₹' + total + (state.user.isStudent ? ' (Student Discount)' : '') + '\n' +
-      '📝 Details: ' + (noteText || 'Shop Inspection');
-    setTimeout(function() { window.openWhatsAppChat(waMsg); }, 550);
+    window.showToast('रिपेयर बुकिंग #' + bid + ' सेव हुई! Profile में लाइव स्थिति देखें।');
   };
 
   // ==================== 3. ACTIVE MOBILE EXCHANGE CALCULATOR ====================
@@ -1048,40 +1178,40 @@
     var upgSel = document.getElementById('exUpgradeTarget');
     var upgText = (upgSel && upgSel.value !== '0' && upgSel.selectedIndex >= 0) ? upgSel.options[upgSel.selectedIndex].text : 'Cash / Repair Credit';
     var bid = 'EX-' + String(Date.now()).slice(-5);
-    var cmob = (state.user.mob || SHOP_PHONE).replace(/\D/g, '').slice(-10);
+    var cmob = sanitizeCustomerPhone(state.user.mob);
+    if (!cmob) {
+      window.showToast('कृपया पहले अपने 10-अंकों के ग्राहक नंबर से लॉगिन करें।', true);
+      return;
+    }
     var custId = 'LMS-' + cmob.slice(-4) + '-' + bid.slice(-4);
 
     var booking = {
       'Booking ID': bid,
       'CustomerId': custId,
       'Customer Name': state.user.name || 'Customer',
+      'customerPhone': cmob,
       'Mobile Number': cmob,
+      'repairPhone': SHOP_PHONE,
       'Device / Product': 'Exchange: ' + brand + ' ' + model + ' → ' + upgText,
       'Brand': brand,
       'Model': model,
       'Problem / Item': 'Exchange Estimate ₹' + d.minPriceInr + '-₹' + d.maxPriceInr + ' (+₹' + (d.bonusOfferInr || 500) + ' Bonus)',
       'Price': d.maxPriceInr || 4500,
-      'Status': 'Received',
+      'Status': 'Pending',
       'Timestamp': new Date().toLocaleString('en-IN'),
       'CompletedAt': '',
       'ClosedAt': '',
-      'IsStudent': state.user.isStudent
+      'IsStudent': state.user.isStudent,
+      'isDummy': false
     };
-    var list = getBookings();
+    var list = getBookings().filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
     list.unshift(booking);
     saveJson('lms_bookings', list);
     syncRemote('save_exchange', booking);
     renderHomeHighlights();
     renderProfilePage();
     renderOwnerDashboard();
-    window.showToast('Exchange Deal #' + bid + ' confirm ho gayi!');
-
-    window.openWhatsAppChat('📱 *MOBILE EXCHANGE DEAL — LAXMI MOBILE SHOP*\n' +
-      '🆔 Deal ID: #' + bid + ' (Cust ID: ' + custId + ')\n' +
-      '📲 Old Phone: ' + brand + ' ' + model + '\n' +
-      '🆕 Upgrade Target: ' + upgText + '\n' +
-      '💰 Estimate: ₹' + d.minPriceInr + ' – ₹' + d.maxPriceInr + ' (+₹' + (d.bonusOfferInr || 500) + ' Bonus)\n' +
-      '👤 Customer: ' + (state.user.name || 'Customer') + ' (' + cmob + ')');
+    window.showToast('✅ Exchange Deal #' + bid + ' आपकी Profile में सेव हो गई!');
   };
 
   // ==================== 4. STUDENT CLUB & RESILIENT AI VERIFICATION ====================
@@ -1140,7 +1270,7 @@
   window.onNativeStudentVerifyResult = function(statusArg, summary) {
     var statusStr = (statusArg === true) ? 'verified' : ((statusArg === false) ? 'rejected' : String(statusArg || 'pending_owner'));
     var sname = getVal('stuName') || state.user.name || 'Student';
-    var smob = (getVal('stuMob') || state.user.mob || '').replace(/\D/g, '').slice(-10);
+    var smob = sanitizeCustomerPhone(getVal('stuMob') || state.user.mob || '');
     var scol = getVal('stuCollege') || 'School / College';
     var sroll = getVal('stuRoll') || 'N/A';
 
@@ -1164,7 +1294,9 @@
     var rec = {
       id: stuId,
       name: sname,
+      customerPhone: smob,
       mobile: smob,
+      repairPhone: SHOP_PHONE,
       college: scol,
       rollNo: sroll,
       discountCode: 'STUDENT20',
@@ -1185,22 +1317,25 @@
       saveJson('lms_user', state.user);
       updateProfileHeader();
 
-      var bookings = getBookings();
+      var bookings = getBookings().filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
       bookings.unshift({
         'Booking ID': stuId,
         'CustomerId': 'LMS-' + (smob.slice(-4) || '0000') + '-' + stuId.slice(-4),
         'Customer Name': sname,
+        'customerPhone': smob,
         'Mobile Number': smob,
+        'repairPhone': SHOP_PHONE,
         'Device / Product': scol + ' (Roll: ' + sroll + ')',
         'Brand': 'Student Club',
         'Model': 'AI Verified ID',
         'Problem / Item': 'Student Club 20% Off Pass (STUDENT20)',
         'Price': 0,
-        'Status': 'Completed',
+        'Status': 'Completed ✅',
         'Timestamp': rec.timestamp,
         'CompletedAt': rec.timestamp,
         'ClosedAt': rec.timestamp,
-        'IsStudent': true
+        'IsStudent': true,
+        'isDummy': false
       });
       saveJson('lms_bookings', bookings);
       syncRemote('save_student_verified', rec);
@@ -1210,35 +1345,27 @@
       if (statusEl) {
         statusEl.style.display = 'block';
         statusEl.style.borderColor = '#22C55E';
-        statusEl.innerHTML = '✅ <b>AI Ne Student ID Verify Kar Di!</b><br>' + escapeHtml(summaryText);
+        statusEl.innerHTML = '✅ <b>AI ने छात्र ID सत्यापित कर दी!</b><br>' + escapeHtml(summaryText);
       }
-      window.showToast('Student Club 20% Pass chalu! Code: STUDENT20');
-
-      setTimeout(function() {
-        window.openWhatsAppChat('🎓 *VERIFIED STUDENT PASS — LAXMI MOBILE SHOP*\n' +
-          '🆔 Student Pass ID: #' + stuId + '\n' +
-          '👤 Name: ' + sname + ' (' + smob + ')\n' +
-          '🏫 College/School: ' + scol + ' | Roll: ' + sroll + '\n' +
-          '🎟️ Discount: 20% Off (Code: STUDENT20)');
-      }, 500);
+      window.showToast('छात्र 20% छूट पास चालू! Code: STUDENT20');
     } else if (statusStr === 'pending_owner') {
       syncRemote('save_student_pending', rec);
       renderOwnerDashboard();
       if (statusEl) {
         statusEl.style.display = 'block';
         statusEl.style.borderColor = '#F5C542';
-        statusEl.innerHTML = '📋 <b>Owner Student Folder Mein Save Ho Gaya!</b><br>' + escapeHtml(summaryText);
+        statusEl.innerHTML = '📋 <b>दुकानदार के Student Folder में सेव हो गया!</b><br>' + escapeHtml(summaryText);
       }
-      window.showToast('Photo Owner Folder mein save ho gaya — Rakesh Yadav ji 1 tap mein approve karenge!');
+      window.showToast('फोटो दुकानदार फोल्डर में सेव हो गया — राकेश यादव जी 1 क्लिक में पास चालू करेंगे!');
     } else {
       syncRemote('save_student_review', rec);
       renderOwnerDashboard();
       if (statusEl) {
         statusEl.style.display = 'block';
         statusEl.style.borderColor = '#EF4444';
-        statusEl.innerHTML = '⚠️ <b>ID Clear Nahi Mili (Owner Folder Mein Bheja Gaya):</b><br>' + escapeHtml(summaryText);
+        statusEl.innerHTML = '⚠️ <b>ID साफ़ नहीं दिखी (दुकानदार फोल्डर में भेजा गया):</b><br>' + escapeHtml(summaryText);
       }
-      window.showToast('Clear School/College ID upload karein ya Owner approval ka wait karein.', true);
+      window.showToast('साफ़ स्कूल/कॉलेज ID अपलोड करें या दुकानदार मंजूरी का इंतजार करें।', true);
     }
   };
 
@@ -1250,18 +1377,19 @@
     students[idx].status = 'Owner Approved';
     saveJson('lms_students', students);
 
-    if (students[idx].mobile && (!state.user.mob || students[idx].mobile === state.user.mob)) {
+    var stuMob = sanitizeCustomerPhone(students[idx].customerPhone || students[idx].mobile);
+    if (stuMob && (!state.user.mob || stuMob === state.user.mob)) {
       state.user.isStudent = true;
       saveJson('lms_user', state.user);
       updateProfileHeader();
     }
     syncRemote('approve_student', students[idx]);
     renderOwnerDashboard();
-    window.showToast('Student #' + stuId + ' approve ho gaya! 20% Pass active.');
-    if (students[idx].mobile && window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
-      window.LaxmiNative.openWhatsAppTo(
-        students[idx].mobile,
-        '🎓 Badhai ho ' + students[idx].name + '! Aapka Laxmi Mobile Shop Student Pass (#' + stuId + ') Owner dwara Approve ho gaya hai. Coupon Code: STUDENT20 (20% Off).'
+    window.showToast('छात्र #' + stuId + ' मंजूर हो गया! 20% पास चालू।');
+    if (stuMob && window.LaxmiNative && typeof window.LaxmiNative.openCustomerWhatsAppTo === 'function') {
+      window.LaxmiNative.openCustomerWhatsAppTo(
+        stuMob,
+        '🎓 बधाई हो ' + students[idx].name + '! आपका Laxmi Mobile Shop छात्र पास (#' + stuId + ') मंजूर हो गया है। Coupon Code: STUDENT20 (20% Off).'
       );
     }
   };
@@ -1636,18 +1764,25 @@
     renderVideosAndSocial();
   };
 
-  // ==================== 6. PROFILE, SAVED GOLDEN CARDS & 7-STEP TRACKER ====================
+  // ==================== 6. PROFILE, SAVED GOLDEN CARDS & LIVE BOOKING STATUS ====================
   function renderProfilePage() {
-    // 6A. Saved Golden Digital Cards Vault
+    var myMob = sanitizeCustomerPhone(state.user.mob);
+
+    // 6A. Saved Golden Digital Cards Vault (STRICT customerPhone match — NO SHOP_PHONE)
     var cardsWrap = document.getElementById('profileDigitalCardsList');
     if (cardsWrap) {
       var cards = getDigitalCards();
-      var myMob = String(state.user.mob || '').replace(/\D/g, '').slice(-10);
-      var myCards = myMob ? cards.filter(function(c) { return !c.mobile || c.mobile === myMob || c.mobile === SHOP_PHONE; }) : cards;
-      if (!myCards.length) myCards = cards;
+      var myCards = myMob
+        ? cards.filter(function(c) {
+            var cMob = sanitizeCustomerPhone(c.customerPhone || c.mobile);
+            return cMob === myMob;
+          })
+        : [];
 
       if (!myCards.length) {
-        cardsWrap.innerHTML = '<div class="hint">Jab aapki booking complete hogi, aapka Golden Bank Digital Card & QR slip yahan automatically save ho jayega!</div>';
+        cardsWrap.innerHTML = '<div class="hint">' + (myMob
+          ? 'जब दुकानदार आपकी बुकिंग को <b>Picked</b> या <b>Completed ✅</b> करेंगे, तो आपका Golden Digital Card अपने-आप आपके +91 ' + escapeHtml(myMob) + ' पर और यहाँ सेव हो जाएगा!'
+          : 'अपने गोल्डन डिजिटल कार्ड देखने के लिए पहले अपने 10-अंकों के मोबाइल नंबर से लॉगिन करें।') + '</div>';
       } else {
         var ch = '';
         for (var cIdx = 0; cIdx < myCards.length; cIdx++) {
@@ -1665,16 +1800,21 @@
       }
     }
 
-    // 6B. Bookings & 7-Step Live Tracker
+    // 6B. Bookings & Live Status Synced with Owner Dashboard (STRICT customerPhone filter)
     var wrap = document.getElementById('profileBookingsList');
     if (!wrap) return;
     var all = getBookings();
-    var myMob2 = String(state.user.mob || '').replace(/\D/g, '').slice(-10);
-    var mine = myMob2 ? all.filter(function(b) { return !b['Mobile Number'] || b['Mobile Number'] === myMob2 || b['Mobile Number'] === SHOP_PHONE; }) : all;
-    if (!mine.length) mine = all.slice(0, 4);
+    var mine = myMob
+      ? all.filter(function(b) {
+          var bMob = sanitizeCustomerPhone(b['customerPhone'] || b['Mobile Number']);
+          return bMob === myMob;
+        })
+      : [];
 
     if (!mine.length) {
-      wrap.innerHTML = '<div class="hint">Abhi koi booking nahi hai. Store ya Repair se order book karein!</div>';
+      wrap.innerHTML = '<div class="hint">' + (myMob
+        ? 'अभी +91 ' + escapeHtml(myMob) + ' पर कोई बुकिंग नहीं है। स्टोर या रिपेयर पेज से नई बुकिंग करें!'
+        : 'लाइव बुकिंग स्थिति देखने के लिए कृपया ग्राहक नंबर से लॉगिन करें।') + '</div>';
       return;
     }
 
@@ -1682,24 +1822,17 @@
     for (var i = 0; i < mine.length; i++) {
       var b = mine[i];
       var bid = b['Booking ID'];
-      var st = b['Status'] || 'Received';
-      var isClosed = st === 'Closed';
-      var isCompleted = st === 'Completed' || isClosed;
-      var activeIdx = -1;
-      for (var k = 0; k < STATUS_STEPS.length; k++) {
-        if (STATUS_STEPS[k].key === st) { activeIdx = k; break; }
-      }
-      if (isClosed) activeIdx = STATUS_STEPS.length - 1;
-      if (activeIdx < 0) activeIdx = 0;
+      var st = b['Status'] || 'Pending';
+      var activeIdx = mapStatusStageIndex(st);
+      var isCardReady = activeIdx >= 2;
+      var isCompleted = activeIdx >= 3;
 
-      var stLabel = isClosed ? 'Done / Handover' : (STATUS_STEPS[activeIdx] ? STATUS_STEPS[activeIdx].label : st);
-
-      var stepsHtml = '<div class="stepper">';
-      for (var s = 0; s < STATUS_STEPS.length; s++) {
+      var stepsHtml = '<div class="stepper" style="grid-template-columns:repeat(5,1fr);">';
+      for (var s = 0; s < PROFILE_STAGE_FLOW.length; s++) {
         var done = s <= activeIdx;
         stepsHtml += '<div class="step-dot ' + (done ? 'done' : '') + '">' +
           '<div class="step-circle">' + (done ? '✓' : (s + 1)) + '</div>' +
-          '<div class="step-lbl">' + STATUS_STEPS[s].label + '</div>' +
+          '<div class="step-lbl">' + PROFILE_STAGE_FLOW[s].label + '</div>' +
         '</div>';
       }
       stepsHtml += '</div>';
@@ -1707,16 +1840,16 @@
       h += '<div class="booking-item">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
           '<b style="color:var(--gold);font-size:12.5px;">#' + escapeHtml(bid) + ' • ' + escapeHtml(b['Device / Product'] || 'Device') + '</b>' +
-          '<span class="st-badge ' + (isCompleted ? 'st-done' : 'st-prog') + '">' + escapeHtml(stLabel) + '</span>' +
+          '<span class="st-badge ' + (isCompleted ? 'st-done' : 'st-prog') + '">' + escapeHtml(st) + '</span>' +
         '</div>' +
         '<div style="color:#CBD5E1;margin-bottom:4px;">🔧 ' + escapeHtml(b['Problem / Item'] || '') + ' • <b style="color:var(--lime);">₹' + (b['Price'] || 0) + '</b></div>' +
         '<div style="color:#94A3B8;font-size:10px;margin-bottom:6px;">🕒 ' + escapeHtml(b['Timestamp'] || '') + (b['ClosedAt'] ? (' • Pickup: ' + escapeHtml(b['ClosedAt'])) : '') + '</div>' +
         stepsHtml +
         '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
-          (isCompleted
+          (isCardReady
             ? '<button type="button" class="btn-gold" style="flex:1;padding:8px;font-size:11px;" onclick="openDigitalCardModal(\'' + escapeHtml(bid) + '\')">🏆 Golden Digital Card</button>'
             : '') +
-          (!isClosed
+          (!isCompleted
             ? '<button type="button" class="btn-green" style="flex:1;padding:8px;font-size:11px;" onclick="autoCloseHandover(\'' + escapeHtml(bid) + '\')">📲 Pickup QR Verify Karein</button>'
             : '') +
         '</div>' +
@@ -1730,7 +1863,7 @@
     var idx = list.findIndex(function(x) { return x['Booking ID'] === bookingId; });
     if (idx < 0) return;
     var nowStr = new Date().toLocaleString('en-IN');
-    list[idx]['Status'] = 'Closed';
+    list[idx]['Status'] = 'Completed ✅';
     list[idx]['CompletedAt'] = list[idx]['CompletedAt'] || nowStr;
     list[idx]['ClosedAt'] = nowStr;
     saveJson('lms_bookings', list);
@@ -1738,7 +1871,7 @@
 
     renderProfilePage();
     renderOwnerDashboard();
-    window.showToast('Pickup Verified! Ticket #' + bookingId + ' complete hua aur Golden Card tayyar hai!');
+    window.showToast('Pickup Verified! Ticket #' + bookingId + ' Completed ✅ हुआ और Golden Card आपके नंबर पर भेजा जा रहा है!');
     if (typeof window.openDigitalCardModal === 'function') {
       window.openDigitalCardModal(list[idx], true);
     }
@@ -1819,6 +1952,8 @@
     var students = getStudents();
     var cards = getDigitalCards();
     var ledger = getLedger();
+    var storeProds = getProducts();
+    var spareParts = getSpareParts();
 
     var totalRev = bookings.reduce(function(acc, b) { return acc + (Number(b['Price']) || 0); }, 0);
 
@@ -1826,50 +1961,70 @@
     setText('ownStatCards', String(cards.length));
     setText('ownStatStudents', String(students.length));
     setText('ownStatRevenue', '₹' + totalRev);
+    setText('ownStatStoreCount', String(storeProds.length) + (isRealProductsMode() ? ' (रियल)' : ' (डमी)'));
+    setText('ownStatPartsCount', String(spareParts.length) + (isRealPartsMode() ? ' (रियल)' : ' (डमी)'));
 
-    // Tab 1: Bookings
+    var dummyBadge = document.getElementById('ownDummyModeBadge');
+    if (dummyBadge) {
+      if (isRealProductsMode() || isRealPartsMode() || isDummyPurged()) {
+        dummyBadge.textContent = '✅ रियल डेटा लाइव (डमी छुपे हैं)';
+        dummyBadge.style.background = 'rgba(34,197,94,0.22)';
+        dummyBadge.style.color = '#86EFAC';
+      } else {
+        dummyBadge.textContent = '👁️ शुरुआती डमी डेटा (Read-Only)';
+        dummyBadge.style.background = 'rgba(245,197,66,0.18)';
+        dummyBadge.style.color = '#F5C542';
+      }
+    }
+
+    // Tab 1: Bookings (with Pending / In Progress / Ready / Picked / Completed ✅ + Remove Dummy/Old Booking)
     var bkWrap = document.getElementById('ownerBookingsList');
     if (bkWrap) {
       var bh = '';
       for (var i = 0; i < bookings.length; i++) {
         var b = bookings[i];
         var bid = b['Booking ID'];
+        var custPh = sanitizeCustomerPhone(b['customerPhone'] || b['Mobile Number']);
+        var stDone = mapStatusStageIndex(b['Status']) >= 3;
         bh += '<div class="booking-item">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-            '<b style="color:var(--gold);">#' + escapeHtml(bid) + ' • ' + escapeHtml(b['Customer Name'] || 'Customer') + '</b>' +
-            '<span class="st-badge ' + (b['Status'] === 'Completed' || b['Status'] === 'Closed' ? 'st-done' : 'st-prog') + '">' + escapeHtml(b['Status']) + '</span>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<b style="color:var(--gold);">#' + escapeHtml(bid) + ' • ' + escapeHtml(b['Customer Name'] || 'Customer') + (b.isDummy ? ' [डमी]' : '') + '</b>' +
+            '<span class="st-badge ' + (stDone ? 'st-done' : 'st-prog') + '">' + escapeHtml(b['Status'] || 'Pending') + '</span>' +
           '</div>' +
-          '<div style="color:#CBD5E1;margin:3px 0;">📱 ' + escapeHtml(b['Mobile Number'] || '') + ' • ' + escapeHtml(b['Device / Product'] || '') + '</div>' +
+          '<div style="color:#CBD5E1;margin:3px 0;">📱 ग्राहक: ' + (custPh ? ('+91 ' + escapeHtml(custPh)) : 'नंबर नहीं') + ' • ' + escapeHtml(b['Device / Product'] || '') + '</div>' +
           '<div style="color:#94A3B8;font-size:10.5px;">🔧 ' + escapeHtml(b['Problem / Item'] || '') + ' • <b style="color:var(--lime);">₹' + (b['Price'] || 0) + '</b></div>' +
           '<div class="own-action-row">' +
-            '<button type="button" class="chip-dark" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'In Repair\')">In Repair</button>' +
-            '<button type="button" class="chip-dark" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Quality Testing\')">Testing</button>' +
-            '<button type="button" class="chip-dark" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Ready For Pickup\')">Ready</button>' +
-            '<button type="button" class="chip-gold" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Completed\')">✓ Complete (Card + WhatsApp)</button>' +
+            '<button type="button" class="chip-dark" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Pending\')">Pending</button>' +
+            '<button type="button" class="chip-dark" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'In Progress\')">In Progress</button>' +
+            '<button type="button" class="chip-dark" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Ready\')">Ready</button>' +
+            '<button type="button" class="chip-lime" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Picked\')">Picked (Card → WhatsApp)</button>' +
+            '<button type="button" class="chip-gold" onclick="updateBookingStatus(\'' + escapeHtml(bid) + '\',\'Completed ✅\')">Completed ✅</button>' +
+            '<button type="button" class="btn-red" onclick="deleteOwnerBooking(\'' + escapeHtml(bid) + '\')">🗑️ हटाएं</button>' +
           '</div>' +
         '</div>';
       }
-      bkWrap.innerHTML = bh || '<div class="hint">Abhi koi booking record nahi hai.</div>';
+      bkWrap.innerHTML = bh || '<div class="hint">अभी कोई बुकिंग रिकॉर्ड नहीं है।</div>';
     }
 
     // Tab 2: Owner Digital IDs Vault
     var cardsWrap = document.getElementById('ownerDigitalCardsList');
     if (cardsWrap) {
       if (!cards.length) {
-        cardsWrap.innerHTML = '<div class="hint">Jab koi booking Complete hogi, customer ki Digital ID & QR Slip yahan automatically save hogi.</div>';
+        cardsWrap.innerHTML = '<div class="hint">जब कोई बुकिंग Picked या Completed ✅ होगी, ग्राहक की Digital ID & QR Slip यहाँ सेव होगी।</div>';
       } else {
         var dch = '';
         for (var ci = 0; ci < cards.length; ci++) {
           var dc = cards[ci];
+          var dcMob = sanitizeCustomerPhone(dc.customerPhone || dc.mobile);
           dch += '<div class="booking-item">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;">' +
               '<b style="color:var(--gold);">🪪 ' + escapeHtml(dc.customerId) + '</b>' +
               '<span style="color:var(--lime);font-size:10.5px;font-weight:800;">₹' + (dc.amount || 0) + '</span>' +
             '</div>' +
-            '<div style="color:#F8FAFC;margin:2px 0;">👤 ' + escapeHtml(dc.customerName) + ' (+91 ' + escapeHtml(dc.mobile) + ')</div>' +
+            '<div style="color:#F8FAFC;margin:2px 0;">👤 ' + escapeHtml(dc.customerName) + (dcMob ? (' (+91 ' + escapeHtml(dcMob) + ')') : '') + '</div>' +
             '<div style="color:#CBD5E1;font-size:10.5px;">📅 Booking: ' + escapeHtml(dc.bookingDate) + ' • 📦 Pickup: ' + escapeHtml(dc.pickupDate) + '</div>' +
             '<div style="color:#94A3B8;font-size:10px;margin-bottom:6px;">🔧 ' + escapeHtml(dc.device + ' — ' + dc.problem) + '</div>' +
-            '<button type="button" class="chip-gold" style="width:100%;" onclick="openDigitalCardModal(\'' + escapeHtml(dc.bookingId || dc.cardId) + '\')">Open Golden Card &amp; Send Customer WhatsApp →</button>' +
+            '<button type="button" class="chip-gold" style="width:100%;" onclick="openDigitalCardModal(\'' + escapeHtml(dc.bookingId || dc.cardId) + '\')">Open Golden Card &amp; Send Customer Photo →</button>' +
           '</div>';
         }
         cardsWrap.innerHTML = dch;
@@ -1880,7 +2035,7 @@
     var stuWrap = document.getElementById('ownerStudentFolderList');
     if (stuWrap) {
       if (!students.length) {
-        stuWrap.innerHTML = '<div class="hint">Jab koi student ID card upload karega, uska photo aur detail yahan Owner Student Folder mein save hogi.</div>';
+        stuWrap.innerHTML = '<div class="hint">जब कोई छात्र ID कार्ड अपलोड करेगा, उसका फोटो और डिटेल यहाँ Owner Student Folder में सेव होगी।</div>';
       } else {
         var sh = '';
         for (var k = 0; k < students.length; k++) {
@@ -1889,7 +2044,7 @@
             '<div style="display:flex;gap:10px;align-items:center;">' +
               (st.photoThumb ? '<img src="' + escapeHtml(st.photoThumb) + '" alt="ID" style="width:56px;height:56px;border-radius:10px;object-fit:cover;border:1.5px solid var(--gold);flex-shrink:0;">' : '') +
               '<div style="flex:1;min-width:0;">' +
-                '<b style="color:var(--lime);">🎓 ' + escapeHtml(st.name) + ' (' + escapeHtml(st.mobile) + ')</b><br>' +
+                '<b style="color:var(--lime);">🎓 ' + escapeHtml(st.name) + ' (' + escapeHtml(st.customerPhone || st.mobile || '') + ')</b><br>' +
                 '<span style="color:#E2e8f0;font-size:10.5px;">🏫 ' + escapeHtml(st.college) + ' • Roll: ' + escapeHtml(st.rollNo) + '</span><br>' +
                 '<span style="color:var(--gold);font-size:10px;font-weight:800;">Status: ' + escapeHtml(st.status || (st.aiVerified ? 'AI Verified' : 'Pending Owner')) + '</span>' +
               '</div>' +
@@ -1908,9 +2063,10 @@
     // Tab 4: PIN-Locked PDF Book Locker
     renderOwnerBookLocker();
 
-    // Tab 5 & 6: Live Store Product Editor + Video Manager
+    // Tab 5 & 6: Live Store Product Editor + Repair Spare Parts Editor + Video Manager
     renderOwnerWorkspacePanel();
     renderOwnerCatalogEditor();
+    renderOwnerSparePartsEditor();
     renderOwnerVideoManager();
 
     renderAccountingSummary(bookings, ledger);
@@ -1918,31 +2074,89 @@
     setTimeout(repairAllDomImages, 80);
   }
 
+  window.deleteOwnerBooking = function(bookingId) {
+    var list = getBookings().filter(function(b) { return b['Booking ID'] !== bookingId; });
+    saveJson('lms_bookings', list);
+    var cards = getDigitalCards().filter(function(c) { return c.bookingId !== bookingId; });
+    saveJson('lms_digital_cards', cards);
+    if (bookingId === 'LMS-2601') {
+      try { localStorage.setItem('lms_dummy_purged', '1'); } catch (e) {}
+    }
+    window.scheduleAutoSheetSync();
+    renderHomeHighlights();
+    renderProfilePage();
+    renderOwnerDashboard();
+    window.showToast('🗑️ बुकिंग #' + bookingId + ' हमेशा के लिए हटा दी गई।');
+  };
+
+  window.purgeDummyBookingsOnly = function() {
+    var list = getBookings().filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
+    saveJson('lms_bookings', list);
+    var cards = getDigitalCards().filter(function(c) { return c.bookingId !== 'LMS-2601'; });
+    saveJson('lms_digital_cards', cards);
+    window.scheduleAutoSheetSync();
+    renderHomeHighlights();
+    renderProfilePage();
+    renderOwnerDashboard();
+    window.showToast('🧹 सभी डमी बुकिंग हटा दी गईं!');
+  };
+
+  window.purgeAllDummyData = function() {
+    try { localStorage.setItem('lms_dummy_purged', '1'); } catch (e) {}
+    var bookings = loadJson('lms_bookings', []);
+    if (Array.isArray(bookings)) {
+      bookings = bookings.filter(function(b) { return !b.isDummy && b['Booking ID'] !== 'LMS-2601'; });
+      saveJson('lms_bookings', bookings);
+    }
+    var cards = loadJson('lms_digital_cards', []);
+    if (Array.isArray(cards)) {
+      cards = cards.filter(function(c) { return c.bookingId !== 'LMS-2601'; });
+      saveJson('lms_digital_cards', cards);
+    }
+    state.selectedParts = [];
+    state.selectedProduct = null;
+    window.scheduleAutoSheetSync();
+    renderHomeHighlights();
+    renderStoreCatalog();
+    renderSpareParts();
+    renderProfilePage();
+    renderOwnerDashboard();
+    window.showToast('🧹 संपूर्ण डमी डेटा स्थायी रूप से हटा दिया गया! अब केवल आपका Real डेटा दिखेगा।');
+  };
+
   function renderOwnerCatalogEditor() {
     var wrap = document.getElementById('ownerCatalogEditorList');
     if (!wrap) return;
     var products = getProducts();
+    if (!products.length) {
+      wrap.innerHTML = '<div class="hint">अभी स्टोर खाली है — नीचे "➕ नया असली ब्रांडेड सामान जोड़ें" से Real सामान जोड़ें!</div>';
+      return;
+    }
+    var realMode = isRealProductsMode();
     var h = '';
     for (var i = 0; i < products.length; i++) {
       var p = products[i];
       var pid = p.id;
+      var inStock = p.available !== false && (Number(p.stock) || 0) > 0;
       h += '<div class="booking-item">' +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">' +
           '<img src="' + escapeHtml(window.lmsResolveAssetUrl(p.image || 'img/prod_phone.jpg')) + '" alt="" style="width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--border-soft);" onerror="window.lmsFixImg && window.lmsFixImg(this)">' +
           '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:10px;color:var(--lime);font-weight:800;">ID: ' + escapeHtml(pid) + ' • ' + escapeHtml(p.category) + '</div>' +
+            '<div style="font-size:10px;color:var(--lime);font-weight:800;">ID: ' + escapeHtml(pid) + ' • ' + escapeHtml(p.category) + (!realMode ? ' (डमी व्यू)' : ' (रियल)') + '</div>' +
             '<input type="text" id="ed-name-' + escapeHtml(pid) + '" value="' + escapeHtml(p.name) + '" style="width:100%;padding:6px;border-radius:7px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:11.5px;margin-top:2px;">' +
           '</div>' +
         '</div>' +
-        '<div class="grid-3" style="margin-bottom:6px;">' +
-          '<div><label style="font-size:9px;color:#94A3B8;">Brand</label><input type="text" id="ed-brand-' + escapeHtml(pid) + '" value="' + escapeHtml(p.brand) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:11px;"></div>' +
-          '<div><label style="font-size:9px;color:#94A3B8;">Price (₹)</label><input type="number" id="ed-price-' + escapeHtml(pid) + '" value="' + (Number(p.price) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#F5C542;font-weight:800;font-size:11px;"></div>' +
-          '<div><label style="font-size:9px;color:#94A3B8;">Stock</label><input type="number" id="ed-stock-' + escapeHtml(pid) + '" value="' + (Number(p.stock) || 5) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:11px;"></div>' +
+        '<div class="grid-4" style="margin-bottom:6px;">' +
+          '<div><label style="font-size:9px;color:#94A3B8;">ब्रांड</label><input type="text" id="ed-brand-' + escapeHtml(pid) + '" value="' + escapeHtml(p.brand) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:10.5px;"></div>' +
+          '<div><label style="font-size:9px;color:#94A3B8;">दाम (₹)</label><input type="number" id="ed-price-' + escapeHtml(pid) + '" value="' + (Number(p.price) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#F5C542;font-weight:800;font-size:10.5px;"></div>' +
+          '<div><label style="font-size:9px;color:#94A3B8;">MRP (₹)</label><input type="number" id="ed-mrp-' + escapeHtml(pid) + '" value="' + (Number(p.mrp) || Number(p.price) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#CBD5E1;font-size:10.5px;"></div>' +
+          '<div><label style="font-size:9px;color:#94A3B8;">स्टॉक</label><input type="number" id="ed-stock-' + escapeHtml(pid) + '" value="' + (Number(p.stock) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:10.5px;"></div>' +
         '</div>' +
         '<div class="own-action-row">' +
           '<button type="button" class="chip-lime" onclick="saveOwnerProductEdit(\'' + escapeHtml(pid) + '\')">💾 Save Live</button>' +
-          '<button type="button" class="chip-dark" onclick="document.getElementById(\'ed-file-' + escapeHtml(pid) + '\').click()">📷 Photo Badlein</button>' +
-          '<button type="button" class="btn-red" onclick="deleteOwnerProduct(\'' + escapeHtml(pid) + '\')">🗑 Delete</button>' +
+          '<button type="button" class="' + (inStock ? 'chip-green' : 'btn-red') + '" style="padding:6px 9px;border-radius:999px;font-size:10px;font-weight:900;border:0;" onclick="toggleOwnerProductAvailability(\'' + escapeHtml(pid) + '\')">' + (inStock ? '✅ स्टॉक में' : '❌ Out of Stock') + '</button>' +
+          '<button type="button" class="chip-dark" onclick="document.getElementById(\'ed-file-' + escapeHtml(pid) + '\').click()">📷 फोटो</button>' +
+          '<button type="button" class="btn-red" onclick="deleteOwnerProduct(\'' + escapeHtml(pid) + '\')">🗑 हटाएं</button>' +
           '<input type="file" id="ed-file-' + escapeHtml(pid) + '" accept="image/*" style="display:none;" onchange="uploadOwnerEditProdPhoto(\'' + escapeHtml(pid) + '\', this)">' +
         '</div>' +
       '</div>';
@@ -1954,10 +2168,22 @@
     var name = getVal('ed-name-' + prodId);
     var brand = getVal('ed-brand-' + prodId);
     var price = Number(getVal('ed-price-' + prodId)) || 0;
+    var mrp = Number(getVal('ed-mrp-' + prodId)) || Math.round(price * 1.3);
     var stock = Math.max(0, Number(getVal('ed-stock-' + prodId)) || 0);
     if (!name || price <= 0) {
-      window.showToast('Sahi Product Name aur Price dalein!', true);
+      window.showToast('सही सामान का नाम और दाम डालें!', true);
       return;
+    }
+    var custom = loadJson('lms_custom_products', []);
+    var cIdx = custom.findIndex(function(x) { return x.id === prodId; });
+    if (cIdx >= 0) {
+      custom[cIdx].name = name;
+      custom[cIdx].brand = brand || 'Branded';
+      custom[cIdx].price = price;
+      custom[cIdx].mrp = mrp;
+      custom[cIdx].stock = stock;
+      custom[cIdx].available = stock > 0;
+      saveJson('lms_custom_products', custom);
     }
     var overrides = loadJson('lms_catalog_overrides', {});
     var existingOv = overrides[prodId] || {};
@@ -1965,38 +2191,73 @@
       name: name,
       brand: brand || 'Branded',
       price: price,
-      stock: stock
+      mrp: mrp,
+      stock: stock,
+      available: stock > 0
     });
     saveJson('lms_catalog_overrides', overrides);
     syncRemote('edit_product', { id: prodId, changes: overrides[prodId] });
     renderStoreCatalog();
     renderHomeHighlights();
     renderOwnerCatalogEditor();
-    window.showToast('Product update Store mein turant active ho gaya!');
+    window.showToast('सामान अपडेट Store में तुरंत लाइव हो गया!');
+  };
+
+  window.toggleOwnerProductAvailability = function(prodId) {
+    var list = getProducts();
+    var p = list.find(function(x) { return x.id === prodId; });
+    if (!p) return;
+    var nextAvail = !(p.available !== false && (Number(p.stock) || 0) > 0);
+    var nextStock = nextAvail ? Math.max(1, Number(p.stock) || 5) : 0;
+
+    var custom = loadJson('lms_custom_products', []);
+    var cIdx = custom.findIndex(function(x) { return x.id === prodId; });
+    if (cIdx >= 0) {
+      custom[cIdx].available = nextAvail;
+      custom[cIdx].stock = nextStock;
+      saveJson('lms_custom_products', custom);
+    }
+    var overrides = loadJson('lms_catalog_overrides', {});
+    overrides[prodId] = Object.assign({}, overrides[prodId] || {}, { available: nextAvail, stock: nextStock });
+    saveJson('lms_catalog_overrides', overrides);
+    window.scheduleAutoSheetSync();
+    renderStoreCatalog();
+    renderOwnerCatalogEditor();
+    window.showToast(nextAvail ? '✅ सामान अब स्टॉक में उपलब्ध है!' : '❌ सामान को Out of Stock मार्क किया गया।');
   };
 
   window.uploadOwnerEditProdPhoto = function(prodId, inputEl) {
     if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
     compressImageFile(inputEl.files[0], 540, 0.82, function(dataUrl) {
+      var custom = loadJson('lms_custom_products', []);
+      var cIdx = custom.findIndex(function(x) { return x.id === prodId; });
+      if (cIdx >= 0) {
+        custom[cIdx].image = dataUrl;
+        saveJson('lms_custom_products', custom);
+      }
       var overrides = loadJson('lms_catalog_overrides', {});
       overrides[prodId] = Object.assign({}, overrides[prodId] || {}, { image: dataUrl });
       saveJson('lms_catalog_overrides', overrides);
       window.scheduleAutoSheetSync();
       renderStoreCatalog();
       renderOwnerCatalogEditor();
-      window.showToast('Nayi Product Photo Store mein live ho gayi!');
+      window.showToast('नई सामान फोटो Store में लाइव हो गई!');
     });
   };
 
   window.deleteOwnerProduct = function(prodId) {
+    var custom = loadJson('lms_custom_products', []);
+    var nextCustom = custom.filter(function(x) { return x.id !== prodId; });
+    if (nextCustom.length !== custom.length) saveJson('lms_custom_products', nextCustom);
+
     var deletedIds = loadJson('lms_deleted_products', []);
     if (deletedIds.indexOf(prodId) < 0) deletedIds.push(prodId);
     saveJson('lms_deleted_products', deletedIds);
     window.scheduleAutoSheetSync();
     renderStoreCatalog();
     renderHomeHighlights();
-    renderOwnerCatalogEditor();
-    window.showToast('Product Store se hata diya gaya.');
+    renderOwnerDashboard();
+    window.showToast('सामान Store से हटा दिया गया।');
   };
 
   window.handleOwnerNewProductPhoto = function(inputEl) {
@@ -2019,9 +2280,10 @@
     var cat = getVal('ownProdCat') || 'Accessories';
     var price = Number(getVal('ownProdPrice')) || 0;
     var mrp = Number(getVal('ownProdMrp')) || Math.round(price * 1.4);
-    var img = state.ownerNewProdPhotoUrl || getVal('ownProdImg') || 'img/prod_phone.jpg';
+    var stock = Math.max(0, Number(getVal('ownProdStock')) || 5);
+    var img = state.ownerNewProdPhotoUrl || getVal('ownProdImg') || 'img/prod_phone.jpg?v=6';
     if (!name || price <= 0) {
-      window.showToast('Product Name aur Price dalein!', true);
+      window.showToast('सामान का नाम और दाम डालें!', true);
       return;
     }
     var custom = loadJson('lms_custom_products', []);
@@ -2032,9 +2294,11 @@
       brand: brand,
       price: price,
       mrp: mrp,
-      badge: 'NEW STOCK',
+      badge: mrp > price ? (Math.round(((mrp - price) / mrp) * 100) + '% OFF') : 'NEW STOCK',
       warranty: 'Shop Warranty',
-      stock: 10,
+      stock: stock,
+      available: stock > 0,
+      isDummy: false,
       image: img,
       svgType: cat === 'Audio' ? 'headphones' : (cat === 'Smartwatches' ? 'watch' : (cat === 'Phones' ? 'phone' : 'charger'))
     };
@@ -2045,13 +2309,162 @@
     setVal('ownProdName', '');
     setVal('ownProdPrice', '');
     setVal('ownProdMrp', '');
+    setVal('ownProdStock', '5');
     var prev = document.getElementById('ownProdPhotoPrev');
     if (prev) prev.style.display = 'none';
-    setText('ownProdPhotoHint', 'Ya neeche studio image path select rehne dein');
+    setText('ownProdPhotoHint', 'या नीचे AI स्टूडियो फोटो चुनें');
     renderStoreCatalog();
     renderHomeHighlights();
-    renderOwnerCatalogEditor();
-    window.showToast('Naya branded product Store mein live ho gaya!');
+    renderOwnerDashboard();
+    window.showToast('✅ रियल सामान जोड़ा गया — डमी आइटम्स अपने-आप छुप गए!');
+  };
+
+  // ==================== REPAIRING SPARE PARTS OWNER CONTROLS ====================
+  function renderOwnerSparePartsEditor() {
+    var wrap = document.getElementById('ownerSparePartsEditorList');
+    if (!wrap) return;
+    var parts = getSpareParts();
+    if (!parts.length) {
+      wrap.innerHTML = '<div class="hint">अभी कोई रिपेयर पार्ट नहीं है — नीचे "➕ नया असली रिपेयर पार्ट जोड़ें" से अपना Real पार्ट जोड़ें!</div>';
+      return;
+    }
+    var realMode = isRealPartsMode();
+    var h = '';
+    for (var i = 0; i < parts.length; i++) {
+      var sp = parts[i];
+      var sid = sp.id;
+      var inStock = sp.available !== false && (Number(sp.stock) || 0) > 0;
+      var qual = sp.quality || 'Original';
+      h += '<div class="booking-item">' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">' +
+          '<img src="' + escapeHtml(window.lmsResolveAssetUrl(sp.image || 'img/part_display.jpg')) + '" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid var(--border-soft);" onerror="window.lmsFixImg && window.lmsFixImg(this)">' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:10px;color:var(--lime);font-weight:800;">' + escapeHtml(sid) + ' • ' + escapeHtml(sp.group) + (!realMode ? ' (डमी व्यू)' : ' (रियल)') + '</div>' +
+            '<div style="font-size:12px;font-weight:900;color:#FFFFFF;">' + escapeHtml(sp.name) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-4" style="margin-bottom:6px;">' +
+          '<div><label style="font-size:9px;color:#94A3B8;">पार्ट दर (₹)</label><input type="number" id="sp-price-' + escapeHtml(sid) + '" value="' + (Number(sp.price) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#F5C542;font-weight:800;font-size:10.5px;"></div>' +
+          '<div><label style="font-size:9px;color:#94A3B8;">लेबर (₹)</label><input type="number" id="sp-labor-' + escapeHtml(sid) + '" value="' + (Number(sp.laborCharge) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#C4F542;font-weight:800;font-size:10.5px;"></div>' +
+          '<div><label style="font-size:9px;color:#94A3B8;">क्वालिटी</label><select id="sp-qual-' + escapeHtml(sid) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:10px;"><option value="Original" ' + (qual === 'Original' ? 'selected' : '') + '>Original</option><option value="Compatible" ' + (qual === 'Compatible' ? 'selected' : '') + '>Compatible</option></select></div>' +
+          '<div><label style="font-size:9px;color:#94A3B8;">स्टॉक</label><input type="number" id="sp-stock-' + escapeHtml(sid) + '" value="' + (Number(sp.stock) || 0) + '" style="width:100%;padding:5px;border-radius:6px;border:1px solid #1B4D36;background:#07140E;color:#fff;font-size:10.5px;"></div>' +
+        '</div>' +
+        '<div class="own-action-row">' +
+          '<button type="button" class="chip-lime" onclick="saveOwnerSparePartEdit(\'' + escapeHtml(sid) + '\')">💾 Save Part</button>' +
+          '<button type="button" class="' + (inStock ? 'chip-green' : 'btn-red') + '" style="padding:6px 9px;border-radius:999px;font-size:10px;font-weight:900;border:0;" onclick="toggleOwnerSparePartAvailability(\'' + escapeHtml(sid) + '\')">' + (inStock ? '✅ उपलब्ध' : '❌ Out of Stock') + '</button>' +
+          '<button type="button" class="btn-red" onclick="deleteOwnerSparePart(\'' + escapeHtml(sid) + '\')">🗑 हटाएं</button>' +
+        '</div>' +
+      '</div>';
+    }
+    wrap.innerHTML = h;
+  }
+
+  window.saveOwnerSparePartEdit = function(partId) {
+    var price = Math.max(0, Number(getVal('sp-price-' + partId)) || 0);
+    var labor = Math.max(0, Number(getVal('sp-labor-' + partId)) || 0);
+    var qual = getVal('sp-qual-' + partId) || 'Original';
+    var stock = Math.max(0, Number(getVal('sp-stock-' + partId)) || 0);
+
+    var custom = loadJson('lms_custom_spare_parts', []);
+    var idx = custom.findIndex(function(x) { return x.id === partId; });
+    if (idx >= 0) {
+      custom[idx].price = price;
+      custom[idx].laborCharge = labor;
+      custom[idx].quality = qual;
+      custom[idx].stock = stock;
+      custom[idx].available = stock > 0;
+      saveJson('lms_custom_spare_parts', custom);
+    }
+    var overrides = loadJson('lms_part_overrides', {});
+    overrides[partId] = Object.assign({}, overrides[partId] || {}, {
+      price: price,
+      laborCharge: labor,
+      quality: qual,
+      stock: stock,
+      available: stock > 0
+    });
+    saveJson('lms_part_overrides', overrides);
+    window.scheduleAutoSheetSync();
+    renderSpareParts();
+    renderOwnerSparePartsEditor();
+    window.showToast('🔧 रिपेयर पार्ट रेट व स्टॉक लाइव अपडेट हो गया!');
+  };
+
+  window.toggleOwnerSparePartAvailability = function(partId) {
+    var parts = getSpareParts();
+    var p = parts.find(function(x) { return x.id === partId; });
+    if (!p) return;
+    var nextAvail = !(p.available !== false && (Number(p.stock) || 0) > 0);
+    var nextStock = nextAvail ? Math.max(1, Number(p.stock) || 5) : 0;
+
+    var custom = loadJson('lms_custom_spare_parts', []);
+    var idx = custom.findIndex(function(x) { return x.id === partId; });
+    if (idx >= 0) {
+      custom[idx].available = nextAvail;
+      custom[idx].stock = nextStock;
+      saveJson('lms_custom_spare_parts', custom);
+    }
+    var overrides = loadJson('lms_part_overrides', {});
+    overrides[partId] = Object.assign({}, overrides[partId] || {}, { available: nextAvail, stock: nextStock });
+    saveJson('lms_part_overrides', overrides);
+    window.scheduleAutoSheetSync();
+    renderSpareParts();
+    renderOwnerSparePartsEditor();
+    window.showToast(nextAvail ? '✅ पार्ट अब उपलब्ध है!' : '❌ पार्ट Out of Stock (ग्राहक के लिए बंद) कर दिया गया!');
+  };
+
+  window.deleteOwnerSparePart = function(partId) {
+    var custom = loadJson('lms_custom_spare_parts', []);
+    var nextCustom = custom.filter(function(x) { return x.id !== partId; });
+    if (nextCustom.length !== custom.length) saveJson('lms_custom_spare_parts', nextCustom);
+
+    var del = loadJson('lms_deleted_parts', []);
+    if (del.indexOf(partId) < 0) del.push(partId);
+    saveJson('lms_deleted_parts', del);
+    window.scheduleAutoSheetSync();
+    renderSpareParts();
+    renderOwnerDashboard();
+    window.showToast('पार्ट हटा दिया गया।');
+  };
+
+  window.addOwnerSparePart = function() {
+    var name = getVal('ownPartName');
+    var group = getVal('ownPartGroup') || 'स्क्रीन व डिस्प्ले';
+    var quality = getVal('ownPartQuality') || 'Original';
+    var price = Math.max(0, Number(getVal('ownPartPrice')) || 0);
+    var labor = Math.max(0, Number(getVal('ownPartLabor')) || 0);
+    var stock = Math.max(0, Number(getVal('ownPartStock')) || 5);
+    var img = getVal('ownPartImg') || 'img/part_display.jpg?v=6';
+    if (!name || price <= 0) {
+      window.showToast('कृपया पार्ट का नाम और सही दर (₹) डालें!', true);
+      return;
+    }
+    var custom = loadJson('lms_custom_spare_parts', []);
+    var part = {
+      id: 'RSP-' + String(Date.now()).slice(-4),
+      group: group,
+      name: name,
+      price: price,
+      laborCharge: labor,
+      quality: quality,
+      stock: stock,
+      available: stock > 0,
+      isDummy: false,
+      note: quality + ' क्वालिटी • दुकान फिटिंग वारंटी',
+      svg: 'ic',
+      image: img,
+      colors: []
+    };
+    custom.unshift(part);
+    saveJson('lms_custom_spare_parts', custom);
+    syncRemote('add_spare_part', part);
+    setVal('ownPartName', '');
+    setVal('ownPartPrice', '');
+    setVal('ownPartLabor', '150');
+    setVal('ownPartStock', '5');
+    renderSpareParts();
+    renderOwnerDashboard();
+    window.showToast('✅ रियल रिपेयर पार्ट जोड़ा गया — डमी पार्ट्स अपने-आप छुप गए!');
   };
 
   window.handleOwnerVideoFileSelect = function(inputEl) {
@@ -2176,19 +2589,20 @@
     if (idx < 0) return;
 
     list[idx]['Status'] = newStatus;
-    if (newStatus === 'Completed') {
+    var isFinalStatus = (newStatus === 'Picked' || newStatus === 'Completed' || newStatus === 'Completed ✅');
+    if (isFinalStatus) {
       var now = new Date().toLocaleString('en-IN');
-      list[idx]['CompletedAt'] = now;
-      list[idx]['ClosedAt'] = list[idx]['ClosedAt'] || now;
+      list[idx]['CompletedAt'] = list[idx]['CompletedAt'] || now;
+      list[idx]['ClosedAt'] = now;
     }
     saveJson('lms_bookings', list);
     syncRemote('update_booking_status', { bookingId: bookingId, status: newStatus, record: list[idx] });
 
     renderOwnerDashboard();
     renderProfilePage();
-    window.showToast('Booking #' + bookingId + ' updated!');
+    window.showToast('बुकिंग #' + bookingId + ' का स्टेटस "' + newStatus + '" हो गया!');
 
-    if (newStatus === 'Completed' && typeof window.openDigitalCardModal === 'function') {
+    if (isFinalStatus && typeof window.openDigitalCardModal === 'function') {
       window.openDigitalCardModal(list[idx], true);
     }
   };
@@ -2258,6 +2672,7 @@
   }
 
   window.saveSocialSettings = function() {
+    var welcomeEnabled = document.getElementById('set-welcome-sound') ? document.getElementById('set-welcome-sound').checked : true;
     var payload = {
       instagram: getVal('set-insta'),
       facebook: getVal('set-fb'),
@@ -2265,12 +2680,15 @@
       youtube: getVal('set-yt'),
       maps: getVal('set-maps'),
       webAppUrl: getVal('set-webapp'),
-      welcomeSound: document.getElementById('set-welcome-sound') ? document.getElementById('set-welcome-sound').checked : true
+      welcomeSound: welcomeEnabled
     };
     saveJson('lms_social', payload);
+    if (window.LaxmiNative && typeof window.LaxmiNative.setWelcomeSoundEnabled === 'function') {
+      window.LaxmiNative.setWelcomeSoundEnabled(Boolean(welcomeEnabled));
+    }
     syncRemote('save_settings', payload);
     renderSocialAccounts();
-    window.showToast('Social links aur Shop Settings save ho gayi!');
+    window.showToast('सोशल लिंक व स्वागत आवाज सेटिंग सेव हो गई!');
   };
 
   window.addLedgerEntry = function() {
@@ -2524,7 +2942,59 @@
     reader.readAsDataURL(f);
   };
 
+  window.editOwnerPdfBook = function(bookId) {
+    var list = getPdfBooks();
+    var b = list.find(function(x) { return x.id === bookId; });
+    if (!b) return;
+    if (b.locked) {
+      requestBookActionWithPin(bookId, 'edit');
+      return;
+    }
+    startEditBookForm(b);
+  };
+
+  function startEditBookForm(b) {
+    setVal('ownBookEditId', b.id);
+    setVal('ownBookTitle', b.title || '');
+    setVal('ownBookCat', b.category || 'Repair Guide');
+    setVal('ownBookDriveUrl', b.driveUrl || '');
+    setVal('ownBookNotes', b.notes || '');
+    var lockedChk = document.getElementById('ownBookLockedChk');
+    if (lockedChk) lockedChk.checked = b.locked !== false;
+
+    state.ownerPendingBookDataUrl = '';
+    state.ownerPendingBookName = b.fileName || '';
+    setText('ownBookFileStatus', b.mediaBlobKey ? ('मौजूदा PDF: ' + (b.fileName || 'book.pdf') + ' (चाहें तो नई चुनें)') : 'दबाकर नई PDF फाइल चुनें (12 MB तक)');
+
+    var banner = document.getElementById('ownBookEditBanner');
+    if (banner) {
+      banner.style.display = 'block';
+      banner.textContent = '✏️ बदलाव मोड चालू: "' + (b.title || 'PDF Book') + '" को एडिट या PDF फाइल बदल रहे हैं';
+    }
+    setText('ownBookSaveBtn', '💾 बदलाव सेव करें');
+    var cancelBtn = document.getElementById('ownBookCancelEditBtn');
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+    var pane = document.getElementById('own-pane-books');
+    if (pane) pane.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  window.cancelEditOwnerPdfBook = function() {
+    setVal('ownBookEditId', '');
+    setVal('ownBookTitle', '');
+    setVal('ownBookDriveUrl', '');
+    setVal('ownBookNotes', '');
+    state.ownerPendingBookDataUrl = '';
+    state.ownerPendingBookName = '';
+    setText('ownBookFileStatus', 'दबाकर अपने फोन से PDF चुनें (12 MB तक)');
+    setText('ownBookSaveBtn', '📚 लॉकर में सेव करें');
+    var banner = document.getElementById('ownBookEditBanner');
+    if (banner) banner.style.display = 'none';
+    var cancelBtn = document.getElementById('ownBookCancelEditBtn');
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  };
+
   window.addOwnerPdfBook = function() {
+    var editId = getVal('ownBookEditId');
     var title = getVal('ownBookTitle');
     var cat = getVal('ownBookCat') || 'Repair Guide';
     var driveUrl = getVal('ownBookDriveUrl');
@@ -2536,42 +3006,54 @@
       window.showToast('कृपया बुक या PDF का नाम लिखें!', true);
       return;
     }
-    if (!driveUrl && !state.ownerPendingBookDataUrl) {
+
+    var list = getPdfBooks();
+    var existing = editId ? list.find(function(x) { return x.id === editId; }) : null;
+    var hasNewLocalPdf = Boolean(state.ownerPendingBookDataUrl);
+    var keepsOldPdf = Boolean(existing && existing.mediaBlobKey && !hasNewLocalPdf);
+
+    if (!driveUrl && !hasNewLocalPdf && !keepsOldPdf) {
       window.showToast('कृपया Google Drive PDF लिंक डालें या फोन से PDF चुनें!', true);
       return;
     }
 
-    var bookId = 'BK-' + String(Date.now()).slice(-6);
-    var hasLocalPdf = Boolean(state.ownerPendingBookDataUrl);
+    var bookId = existing ? existing.id : ('BK-' + String(Date.now()).slice(-6));
+    var newBlobKey = hasNewLocalPdf ? ('book_' + bookId + '_' + Date.now()) : (existing ? existing.mediaBlobKey : '');
+    var oldBlobToDelete = (existing && hasNewLocalPdf && existing.mediaBlobKey) ? existing.mediaBlobKey : '';
+
     var rec = {
       id: bookId,
       title: title,
       category: cat,
       driveUrl: driveUrl,
-      fileName: state.ownerPendingBookName || (title.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf'),
-      mediaBlobKey: hasLocalPdf ? ('book_' + bookId) : '',
+      fileName: hasNewLocalPdf
+        ? (state.ownerPendingBookName || (title.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf'))
+        : (existing ? (existing.fileName || (title.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf')) : (title.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf')),
+      mediaBlobKey: newBlobKey,
       locked: locked,
       notes: notes,
-      addedAt: new Date().toLocaleString('en-IN')
+      addedAt: existing ? (existing.addedAt + ' (बदला गया)') : new Date().toLocaleString('en-IN')
     };
 
     function finishBookSave() {
-      var list = getPdfBooks();
-      list.unshift(rec);
-      savePdfBooks(list);
-      state.ownerPendingBookDataUrl = '';
-      state.ownerPendingBookName = '';
-      setVal('ownBookTitle', '');
-      setVal('ownBookDriveUrl', '');
-      setVal('ownBookNotes', '');
-      setText('ownBookFileStatus', 'दबाकर अपने फोन से PDF चुनें (12 MB तक)');
+      var booksNow = getPdfBooks();
+      if (existing) {
+        var idx = booksNow.findIndex(function(x) { return x.id === bookId; });
+        if (idx >= 0) booksNow[idx] = rec;
+        else booksNow.unshift(rec);
+      } else {
+        booksNow.unshift(rec);
+      }
+      if (oldBlobToDelete) deleteMediaBlob(oldBlobToDelete);
+      savePdfBooks(booksNow);
+      window.cancelEditOwnerPdfBook();
       renderOwnerBookLocker();
       window.scheduleAutoSheetSync();
-      window.showToast('📚 PDF बुक लॉकर में सुरक्षित सेव हो गई!');
+      window.showToast(existing ? '✅ PDF बुक बदलाव सुरक्षित सेव हो गए!' : '📚 PDF बुक लॉकर में सुरक्षित सेव हो गई!');
     }
 
-    if (hasLocalPdf) {
-      putMediaBlob(rec.mediaBlobKey, state.ownerPendingBookDataUrl, function() {
+    if (hasNewLocalPdf) {
+      putMediaBlob(newBlobKey, state.ownerPendingBookDataUrl, function() {
         finishBookSave();
       });
     } else {
@@ -2618,6 +3100,10 @@
   };
 
   function executeBookAction(b, actionType) {
+    if (actionType === 'edit') {
+      startEditBookForm(b);
+      return;
+    }
     if (actionType === 'toggleLock') {
       var list = getPdfBooks();
       var idx = list.findIndex(function(x) { return x.id === b.id; });
@@ -2738,7 +3224,8 @@
         (b.driveUrl ? '<div style="color:var(--lime);font-size:10px;margin-bottom:5px;">☁️ Google Drive से जुड़ी है</div>' : '<div style="color:#F5C542;font-size:10px;margin-bottom:5px;">📱 फोन PDF लॉकर में सेव है</div>') +
         '<div class="own-action-row">' +
           '<button type="button" class="chip-gold" onclick="openLockedPdfBook(\'' + escapeHtml(b.id) + '\')">📖 खोलें</button>' +
-          (b.mediaBlobKey ? '<button type="button" class="chip-lime" onclick="uploadBookToGoogleDrive(\'' + escapeHtml(b.id) + '\')">☁️ Drive पर डालें</button>' : '') +
+          '<button type="button" class="chip-lime" onclick="editOwnerPdfBook(\'' + escapeHtml(b.id) + '\')">✏️ बदलें (Edit PDF)</button>' +
+          (b.mediaBlobKey ? '<button type="button" class="chip-dark" onclick="uploadBookToGoogleDrive(\'' + escapeHtml(b.id) + '\')">☁️ Drive पर डालें</button>' : '') +
           '<button type="button" class="chip-dark" onclick="shareLockedBookPdf(\'' + escapeHtml(b.id) + '\')">📤 शेयर</button>' +
           '<button type="button" class="chip-dark" onclick="toggleBookPinLock(\'' + escapeHtml(b.id) + '\')">' + (b.locked ? '🔓 अनलॉक' : '🔐 लॉक') + '</button>' +
           '<button type="button" class="btn-red" onclick="deleteOwnerPdfBook(\'' + escapeHtml(b.id) + '\')">🗑 हटाएं</button>' +

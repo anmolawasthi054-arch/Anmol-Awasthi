@@ -556,9 +556,12 @@ fun LaxmiOtpLoginScreen(
                             if (!otpEnabled) {
                                 TextButton(
                                     onClick = {
-                                        val finalName = customerName.trim().ifEmpty { "Guest Customer" }
-                                        val finalMob = mobileNumber.takeIf { it.length == 10 } ?: "7607278574"
-                                        onVerifiedLogin(finalMob, finalName, isStudent)
+                                        if (mobileNumber.length != 10 || mobileNumber == "7607278574") {
+                                            errorMessage = "कृपया ग्राहक का सही 10 अंकों का मोबाइल नंबर लिखें"
+                                        } else {
+                                            val finalName = customerName.trim().ifEmpty { "ग्राहक" }
+                                            onVerifiedLogin(mobileNumber, finalName, isStudent)
+                                        }
                                     },
                                     modifier = Modifier.padding(top = 6.dp)
                                 ) {

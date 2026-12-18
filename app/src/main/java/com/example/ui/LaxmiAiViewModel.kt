@@ -267,7 +267,7 @@ class LaxmiAiViewModel : ViewModel() {
                 } else {
                     _messages.value = _messages.value + LaxmiChatMessage(
                         fromUser = false,
-                        text = "AI से खाली जवाब मिला। कृपया दोबारा प्रयास करें।",
+                        text = "AI से अभी जवाब नहीं मिल पाया। कृपया दोबारा पूछें या दुकान नंबर 7607278574 पर WhatsApp करें।",
                         isError = true
                     )
                 }
@@ -279,29 +279,41 @@ class LaxmiAiViewModel : ViewModel() {
                 } else {
                     _messages.value = _messages.value + LaxmiChatMessage(
                         fromUser = false,
-                        text = "AI जवाब में ज़्यादा समय लग गया। कृपया इंटरनेट जाँचें और फिर से कोशिश करें।",
+                        text = "AI जवाब में थोड़ा ज़्यादा समय लग गया। कृपया इंटरनेट जाँचें और दोबारा कोशिश करें।",
                         isError = true
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini AI call failed (${e::class.simpleName})", e)
+                Log.e(TAG, "Gemini AI call failed (${e::class.simpleName}): ${e.message}", e)
                 if (streamedPartial.isNotBlank()) {
-                    // Keep the already-generated helpful reply rather than appending a confusing error bubble.
                     upsertBotMessage(streamedPartial)
                     onCompleteReply(streamedPartial)
                 } else {
-                    val err = e.localizedMessage ?: "AI से जुड़ने में समस्या आई।"
                     _messages.value = _messages.value + LaxmiChatMessage(
                         fromUser = false,
-                        text = "त्रुटि: $err",
+                        text = friendlyAiErrorMessage(e),
                         isError = true
                     )
                 }
             } finally {
                 _isLoading.value = false
             }
+        }
+    }
+
+    private fun friendlyAiErrorMessage(e: Exception): String {
+        val raw = e.message.orEmpty().lowercase()
+        return when {
+            "app check" in raw || "403" in raw || "attestation" in raw ->
+                "AI सुरक्षा जांच (App Check) अभी सर्वर से सिंक हो रही है। कृपया ऐप को अपडेट रखें या सीधे हमारे WhatsApp बटन से राकेश यादव जी से मदद लें।"
+            "quota" in raw || "429" in raw || "resource exhausted" in raw ->
+                "अभी बहुत से ग्राहक AI से बात कर रहे हैं। कृपया कुछ सेकंड बाद दोबारा प्रयास करें।"
+            "network" in raw || "unable to resolve host" in raw || "timeout" in raw ->
+                "इंटरनेट कनेक्शन धीमा या बंद है। कृपया मोबाइल डेटा चालू करके फिर कोशिश करें।"
+            else ->
+                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या WhatsApp पर पूछें।"
         }
     }
 

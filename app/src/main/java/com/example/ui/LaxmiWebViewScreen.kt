@@ -12,6 +12,7 @@ import android.net.Uri
 import android.speech.tts.TextToSpeech
 import android.util.Base64
 import android.view.ViewGroup
+import android.widget.Toast
 import android.webkit.CookieManager
 import android.webkit.JsResult
 import android.webkit.ValueCallback
@@ -101,6 +102,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
@@ -228,10 +230,17 @@ fun LaxmiWebViewScreen(
                 payloadJson = action.payloadJson,
                 aiSummaryNote = aiNote,
             )
-            val msg = if (fallbackRes.ok) {
-                "${fallbackRes.message} (Drive OAuth chalu karne ya turant Excel/Sheet kholne ke liye 'CSV Export' bhi use karein)"
+            val cleanOAuthHint = if (oauthErrHint.contains("UNREGISTERED_ON_API_CONSOLE", ignoreCase = true) ||
+                oauthErrHint.contains("Unknown error", ignoreCase = true)
+            ) {
+                "Google Drive OAuth अभी इस डिवाइस पर रजिस्टर नहीं है"
             } else {
-                "Google Drive OAuth error ($oauthErrHint). Neeche '📥 CSV / Sheet Export' dabakar direct Google Sheets mein save karein!"
+                oauthErrHint
+            }
+            val msg = if (fallbackRes.ok) {
+                "${fallbackRes.message} (तुरंत Sheet खोलने के लिए 'CSV / Sheet Export' भी उपयोग करें)"
+            } else {
+                "$cleanOAuthHint — नीचे '📥 CSV / Sheet Export' दबाकर सीधे Google Sheets / Drive में सेव करें!"
             }
             dispatchSyncResultToWebView(
                 ok = fallbackRes.ok,
@@ -1179,9 +1188,15 @@ private class LaxmiNativeBridge(
             val payload = result.fold(
                 onSuccess = { json -> json.apply { put("ok", true) }.toString() },
                 onFailure = { err ->
+                    val raw = err.localizedMessage.orEmpty().lowercase()
+                    val msg = when {
+                        "app check" in raw || "403" in raw ->
+                            "AI सुरक्षा जांच (App Check) सिंक हो रही है — नीचे अनुमानित दुकान रेट देखें।"
+                        else -> "अभी AI सर्वर व्यस्त है — नीचे अनुमानित दुकान रेट देखें।"
+                    }
                     JSONObject().apply {
                         put("ok", false)
-                        put("error", err.localizedMessage ?: "AI exchange error")
+                        put("error", msg)
                     }.toString()
                 }
             )
@@ -1234,8 +1249,16 @@ private class LaxmiNativeBridge(
     fun auditAccounts(statsSummary: String) {
         scope.launch {
             val result = LaxmiAiTools.auditAccounts(context, statsSummary)
-            val text = result.getOrElse {
-                it.localizedMessage ?: "Abhi AI audit server se connect nahi ho paya."
+            val text = result.getOrElse { err ->
+                val raw = err.localizedMessage.orEmpty().lowercase()
+                when {
+                    "app check" in raw || "403" in raw ->
+                        "AI सुरक्षा जांच (App Check) सिंक हो रही है — कृपया थोड़ी देर बाद फिर प्रयास करें।"
+                    "network" in raw || "timeout" in raw || "resolve host" in raw ->
+                        "इंटरनेट कनेक्शन धीमा या बंद है। मोबाइल डेटा चालू करके फिर प्रयास करें।"
+                    else ->
+                        "अभी AI audit सर्वर से जुड़ने में हल्की दिक्कत आई है — कृपया कुछ सेकंड बाद दोबारा प्रयास करें।"
+                }
             }
             val quoted = JSONObject.quote(text)
             webView.post {
@@ -1263,6 +1286,12 @@ private class LaxmiNativeBridge(
     }
 
     @android.webkit.JavascriptInterface
+    fun setWelcomeSoundEnabled(enabled: Boolean) {
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        prefs.edit().putBoolean("welcome_sound_enabled", enabled).apply()
+    }
+
+    @android.webkit.JavascriptInterface
     fun openWhatsAppTo(phoneDigits: String, message: String) {
         val clean = phoneDigits.filter(Char::isDigit)
         val target = when {
@@ -1272,6 +1301,105 @@ private class LaxmiNativeBridge(
         }
         webView.post {
             openWhatsApp(context, target, message)
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openCustomerWhatsAppTo(customerPhone: String, message: String) {
+        val clean10 = customerPhone.filter(Char::isDigit).takeLast(10)
+        val shop10 = AppConfig.SHOP_WHATSAPP_NUMBER.takeLast(10)
+        if (clean10.length != 10 || clean10 == shop10) {
+            webView.post {
+                Toast.makeText(
+                    context,
+                    "ग्राहक का सही 10-अंकों का मोबाइल नंबर नहीं मिला — रिपेयर नंबर पर नहीं भेजा गया।",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            return
+        }
+        webView.post {
+            openWhatsApp(context, "91$clean10", message)
+        }
+    }
+
+    @android.webkit.JavascriptInterface
+    fun shareDigitalCardImageToWhatsApp(
+        base64DataUrl: String,
+        customerPhone: String,
+        fileName: String,
+    ) {
+        val clean10 = customerPhone.filter(Char::isDigit).takeLast(10)
+        val shop10 = AppConfig.SHOP_WHATSAPP_NUMBER.takeLast(10)
+        if (clean10.length != 10 || clean10 == shop10) {
+            webView.post {
+                Toast.makeText(
+                    context,
+                    "ग्राहक का लॉगिन मोबाइल नंबर (customerPhone) सही नहीं है — रिपेयर नंबर पर कार्ड नहीं भेजा जाएगा।",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            return
+        }
+        scope.launch(Dispatchers.IO) {
+            try {
+                val comma = base64DataUrl.indexOf(',')
+                val pureB64 = if (comma >= 0) base64DataUrl.substring(comma + 1) else base64DataUrl
+                val bytes = Base64.decode(pureB64, Base64.DEFAULT)
+                val dir = File(context.cacheDir, "cards").apply { mkdirs() }
+                val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    .ifBlank { "Laxmi_Digital_Card_$clean10.png" }
+                    .let { if (it.endsWith(".png", true) || it.endsWith(".jpg", true)) it else "$it.png" }
+                val outFile = File(dir, safeName)
+                outFile.writeBytes(bytes)
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+                val jid = "91$clean10@s.whatsapp.net"
+
+                webView.post {
+                    val waIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra("jid", jid)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    val candidates = listOf("com.whatsapp", "com.whatsapp.w4b")
+                    var launched = false
+                    for (pkg in candidates) {
+                        val targeted = Intent(waIntent).setPackage(pkg)
+                        if (targeted.resolveActivity(context.packageManager) != null) {
+                            try {
+                                context.startActivity(targeted)
+                                launched = true
+                                break
+                            } catch (_: ActivityNotFoundException) {}
+                        }
+                    }
+                    if (!launched) {
+                        try {
+                            context.startActivity(
+                                Intent.createChooser(
+                                    waIntent,
+                                    "ग्राहक (+91 $clean10) को Digital Card फोटो भेजें"
+                                )
+                            )
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(
+                                context,
+                                "WhatsApp ऐप नहीं मिला — कार्ड गैलरी/शेयर से भेजें।",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                webView.post {
+                    Toast.makeText(
+                        context,
+                        "Digital Card फोटो तैयार करने में दिक्कत आई।",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 

@@ -2,11 +2,14 @@ package com.example
 
 import android.content.Context
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +22,7 @@ import com.example.ui.LaxmiSplashScreen
 import com.example.ui.LaxmiWebViewScreen
 import com.example.ui.theme.LaxmiMobileShopTheme
 import com.example.ui.theme.RoyalDeep
+import java.util.Locale
 
 private enum class AppRoute {
     SPLASH,
@@ -47,6 +51,40 @@ class MainActivity : ComponentActivity() {
                 var route by remember { mutableStateOf(AppRoute.SPLASH) }
                 var aiAutoMic by remember { mutableStateOf(false) }
                 var aiAutoScanner by remember { mutableStateOf(false) }
+                var welcomeTtsReady by remember { mutableStateOf(false) }
+                var welcomeSpoken by remember { mutableStateOf(false) }
+
+                val appOpenTts = remember {
+                    var engine: TextToSpeech? = null
+                    engine = TextToSpeech(this@MainActivity) { status ->
+                        if (status == TextToSpeech.SUCCESS) {
+                            val hiRes = engine?.setLanguage(Locale("hi", "IN"))
+                            welcomeTtsReady = hiRes != TextToSpeech.LANG_MISSING_DATA &&
+                                hiRes != TextToSpeech.LANG_NOT_SUPPORTED
+                            engine?.setSpeechRate(0.95f)
+                        }
+                    }
+                    engine
+                }
+
+                LaunchedEffect(welcomeTtsReady) {
+                    if (welcomeTtsReady && !welcomeSpoken && prefs.getBoolean("welcome_sound_enabled", true)) {
+                        welcomeSpoken = true
+                        appOpenTts.speak(
+                            "आपका हमारी दुकान के ऐप में स्वागत है।",
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "laxmi_app_open_welcome"
+                        )
+                    }
+                }
+
+                DisposableEffect(Unit) {
+                    onDispose {
+                        appOpenTts.stop()
+                        appOpenTts.shutdown()
+                    }
+                }
 
                 Crossfade(targetState = route, label = "app_route") { screen ->
                     when (screen) {

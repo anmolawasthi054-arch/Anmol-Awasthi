@@ -271,25 +271,50 @@
   .card-em h3 { color: var(--lime); }
   .hint { margin: 0 0 8px; font-size: 11.5px; color: var(--text-muted); line-height: 1.45; }
 
-  /* STORE PRODUCTS GRID */
-  .em-prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .em-prod-card {
-    background: var(--bg-card-strong);
-    border: 1px solid var(--border-soft); border-radius: 15px; padding: 9px;
-    cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+  /* IMAGE SHIMMER & ZERO-BLANK FALLBACK */
+  img { background-color: #0C2117; }
+  .img-shimmer {
+    background: linear-gradient(110deg, #0C2117 15%, #163E2B 35%, #0C2117 55%);
+    background-size: 200% 100%;
   }
+
+  /* AMAZON / FLIPKART STYLE STORE PRODUCTS GRID (WITH BOOKING CTA) */
+  .em-prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .em-prod-card {
+    background: linear-gradient(180deg, rgba(11, 35, 24, 0.94) 0%, rgba(7, 20, 14, 0.97) 100%);
+    border: 1.5px solid var(--border-soft); border-radius: 16px; padding: 9px;
+    cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36); transition: border-color 0.2s, transform 0.15s;
+  }
+  .em-prod-card:active { transform: scale(0.985); }
+  .em-prod-card.oos { opacity: 0.72; border-color: rgba(239, 68, 68, 0.45); }
   .em-prod-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 6px; }
-  .em-badge { background: rgba(196, 245, 66, 0.16); color: var(--lime); border: 1px solid rgba(196, 245, 66, 0.45); font-size: 8.5px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-  .em-stock { font-size: 9px; color: #94A3B8; }
-  .em-prod-art { display: flex; justify-content: center; margin-bottom: 7px; }
-  .em-prod-photo { width: 100%; height: 118px; object-fit: cover; border-radius: 11px; border: 1px solid rgba(196, 245, 66, 0.25); background: #0C2117; }
-  .em-prod-brand { font-size: 9.5px; color: var(--lime); font-weight: 800; }
-  .em-prod-title { font-size: 12px; font-weight: 800; color: #FFFFFF; margin: 2px 0; line-height: 1.25; }
-  .em-prod-warr { font-size: 9.5px; color: #94A3B8; margin-bottom: 6px; }
-  .em-prod-price-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-  .em-price { font-size: 14px; font-weight: 900; color: var(--gold); }
-  .em-mrp { font-size: 10px; color: #64748B; text-decoration: line-through; }
-  .em-buy-btn { background: var(--lime); color: #07140E; border: 0; border-radius: 8px; padding: 6px 9px; font-size: 10px; font-weight: 900; cursor: pointer; min-height: 32px; }
+  .em-badge { background: #E11D48; color: #FFFFFF; font-size: 9px; font-weight: 900; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.2px; }
+  .em-stock { font-size: 9px; font-weight: 800; color: #86EFAC; background: rgba(16, 185, 129, 0.15); padding: 2px 6px; border-radius: 6px; }
+  .em-stock.oos { color: #FCA5A5; background: rgba(239, 68, 68, 0.18); }
+  .em-prod-art { display: flex; justify-content: center; margin-bottom: 7px; border-radius: 11px; overflow: hidden; background: #0C2117; min-height: 120px; }
+  .em-prod-photo { width: 100%; height: 120px; object-fit: cover; border-radius: 11px; border: 1px solid rgba(196, 245, 66, 0.25); background: #0C2117; display: block; }
+  .em-prod-brand { font-size: 9.5px; color: var(--lime); font-weight: 900; text-transform: uppercase; letter-spacing: 0.3px; }
+  .em-prod-title {
+    font-size: 12px; font-weight: 800; color: #FFFFFF; margin: 2px 0 4px; line-height: 1.28;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 31px;
+  }
+  .em-prod-rating { display: flex; align-items: center; gap: 5px; font-size: 9.5px; color: #E2E8F0; margin-bottom: 4px; }
+  .em-star-pill { background: #16A34A; color: #FFFFFF; font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 4px; }
+  .em-prod-warr { font-size: 9.5px; color: #CBD5E1; margin-bottom: 6px; }
+  .em-prod-price-block { margin-bottom: 7px; }
+  .em-price-line { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+  .em-price { font-size: 15.5px; font-weight: 900; color: var(--gold); }
+  .em-mrp { font-size: 10px; color: #94A3B8; text-decoration: line-through; }
+  .em-save-txt { font-size: 9.5px; color: #4ADE80; font-weight: 800; }
+  .em-book-btn {
+    width: 100%; background: linear-gradient(135deg, #F5C542 0%, #C4F542 100%); color: #07140E;
+    border: 0; border-radius: 9px; padding: 8px 10px; font-size: 11px; font-weight: 900;
+    cursor: pointer; min-height: 38px; box-shadow: 0 4px 12px rgba(196, 245, 66, 0.22);
+  }
+  .em-book-btn.oos {
+    background: #1E293B; color: #94A3B8; cursor: not-allowed; box-shadow: none;
+  }
   .em-empty { grid-column: 1 / -1; text-align: center; padding: 16px; font-size: 12px; color: #CBD5E1; }
 
   /* EXCHANGE CHIPS */
@@ -319,14 +344,25 @@
   .model-pill.active { background: var(--lime); color: #07140E; border-color: var(--lime); font-weight: 900; }
 
   .spare-card {
-    background: var(--bg-card-strong); border: 1px solid #1B4D36; border-radius: 12px;
-    padding: 9px 10px; margin-bottom: 7px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    background: var(--bg-card-strong); border: 1px solid #1B4D36; border-radius: 13px;
+    padding: 9px 10px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; cursor: pointer;
   }
   .spare-card.active { border-color: var(--lime); background: rgba(196, 245, 66, 0.14); }
-  .sp-ico { width: 46px; height: 46px; border-radius: 10px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .spare-card.oos { opacity: 0.62; border-color: rgba(239, 68, 68, 0.45); cursor: not-allowed; }
+  .sp-ico {
+    width: 54px; height: 54px; border-radius: 11px; background: #0C2117; overflow: hidden;
+    border: 1px solid rgba(196, 245, 66, 0.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .sp-ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sp-mid { flex: 1; min-width: 0; }
-  .sp-grp { font-size: 9px; color: var(--lime); font-weight: 800; }
-  .sp-name { font-size: 12.5px; font-weight: 800; color: #FFFFFF; }
+  .sp-grp { font-size: 9px; color: var(--lime); font-weight: 800; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+  .sp-qual-pill {
+    font-size: 8.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+    background: rgba(245, 197, 66, 0.18); color: var(--gold); border: 1px solid rgba(245, 197, 66, 0.4);
+  }
+  .sp-qual-pill.compat { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.4); }
+  .sp-oos-pill { font-size: 8.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px; background: rgba(239, 68, 68, 0.22); color: #FCA5A5; }
+  .sp-name { font-size: 12.5px; font-weight: 800; color: #FFFFFF; margin-top: 2px; }
   .sp-note { font-size: 10px; color: #94A3B8; }
   .sp-colors { display: flex; gap: 4px; margin-top: 3px; }
   .sp-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #FFFFFF; display: inline-block; }
@@ -532,9 +568,9 @@
 
 <!-- ALL PAGES SLOW-MOTION AI REPAIRING "WE WORK" BACKGROUND SLIDESHOW -->
 <div class="repair-bg">
-  <img src="img/repair_work_1.jpg?v=5" alt="" class="ai-work-slide ai-slide-1" onerror="window.lmsFixImg && window.lmsFixImg(this)">
-  <img src="img/repair_work_2.jpg?v=5" alt="" class="ai-work-slide ai-slide-2" onerror="window.lmsFixImg && window.lmsFixImg(this)">
-  <img src="img/repair_work_3.jpg?v=5" alt="" class="ai-work-slide ai-slide-3" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+  <img src="img/repair_work_1.jpg?v=6" alt="" class="ai-work-slide ai-slide-1" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+  <img src="img/repair_work_2.jpg?v=6" alt="" class="ai-work-slide ai-slide-2" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+  <img src="img/repair_work_3.jpg?v=6" alt="" class="ai-work-slide ai-slide-3" onerror="window.lmsFixImg && window.lmsFixImg(this)">
   <div class="repair-scrim"></div>
   <div class="bg-grid"></div>
 </div>
@@ -546,7 +582,7 @@
   <!-- TOP HEADER WITH FULL-WIDTH LARGE "LAXMI MOBILE SHOP" & REAL CIRCULAR LOGO -->
   <header class="brand-header">
     <div class="brand-top-row">
-      <img src="img/laxmi_logo.jpg?v=5" alt="Laxmi Mobile Shop Logo" class="brand-logo-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <img src="img/laxmi_logo.jpg?v=6" alt="Laxmi Mobile Shop Logo" class="brand-logo-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       <div class="brand-title-wrap">
         <div class="brand-title">LAXMI MOBILE SHOP</div>
         <div class="brand-addr">लक्ष्मी मोबाइल शॉप • महादेवा, बाराबंकी</div>
@@ -586,10 +622,10 @@
           <h1 class="em-h1">अपने फोन को बनाएं <span>एकदम नया!</span></h1>
           <p class="em-sub">ब्रांडेड ईयरबड्स, स्मार्टवॉच, 5G फोन और 90 मिनट में तेज रिपेयरिंग • लोधेश्वर धाम महादेवा, बाराबंकी</p>
         </div>
-        <img src="img/hero_showcase.jpg?v=5" alt="ब्रांडेड हेडफोन और गैजेट" class="hero-photo-thumb" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+        <img src="img/hero_showcase.jpg?v=6" alt="ब्रांडेड हेडफोन और गैजेट" class="hero-photo-thumb" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       </div>
       <div class="em-cta-row">
-        <button type="button" class="em-btn-primary" onclick="goPage('store')">सामान खरीदें →</button>
+        <button type="button" class="em-btn-primary" onclick="goPage('store')">सामान बुक करें →</button>
         <button type="button" class="em-btn-play" onclick="openFirstAiVideo()">
           <span class="play-circle-ico">▶</span>
           <span>लैब वीडियो देखें<br><span style="font-size:9px;color:#94A3B8;">AI वीडियो चलाएं</span></span>
@@ -619,14 +655,14 @@
         <div style="font-size:11px;color:#CBD5E1;margin-bottom:8px;">AirPods TWS, AMOLED स्मार्टवॉच और 33W फास्ट चार्जर अब दुकान पर तैयार हैं।</div>
         <button type="button" class="em-btn-primary" style="padding:8px 14px;font-size:11px;" onclick="goPage('store')">अभी बुक करें →</button>
       </div>
-      <img src="img/prod_earbuds.jpg?v=5" alt="नया ईयरबड्स स्टॉक" class="spotlight-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <img src="img/prod_earbuds.jpg?v=6" alt="नया ईयरबड्स स्टॉक" class="spotlight-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
     </div>
 
     <div class="grid-2">
       <div class="srv-card" onclick="goPage('store')">
         <div class="srv-ico">🎧</div>
         <div class="srv-title">ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</div>
-        <div class="srv-sub">असली गैजेट की फोटो देखें और तुरंत ऑर्डर करें</div>
+        <div class="srv-sub">असली गैजेट की फोटो देखें और तुरंत बुकिंग करें</div>
       </div>
       <div class="srv-card" onclick="goPage('repair')">
         <div class="srv-ico">🛠️</div>
@@ -647,7 +683,7 @@
 
     <!-- ACTIVE MOBILE EXCHANGE CALCULATOR -->
     <div class="card-em" id="mobileExchangeHighlight">
-      <img src="img/banner_exchange.jpg?v=5" alt="Mobile Exchange Offer" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <img src="img/banner_exchange.jpg?v=6" alt="Mobile Exchange Offer" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       <h3>♻️ पुराना फोन बदलें (Live Exchange Rate)</h3>
       <p class="hint">नीचे अपना पुराना फोन चुनें या नाम लिखें — AI आपको सही कीमत और ₹500 एक्स्ट्रा बोनस तुरंत बताएगा!</p>
 
@@ -707,7 +743,7 @@
     </div>
 
     <div class="card">
-      <img src="img/shop_banner.jpg?v=5" alt="Laxmi Mobile Shop Banner" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <img src="img/shop_banner.jpg?v=6" alt="Laxmi Mobile Shop Banner" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       <h3>🏆 हमारी दुकान ऑनलाइन साइट से अलग क्यों है?</h3>
       <div class="hint" style="margin-bottom:8px;">
         • <b>गोल्डन डिजिटल कार्ड:</b> हर रिपेयर पर QR वाला पक्का डिजिटल कार्ड + स्क्रैच इनाम और सीधे WhatsApp पर पर्ची।<br>
@@ -725,7 +761,7 @@
   <section id="page-store" class="page">
     <div class="card-em">
       <h3>⚡ ब्रांडेड इलेक्ट्रॉनिक्स स्टोर</h3>
-      <p class="hint">साफ-सुथरी फोटो के साथ असली सामान देखें — कैटेगरी चुनें या नाम लिखकर खोजें। छात्र पास वालों को 10% एक्स्ट्रा छूट!</p>
+      <p class="hint">Amazon/Flipkart जैसे साफ कार्ड, MRP छूट व पक्का स्टॉक — पसंद आने पर सीधा <b>📅 बुक करें</b> दबाएं। छात्र पास वालों को 10% एक्स्ट्रा छूट!</p>
       <div class="field" style="margin-bottom:6px;">
         <input type="text" id="storeSearchInput" placeholder="खोजें: boAt, AirPods, Watch, Samsung, Gaming, Charger..." oninput="filterStoreProducts()">
       </div>
@@ -735,14 +771,14 @@
     </div>
 
     <div class="card-em" id="storeCheckoutBox" style="display:none;border-color:var(--gold);">
-      <h3>🛒 अभी ऑर्डर पक्का करें</h3>
-      <img id="storeCheckoutImg" src="img/prod_phone.jpg?v=5" alt="चयनित सामान" style="width:100%;max-height:155px;object-fit:cover;border-radius:11px;margin-bottom:8px;border:1px solid var(--border-soft);display:none;" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <h3>📅 अभी सामान बुकिंग पक्की करें</h3>
+      <img id="storeCheckoutImg" src="img/prod_phone.jpg?v=6" alt="चयनित सामान" style="width:100%;max-height:155px;object-fit:cover;border-radius:11px;margin-bottom:8px;border:1px solid var(--border-soft);display:none;" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       <div style="font-size:13.5px;font-weight:900;color:#FFFFFF;" id="storeCheckoutTitle">सामान</div>
       <div style="font-size:12.5px;color:var(--gold);font-weight:800;margin-bottom:8px;" id="storeCheckoutPrice">₹0</div>
       <div class="field"><label>ग्राहक का नाम</label><input type="text" id="storeOrdName" placeholder="अपना नाम लिखें"></div>
-      <div class="field"><label>WhatsApp मोबाइल नंबर</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="10 अंकों का नंबर"></div>
-      <div class="field"><label>सामान लेने का समय / नोट</label><input type="text" id="storeOrdNote" placeholder="जैसे: आज दुकान से आकर लूंगा"></div>
-      <button type="button" class="btn-gold" onclick="submitStoreOrder()">✅ ऑर्डर पक्का करें व WhatsApp भेजें</button>
+      <div class="field"><label>ग्राहक का मोबाइल नंबर (Customer Number)</label><input type="tel" id="storeOrdMob" maxlength="10" placeholder="आपका 10 अंकों का नंबर"></div>
+      <div class="field"><label>दुकान से लेने का समय / नोट</label><input type="text" id="storeOrdNote" placeholder="जैसे: आज शाम 5 बजे दुकान से लूंगा"></div>
+      <button type="button" class="btn-gold" onclick="submitStoreOrder()">📅 बुकिंग पक्का करें (Profile में लाइव देखें)</button>
     </div>
   </section>
 
@@ -790,7 +826,7 @@
   <!-- ==================== 4. STUDENT CLUB PAGE ==================== -->
   <section id="page-student" class="page">
     <div class="em-hero">
-      <img src="img/banner_student.jpg?v=5" alt="Student Club Banner" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+      <img src="img/banner_student.jpg?v=6" alt="Student Club Banner" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
       <div class="em-kicker" style="color:var(--gold);">लक्ष्मी छात्र क्लब — खास पास</div>
       <h1 class="em-h1">पढ़ने वाले छात्रों को <span>20% तक छूट!</span></h1>
       <p class="em-sub">डिस्प्ले कॉम्बो, बैटरी, टेंपर्ड ग्लास और पढ़ाई के सामान पर खास छात्र छूट! अपना स्कूल या कॉलेज ID कार्ड अपलोड करें — AI या दुकानदार तुरंत पास चालू कर देंगे।</p>
@@ -843,7 +879,7 @@
     <div class="card">
       <div class="prof-hero-row">
         <div class="prof-avatar-wrap" onclick="document.getElementById('profAvatarInput').click()">
-          <img id="profAvatarImg" src="img/laxmi_logo.jpg?v=5" alt="ग्राहक फोटो" class="prof-avatar-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+          <img id="profAvatarImg" src="img/laxmi_logo.jpg?v=6" alt="ग्राहक फोटो" class="prof-avatar-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
           <div class="prof-avatar-cam">📷</div>
         </div>
         <input type="file" id="profAvatarInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(this)">
@@ -898,11 +934,22 @@
     </div>
 
     <div id="owner-panel" style="display:none;">
-      <div class="grid-4">
+      <div class="grid-4" style="margin-bottom:6px;">
         <div class="stat-box"><div class="stat-num" id="ownStatBookings">0</div><div class="stat-lbl">बुकिंग्स</div></div>
         <div class="stat-box"><div class="stat-num" id="ownStatCards">0</div><div class="stat-lbl">डिजिटल ID</div></div>
         <div class="stat-box"><div class="stat-num" id="ownStatStudents">0</div><div class="stat-lbl">छात्र</div></div>
         <div class="stat-box"><div class="stat-num" id="ownStatRevenue">₹0</div><div class="stat-lbl">कुल कमाई</div></div>
+      </div>
+      <!-- INVENTORY COUNTS STRIP + DUMMY VS REAL MODE INDICATOR -->
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;">
+          <span style="font-size:10.5px;color:#CBD5E1;font-weight:700;">🛍️ स्टोर में सामान</span>
+          <span class="stat-num" style="font-size:15px;" id="ownStatStoreCount">0</span>
+        </div>
+        <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;">
+          <span style="font-size:10.5px;color:#CBD5E1;font-weight:700;">🔧 रिपेयर पार्ट्स</span>
+          <span class="stat-num" style="font-size:15px;" id="ownStatPartsCount">0</span>
+        </div>
       </div>
 
       <!-- GOOGLE DRIVE FOLDER & 9-TAB MASTER GOOGLE SHEET + CSV FALLBACK -->
@@ -939,13 +986,17 @@
         <button type="button" class="own-tab-btn" data-tab="students" onclick="switchOwnerTab('students')">🎓 छात्र फोल्डर</button>
         <button type="button" class="own-tab-btn" data-tab="books" onclick="switchOwnerTab('books')">📚 PDF बुक लॉकर</button>
         <button type="button" class="own-tab-btn" data-tab="accounts" onclick="switchOwnerTab('accounts')">📊 हिसाब-किताब</button>
-        <button type="button" class="own-tab-btn" data-tab="catalog" onclick="switchOwnerTab('catalog')">🛍️ सामान व वीडियो</button>
-        <button type="button" class="own-tab-btn" data-tab="settings" onclick="switchOwnerTab('settings')">⚙️ PIN, OTP व लिंक</button>
+        <button type="button" class="own-tab-btn" data-tab="catalog" onclick="switchOwnerTab('catalog')">🛍️ सामान, पार्ट्स व वीडियो</button>
+        <button type="button" class="own-tab-btn" data-tab="settings" onclick="switchOwnerTab('settings')">⚙️ PIN, OTP व डमी नियम</button>
       </div>
 
       <!-- TAB 1: BOOKINGS -->
       <div id="own-pane-bookings" class="own-pane card">
-        <h3>📋 सभी ग्राहकों की बुकिंग</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <h3 style="margin:0;">📋 सभी ग्राहकों की बुकिंग</h3>
+          <button type="button" class="btn-red" onclick="purgeDummyBookingsOnly()">🧹 डमी बुकिंग हटाएं</button>
+        </div>
+        <p class="hint">किसी भी डमी या पुरानी बुकिंग पर <b>🗑️ हटाएं</b> दबाकर हटा सकते हैं। <b>Picked / Completed ✅</b> चुनते ही ग्राहक के लॉगिन नंबर पर सिर्फ़ उसका Golden Digital Card फोटो जाएगा!</p>
         <div id="ownerBookingsList"></div>
       </div>
 
@@ -962,11 +1013,14 @@
         <div id="ownerStudentFolderList"></div>
       </div>
 
-      <!-- TAB 4: PIN-LOCKED PDF BOOK LOCKER (GOOGLE DRIVE PDF VAULT) -->
+      <!-- TAB 4: PIN-LOCKED PDF BOOK LOCKER (GOOGLE DRIVE PDF VAULT + EDIT/REPLACE SUPPORT) -->
       <div id="own-pane-books" class="own-pane card" style="display:none;">
-        <img src="img/banner_exchange.jpg?v=5" alt="PDF Book Locker Vault" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+        <img src="img/banner_exchange.jpg?v=6" alt="PDF Book Locker Vault" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
         <h3>📚 गुप्त PDF बुक लॉकर (PIN से सुरक्षित)</h3>
-        <p class="hint">यहां आप Google Drive से बनी PDF किताब, रिपेयर डायग्राम, स्कीमैटिक या हिसाब PDF लॉक करके रख सकते हैं। लॉक की गई बुक खोलने के लिए आपका गुप्त Owner PIN मांगा जाएगा!</p>
+        <p class="hint">यहां आप Google Drive से बनी PDF किताब, रिपेयर डायग्राम, स्कीमैटिक या हिसाब PDF लॉक करके रख सकते हैं। पहले से सेव किताब पर <b>✏️ बदलें</b> दबाकर उसकी PDF या लिंक कभी भी बदल सकते हैं!</p>
+
+        <input type="hidden" id="ownBookEditId" value="">
+        <div id="ownBookEditBanner" style="display:none;background:rgba(245,197,66,0.16);border:1px solid var(--gold);border-radius:10px;padding:8px;margin-bottom:8px;font-size:11px;color:var(--gold);font-weight:800;"></div>
 
         <div class="field"><label>बुक / PDF का नाम</label><input type="text" id="ownBookTitle" placeholder="जैसे: iPhone Charging IC Repair Book PDF"></div>
         <div class="grid-2" style="margin-bottom:4px;">
@@ -984,7 +1038,7 @@
         </div>
 
         <div class="upload-box" onclick="document.getElementById('ownBookFile').click()">
-          <div style="font-size:11.5px;font-weight:800;color:var(--gold);">📄 फोन से PDF फाइल चुनें (या Google Drive पर चढ़ाएं)</div>
+          <div style="font-size:11.5px;font-weight:800;color:var(--gold);">📄 फोन से नई PDF फाइल चुनें (या Google Drive पर चढ़ाएं)</div>
           <div style="font-size:10px;color:#CBD5E1;margin-top:3px;" id="ownBookFileStatus">दबाकर अपने फोन से PDF चुनें (12 MB तक)</div>
         </div>
         <input type="file" id="ownBookFile" accept="application/pdf" style="display:none;" onchange="handleOwnerBookPdfSelect(this)">
@@ -993,7 +1047,10 @@
         <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gold);font-weight:800;margin-bottom:9px;cursor:pointer;">
           <input type="checkbox" id="ownBookLockedChk" checked> 🔐 इस बुक को Owner PIN से लॉक रखें (सिर्फ आप खोल सकें)
         </label>
-        <button type="button" class="btn-gold" onclick="addOwnerPdfBook()" style="margin-bottom:12px;">📚 लॉकर में सेव करें</button>
+        <div style="display:flex;gap:7px;margin-bottom:12px;">
+          <button type="button" id="ownBookSaveBtn" class="btn-gold" style="flex:1;" onclick="addOwnerPdfBook()">📚 लॉकर में सेव करें</button>
+          <button type="button" id="ownBookCancelEditBtn" class="chip-dark" style="display:none;min-height:44px;border-radius:10px;padding:0 12px;" onclick="cancelEditOwnerPdfBook()">रद्द करें</button>
+        </div>
 
         <h3 style="margin-top:4px;">🔒 लॉकर में सेव PDF किताबें</h3>
         <div id="ownerBookLockerList"></div>
@@ -1027,16 +1084,26 @@
         <div id="ownerLedgerList"></div>
       </div>
 
-      <!-- TAB 6: STORE LIVE EDITOR + PHOTO/VIDEO UPLOADS -->
+      <!-- TAB 6: STORE + SPARE PARTS LIVE EDITOR + DUMMY VS REAL CONTROLS + PHOTO/VIDEO UPLOADS -->
       <div id="own-pane-catalog" class="own-pane" style="display:none;">
+        <!-- DUMMY VS REAL INVENTORY BAR -->
+        <div class="card-em" style="border-color:var(--border-gold);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;">📦 डमी बनाम रियल डेटा नियंत्रण</h3>
+            <span id="ownDummyModeBadge" style="font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(245,197,66,0.18);color:var(--gold);">डमी व्यू</span>
+          </div>
+          <p class="hint" id="ownDummyRuleHint">जैसे ही आप पहला Real सामान या Real पार्ट जोड़ेंगे, डमी आइटम्स अपने-आप हट जाएंगे ताकि रियल और डमी डेटा मिक्स न हो। नीचे 1 क्लिक में सारा डमी डेटा हटा भी सकते हैं:</p>
+          <button type="button" class="btn-red" style="width:100%;min-height:40px;" onclick="purgeAllDummyData()">🧹 Delete Dummy Data (सारा डमी डेटा स्थायी हटाएं)</button>
+        </div>
+
         <div class="card">
-          <h3>✏️ लाइव स्टोर सामान बदलाव (तुरंत लागू)</h3>
-          <p class="hint">किसी भी सामान का नाम, कंपनी, दाम या फोटो बदलें — "Save Live" दबाते ही दुकान में तुरंत बदल जाएगा!</p>
+          <h3>✏️ इलेक्ट्रॉनिक्स स्टोर कंट्रोल (दाम, स्टॉक व उपलब्धता)</h3>
+          <p class="hint">हर सामान का दाम, MRP, स्टॉक और <b>उपलब्ध / Out of Stock</b> तुरंत कंट्रोल करें (रियल सामान जोड़ते ही डमी अपने-आप छिप जाएंगे):</p>
           <div id="ownerCatalogEditorList"></div>
         </div>
 
         <div class="card">
-          <h3>➕ नया ब्रांडेड सामान जोड़ें</h3>
+          <h3>➕ नया असली ब्रांडेड सामान जोड़ें (Real Product)</h3>
           <div class="field"><label>सामान का नाम</label><input type="text" id="ownProdName" placeholder="जैसे: Realme Buds Air 6"></div>
           <div class="grid-2" style="margin-bottom:4px;">
             <div class="field"><label>कंपनी / ब्रांड</label><input type="text" id="ownProdBrand" placeholder="Realme / boAt / Apple"></div>
@@ -1052,9 +1119,10 @@
               </select>
             </div>
           </div>
-          <div class="grid-2" style="margin-bottom:4px;">
-            <div class="field"><label>दुकान का दाम (₹)</label><input type="number" id="ownProdPrice" placeholder="999"></div>
+          <div class="grid-3" style="margin-bottom:4px;">
+            <div class="field"><label>दाम (₹)</label><input type="number" id="ownProdPrice" placeholder="999"></div>
             <div class="field"><label>MRP (₹)</label><input type="number" id="ownProdMrp" placeholder="1999"></div>
+            <div class="field"><label>स्टॉक</label><input type="number" id="ownProdStock" value="5" min="0"></div>
           </div>
           <div class="upload-box" onclick="document.getElementById('ownProdPhotoFile').click()">
             <div style="font-size:11.5px;font-weight:800;color:var(--lime);">📷 अपने फोन से सामान की फोटो लगाएं</div>
@@ -1065,15 +1133,61 @@
           <div class="field">
             <label>बनी-बनाई AI स्टूडियो फोटो चुनें</label>
             <select id="ownProdImg">
-              <option value="img/prod_earbuds.jpg?v=5">AI ईयरबड्स फोटो</option>
-              <option value="img/prod_headphones.jpg?v=5">AI हेडफोन फोटो</option>
-              <option value="img/prod_smartwatch.jpg?v=5">AI स्मार्टवॉच फोटो</option>
-              <option value="img/prod_phone.jpg?v=5">AI 5G फोन फोटो</option>
-              <option value="img/prod_gaming.jpg?v=5">AI गेमिंग कंट्रोलर फोटो</option>
-              <option value="img/prod_charger.jpg?v=5">AI पावरबैंक व चार्जर फोटो</option>
+              <option value="img/prod_earbuds.jpg?v=6">AI ईयरबड्स फोटो</option>
+              <option value="img/prod_headphones.jpg?v=6">AI हेडफोन फोटो</option>
+              <option value="img/prod_smartwatch.jpg?v=6">AI स्मार्टवॉच फोटो</option>
+              <option value="img/prod_phone.jpg?v=6">AI 5G फोन फोटो</option>
+              <option value="img/prod_gaming.jpg?v=6">AI गेमिंग कंट्रोलर फोटो</option>
+              <option value="img/prod_charger.jpg?v=6">AI पावरबैंक व चार्जर फोटो</option>
             </select>
           </div>
-          <button type="button" class="btn-lime" onclick="addOwnerProduct()">➕ दुकान में तुरंत जोड़ें</button>
+          <button type="button" class="btn-lime" onclick="addOwnerProduct()">➕ रियल सामान दुकान में जोड़ें</button>
+        </div>
+
+        <!-- REPAIRING SPARE PARTS CONTROL -->
+        <div class="card">
+          <h3>🔧 रिपेयरिंग स्पेयर पार्ट्स कंट्रोल (दर, लेबर व क्वालिटी)</h3>
+          <p class="hint">हर पार्ट का रेट, लेबर चार्ज (मजदूरी), क्वालिटी (<b>Original / Compatible</b>), स्टॉक व <b>Out of Stock</b> यहीं से बदलें — ग्राहक के रिपेयर पेज पर तुरंत अपडेट होगा!</p>
+          <div id="ownerSparePartsEditorList"></div>
+        </div>
+
+        <div class="card">
+          <h3>➕ नया असली रिपेयर पार्ट जोड़ें (Real Spare Part)</h3>
+          <div class="field"><label>पार्ट का नाम</label><input type="text" id="ownPartName" placeholder="जैसे: Vivo V29e Original AMOLED डिस्प्ले"></div>
+          <div class="grid-2" style="margin-bottom:4px;">
+            <div class="field">
+              <label>कैटेगरी</label>
+              <select id="ownPartGroup">
+                <option value="स्क्रीन व डिस्प्ले">स्क्रीन व डिस्प्ले</option>
+                <option value="बैटरी व चार्जिंग">बैटरी व चार्जिंग</option>
+                <option value="कैमरा व स्पीकर">कैमरा व स्पीकर</option>
+                <option value="बॉडी व कवर">बॉडी व कवर</option>
+                <option value="पत्ता व अंदरूनी IC">पत्ता व अंदरूनी IC</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>पार्ट क्वालिटी</label>
+              <select id="ownPartQuality">
+                <option value="Original">Original (असली)</option>
+                <option value="Compatible">Compatible (सामान्य)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom:4px;">
+            <div class="field"><label>पार्ट दर (₹)</label><input type="number" id="ownPartPrice" placeholder="1200"></div>
+            <div class="field"><label>लेबर चार्ज (₹)</label><input type="number" id="ownPartLabor" value="150"></div>
+            <div class="field"><label>स्टॉक</label><input type="number" id="ownPartStock" value="5" min="0"></div>
+          </div>
+          <div class="field">
+            <label>AI पार्ट फोटो चुनें</label>
+            <select id="ownPartImg">
+              <option value="img/part_display.jpg?v=6">डिस्प्ले फोल्डर फोटो</option>
+              <option value="img/part_battery.jpg?v=6">बैटरी फोटो</option>
+              <option value="img/part_charging.jpg?v=6">चार्जिंग पोर्ट व बोर्ड फोटो</option>
+              <option value="img/part_camera.jpg?v=6">कैमरा लेंस फोटो</option>
+            </select>
+          </div>
+          <button type="button" class="btn-gold" onclick="addOwnerSparePart()">🔧 नया रियल पार्ट जोड़ें</button>
         </div>
 
         <div class="card">
@@ -1162,6 +1276,11 @@
           <button type="button" class="btn-gold" onclick="saveSocialSettings()" style="margin-bottom:7px;">💾 सोशल व दुकान लिंक सेव करें</button>
           <button type="button" class="btn-green" onclick="saveAllToGoogleSheetDirect()">💾 Google Sheet में सेव करें</button>
         </div>
+        <div class="card">
+          <h3>🧹 डमी डेटा साफ़-सफ़ाई (Settings)</h3>
+          <p class="hint">अगर पुराने टेस्ट या डमी बुकिंग/सामान हटाने हों, तो एक क्लिक में स्थायी रूप से हटा दें:</p>
+          <button type="button" class="btn-red" style="width:100%;min-height:42px;" onclick="purgeAllDummyData()">🧹 सारा डमी डेटा हटाएं (Delete Dummy Data)</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1174,7 +1293,7 @@
       <div class="dc-bank-watermark">LAXMI MOBILE SHOP</div>
       <div class="dc-bank-top">
         <div style="display:flex;align-items:center;gap:7px;">
-          <img src="img/laxmi_logo.jpg?v=5" alt="Logo" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #07140E;object-fit:cover;" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+          <img src="img/laxmi_logo.jpg?v=6" alt="Logo" style="width:28px;height:28px;border-radius:50%;border:1.5px solid #07140E;object-fit:cover;" onerror="window.lmsFixImg && window.lmsFixImg(this)">
           <div style="font-size:11px;font-weight:900;letter-spacing:0.6px;color:#07140E;">LAXMI PRIVILEGE CARD</div>
         </div>
         <div class="dc-emv-chip"></div>
@@ -1182,7 +1301,7 @@
 
       <div class="dc-face-grid">
         <div class="dc-avatar-box">
-          <img id="dcAvatarImg" src="img/laxmi_logo.jpg?v=5" alt="Customer Avatar" class="dc-avatar-photo" onerror="window.lmsFixImg && window.lmsFixImg(this)">
+          <img id="dcAvatarImg" src="img/laxmi_logo.jpg?v=6" alt="Customer Avatar" class="dc-avatar-photo" onerror="window.lmsFixImg && window.lmsFixImg(this)">
           <span style="font-size:8.5px;font-weight:900;background:#07140E;color:#F5C542;padding:2px 7px;border-radius:999px;">VERIFIED</span>
         </div>
 
@@ -1284,8 +1403,8 @@
   <button type="button" data-page="profile" onclick="goPage('profile', this)">👤<span>खाता</span></button>
 </nav>
 
-<script src="laxmi_catalog.js?v=5"></script>
-<script src="laxmi_digital_card.js?v=5"></script>
-<script src="laxmi_core.js?v=5"></script>
+<script src="laxmi_catalog.js?v=6"></script>
+<script src="laxmi_digital_card.js?v=6"></script>
+<script src="laxmi_core.js?v=6"></script>
 </body>
 </html>
