@@ -89,8 +89,14 @@ internal object GeminiRestClient {
     }
 
     fun resolveApiKey(): String {
-        val raw = runCatching { BuildConfig.GEMINI_API_KEY }.getOrDefault("").trim()
-        return if (raw.isBlank() || raw == KEY_PLACEHOLDER) "" else raw
+        val candidates = listOf(
+            runCatching { BuildConfig.GEMINI_API_KEY }.getOrDefault(""),
+            runCatching { BuildConfig.ENV_GEMINI_API_KEY }.getOrDefault(""),
+        )
+        return candidates
+            .map { it.trim() }
+            .firstOrNull { it.isNotBlank() && it != KEY_PLACEHOLDER }
+            .orEmpty()
     }
 
     fun bitmapToBase64Jpeg(bitmap: Bitmap): String {
