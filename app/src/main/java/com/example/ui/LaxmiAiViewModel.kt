@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.getActiveAppCheckMode
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.GenerativeModel
@@ -18,17 +19,22 @@ import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import com.google.firebase.appcheck.FirebaseAppCheck
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import java.util.UUID
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 private const val TAG = "LaxmiAiViewModel"
 private const val PRIMARY_TIMEOUT_MS = 25_000L
@@ -208,9 +214,12 @@ class LaxmiAiViewModel : ViewModel() {
             }
         }
 
+        val appContext = context.applicationContext ?: context
         viewModelScope.launch {
             var streamedPartial = ""
+            var appCheckDiagnostic = ""
             try {
+                appCheckDiagnostic = prewarmAppCheckToken(appContext)
                 val replyText = try {
                     withTimeout(PRIMARY_TIMEOUT_MS) {
                         val chat = primaryModel.startChat(history = historySnapshot)
@@ -293,7 +302,7 @@ class LaxmiAiViewModel : ViewModel() {
                 } else {
                     _messages.value = _messages.value + LaxmiChatMessage(
                         fromUser = false,
-                        text = friendlyAiErrorMessage(e),
+                        text = friendlyAiErrorMessage(e, appCheckDiagnostic),
                         isError = true
                     )
                 }
@@ -303,10 +312,58 @@ class LaxmiAiViewModel : ViewModel() {
         }
     }
 
-    private fun friendlyAiErrorMessage(e: Exception): String {
+    private suspend fun prewarmAppCheckToken(context: Context): String {
+        val mode = getActiveAppCheckMode(context)
+        suspend fun fetch(forceRefresh: Boolean): String =
+            withTimeout(10_000L) {
+                suspendCancellableCoroutine { cont ->
+                    FirebaseAppCheck.getInstance().getAppCheckToken(forceRefresh)
+                        .addOnSuccessListener { result ->
+                            if (cont.isActive) cont.resume(result.token)
+                        }
+                        .addOnFailureListener { err ->
+                            if (cont.isActive) cont.resumeWithException(err)
+                        }
+                }
+            }
+
+        return try {
+            val token = fetch(false)
+            if (token.startsWith("eyJlcnJvciI")) {
+                "mode=$mode, token=err_stub"
+            } else {
+                "mode=$mode, token=ok(${token.length})"
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (firstErr: Exception) {
+            Log.w(TAG, "AppCheck prewarm first try failed ($mode): ${firstErr.message}")
+            delay(350L)
+            try {
+                val retryToken = fetch(true)
+                if (retryToken.startsWith("eyJlcnJvciI")) {
+                    "mode=$mode, retry=err_stub"
+                } else {
+                    "mode=$mode, retry=ok(${retryToken.length})"
+                }
+            } catch (e2: CancellationException) {
+                throw e2
+            } catch (secondErr: Exception) {
+                val causeMsg = secondErr.message?.trim()?.replace('\n', ' ')?.take(90).orEmpty()
+                "mode=$mode, err=${secondErr::class.simpleName}:$causeMsg"
+            }
+        }
+    }
+
+    private fun friendlyAiErrorMessage(e: Exception, appCheckDiagnostic: String = ""): String {
         val raw = e.message.orEmpty().lowercase()
         val shortDetail = e.message?.trim()?.replace('\n', ' ')?.take(90).orEmpty()
-        val detailSuffix = if (shortDetail.isNotEmpty()) "\n[$shortDetail]" else ""
+        val acSuffix = if (appCheckDiagnostic.isNotBlank()) " | $appCheckDiagnostic" else ""
+        val detailSuffix = if (shortDetail.isNotEmpty() || acSuffix.isNotEmpty()) {
+            "\n[$shortDetail$acSuffix]"
+        } else {
+            ""
+        }
         return when {
             "app check" in raw || "403" in raw || "attestation" in raw ->
                 "AI सुरक्षा जांच (App Check) सर्वर से पूरी नहीं हो पाई। कृपया अपना मोबाइल नेटवर्क और Play Services अपडेट रखें, या सीधे WhatsApp से राकेश यादव जी से मदद लें।$detailSuffix"
