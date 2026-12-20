@@ -8,20 +8,46 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ui.LaxmiAiInAppScreen
 import com.example.ui.LaxmiOtpLoginScreen
 import com.example.ui.LaxmiSplashScreen
+import com.example.ui.LaxmiTrialLockScreen
 import com.example.ui.LaxmiWebViewScreen
+import com.example.ui.SellerLicenseAdminDialog
+import com.example.ui.TrialStatusPill
+import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.LaxmiMobileShopTheme
 import com.example.ui.theme.RoyalDeep
+import com.example.ui.theme.TextMuted
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 private enum class AppRoute {
@@ -45,6 +71,12 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             LaxmiMobileShopTheme {
+                val scope = rememberCoroutineScope()
+                val lifecycleOwner = LocalLifecycleOwner.current
+
+                var trialState by remember { mutableStateOf(TrialLicenseManager.getState(this@MainActivity)) }
+                var showSellerDialog by remember { mutableStateOf(false) }
+
                 var savedMobile by remember { mutableStateOf(prefs.getString("user_mobile", "").orEmpty()) }
                 var savedName by remember { mutableStateOf(prefs.getString("user_name", "Customer").orEmpty()) }
                 var savedIsStudent by remember { mutableStateOf(prefs.getBoolean("is_student", true)) }
@@ -53,6 +85,20 @@ class MainActivity : ComponentActivity() {
                 var aiAutoScanner by remember { mutableStateOf(false) }
                 var welcomeTtsReady by remember { mutableStateOf(false) }
                 var welcomeSpoken by remember { mutableStateOf(false) }
+
+                // Verify real network time and optional remote Google Sheet license on launch & resume
+                DisposableEffect(lifecycleOwner) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            trialState = TrialLicenseManager.getState(this@MainActivity)
+                            scope.launch {
+                                trialState = TrialLicenseManager.syncOnlineTimeAndLicense(this@MainActivity)
+                            }
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+                }
 
                 val appOpenTts = remember {
                     var engine: TextToSpeech? = null
@@ -67,8 +113,12 @@ class MainActivity : ComponentActivity() {
                     engine
                 }
 
-                LaunchedEffect(welcomeTtsReady) {
-                    if (welcomeTtsReady && !welcomeSpoken && prefs.getBoolean("welcome_sound_enabled", true)) {
+                LaunchedEffect(welcomeTtsReady, trialState.isLocked) {
+                    if (!trialState.isLocked &&
+                        welcomeTtsReady &&
+                        !welcomeSpoken &&
+                        prefs.getBoolean("welcome_sound_enabled", true)
+                    ) {
                         welcomeSpoken = true
                         appOpenTts.speak(
                             "आपका हमारी दुकान के ऐप में स्वागत है।",
@@ -86,73 +136,122 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                Crossfade(targetState = route, label = "app_route") { screen ->
-                    when (screen) {
-                        AppRoute.SPLASH -> {
-                            LaxmiSplashScreen(
-                                onContinueClick = {
-                                    val otpEnabled = prefs.getBoolean("otp_enabled", true)
-                                    route = if (savedMobile.length == 10 || !otpEnabled) {
-                                        AppRoute.WEB_APP
-                                    } else {
-                                        AppRoute.OTP_LOGIN
-                                    }
-                                }
-                            )
+                if (trialState.isLocked) {
+                    LaxmiTrialLockScreen(
+                        state = trialState,
+                        onStateUpdated = { trialState = it },
+                        onOpenSellerAdmin = { showSellerDialog = true },
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(RoyalDeep)
+                    ) {
+                        // Subtle top license bar (never overlaps WebView buttons or bottom nav)
+                        if (route != AppRoute.AI_AGENT) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(RoyalDeep)
+                                    .statusBarsPadding()
+                                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "ID: ${trialState.deviceId} • ${trialState.planName}",
+                                    color = TextMuted,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                TrialStatusPill(
+                                    state = trialState,
+                                    onClick = { showSellerDialog = true },
+                                )
+                            }
+                            HorizontalDivider(color = BorderSubtle.copy(alpha = 0.5f), thickness = 0.5.dp)
                         }
 
-                        AppRoute.OTP_LOGIN -> {
-                            LaxmiOtpLoginScreen(
-                                onVerifiedLogin = { mobile, name, isStudent ->
-                                    prefs.edit {
-                                        putString("user_mobile", mobile)
-                                        putString("user_name", name)
-                                        putBoolean("is_student", isStudent)
+                        Box(modifier = Modifier.weight(1f)) {
+                            Crossfade(targetState = route, label = "app_route") { screen ->
+                                when (screen) {
+                                    AppRoute.SPLASH -> {
+                                        LaxmiSplashScreen(
+                                            onContinueClick = {
+                                                val otpEnabled = prefs.getBoolean("otp_enabled", true)
+                                                route = if (savedMobile.length == 10 || !otpEnabled) {
+                                                    AppRoute.WEB_APP
+                                                } else {
+                                                    AppRoute.OTP_LOGIN
+                                                }
+                                            }
+                                        )
                                     }
-                                    savedMobile = mobile
-                                    savedName = name
-                                    savedIsStudent = isStudent
-                                    route = AppRoute.WEB_APP
-                                }
-                            )
-                        }
 
-                        AppRoute.WEB_APP -> {
-                            LaxmiWebViewScreen(
-                                userMobile = savedMobile,
-                                userName = savedName,
-                                isStudent = savedIsStudent,
-                                onLogout = {
-                                    prefs.edit {
-                                        remove("user_mobile")
-                                        remove("user_name")
-                                        remove("is_student")
+                                    AppRoute.OTP_LOGIN -> {
+                                        LaxmiOtpLoginScreen(
+                                            onVerifiedLogin = { mobile, name, isStudent ->
+                                                prefs.edit {
+                                                    putString("user_mobile", mobile)
+                                                    putString("user_name", name)
+                                                    putBoolean("is_student", isStudent)
+                                                }
+                                                savedMobile = mobile
+                                                savedName = name
+                                                savedIsStudent = isStudent
+                                                route = AppRoute.WEB_APP
+                                            }
+                                        )
                                     }
-                                    savedMobile = ""
-                                    savedName = "Customer"
-                                    savedIsStudent = true
-                                    route = AppRoute.OTP_LOGIN
-                                },
-                                onOpenAiAgent = { launchMic, launchScan ->
-                                    aiAutoMic = launchMic
-                                    aiAutoScanner = launchScan
-                                    route = AppRoute.AI_AGENT
-                                }
-                            )
-                        }
 
-                        AppRoute.AI_AGENT -> {
-                            LaxmiAiInAppScreen(
-                                onBackHome = {
-                                    aiAutoMic = false
-                                    aiAutoScanner = false
-                                    route = AppRoute.WEB_APP
-                                },
-                                autoLaunchMic = aiAutoMic,
-                                autoLaunchScanner = aiAutoScanner
-                            )
+                                    AppRoute.WEB_APP -> {
+                                        LaxmiWebViewScreen(
+                                            userMobile = savedMobile,
+                                            userName = savedName,
+                                            isStudent = savedIsStudent,
+                                            onLogout = {
+                                                prefs.edit {
+                                                    remove("user_mobile")
+                                                    remove("user_name")
+                                                    remove("is_student")
+                                                }
+                                                savedMobile = ""
+                                                savedName = "Customer"
+                                                savedIsStudent = true
+                                                route = AppRoute.OTP_LOGIN
+                                            },
+                                            onOpenAiAgent = { launchMic, launchScan ->
+                                                aiAutoMic = launchMic
+                                                aiAutoScanner = launchScan
+                                                route = AppRoute.AI_AGENT
+                                            }
+                                        )
+                                    }
+
+                                    AppRoute.AI_AGENT -> {
+                                        LaxmiAiInAppScreen(
+                                            onBackHome = {
+                                                aiAutoMic = false
+                                                aiAutoScanner = false
+                                                route = AppRoute.WEB_APP
+                                            },
+                                            autoLaunchMic = aiAutoMic,
+                                            autoLaunchScanner = aiAutoScanner
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
+                }
+
+                if (showSellerDialog) {
+                    SellerLicenseAdminDialog(
+                        state = trialState,
+                        onDismiss = { showSellerDialog = false },
+                        onStateUpdated = { trialState = it },
+                    )
                 }
             }
         }

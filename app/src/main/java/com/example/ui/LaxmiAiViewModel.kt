@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.TrialLicenseManager
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.GenerativeModel
@@ -19,6 +20,7 @@ import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -26,8 +28,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.UUID
 
 private const val TAG = "LaxmiAiViewModel"
@@ -272,17 +277,88 @@ class LaxmiAiViewModel : ViewModel() {
                     upsertBotMessage(streamedPartial)
                     onCompleteReply(streamedPartial)
                 } else {
-                    _messages.value = _messages.value + LaxmiChatMessage(
-                        fromUser = false,
-                        text = friendlyAiErrorMessage(e),
-                        isError = true
-                    )
+                    val proxyUrl = TrialLicenseManager.getAiProxyUrl(appContext)
+                    val isAppCheckBlock = e.message.orEmpty().lowercase().let {
+                        "app check" in it || "attestation" in it || "403" in it
+                    }
+                    if (isAppCheckBlock && proxyUrl.startsWith("https://")) {
+                        val proxyReply = callSecureAiProxy(proxyUrl, displayPrompt)
+                        if (!proxyReply.isNullOrBlank()) {
+                            firebaseHistory.add(content("user") { text(displayPrompt) })
+                            firebaseHistory.add(content("model") { text(proxyReply) })
+                            upsertBotMessage(proxyReply)
+                            onCompleteReply(proxyReply)
+                        } else {
+                            _messages.value = _messages.value + LaxmiChatMessage(
+                                fromUser = false,
+                                text = friendlyAiErrorMessage(e),
+                                isError = true
+                            )
+                        }
+                    } else {
+                        _messages.value = _messages.value + LaxmiChatMessage(
+                            fromUser = false,
+                            text = friendlyAiErrorMessage(e),
+                            isError = true
+                        )
+                    }
                 }
             } finally {
                 _isLoading.value = false
             }
         }
     }
+
+    private suspend fun callSecureAiProxy(proxyUrl: String, message: String): String? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val payload = JSONObject().apply {
+                    put("action", "ai_chat")
+                    put("message", message)
+                    put("systemInstruction", SYSTEM_INSTRUCTION_HI)
+                }.toString()
+
+                val postConn = (URL(proxyUrl).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    doOutput = true
+                    connectTimeout = 15000
+                    readTimeout = 30000
+                    instanceFollowRedirects = false
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                }
+
+                val rawBody = try {
+                    postConn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                    val code = postConn.responseCode
+                    if (code in listOf(301, 302, 303, 307, 308)) {
+                        val location = postConn.getHeaderField("Location").orEmpty()
+                        if (location.isBlank()) return@runCatching null
+                        val getConn = (URL(location).openConnection() as HttpURLConnection).apply {
+                            requestMethod = "GET"
+                            connectTimeout = 15000
+                            readTimeout = 30000
+                            instanceFollowRedirects = true
+                        }
+                        try {
+                            if (getConn.responseCode !in 200..299) return@runCatching null
+                            getConn.inputStream.bufferedReader().use { it.readText() }
+                        } finally {
+                            getConn.disconnect()
+                        }
+                    } else if (code in 200..299) {
+                        postConn.inputStream.bufferedReader().use { it.readText() }
+                    } else {
+                        return@runCatching null
+                    }
+                } finally {
+                    postConn.disconnect()
+                }
+
+                val json = runCatching { JSONObject(rawBody) }.getOrNull()
+                val text = json?.optString("reply").orEmpty().ifBlank { json?.optString("text").orEmpty() }
+                text.trim().takeIf { it.isNotEmpty() }
+            }.getOrNull()
+        }
 
     private fun friendlyAiErrorMessage(e: Exception): String {
         val raw = e.message.orEmpty().lowercase()
