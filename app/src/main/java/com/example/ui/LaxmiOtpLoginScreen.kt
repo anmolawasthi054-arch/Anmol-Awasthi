@@ -772,7 +772,8 @@ fun LaxmiOtpLoginScreen(
     }
 
     if (showOtpSettingsDialog) {
-        val currentOwnerPin = remember { prefs.getString("owner_pin", "2026")?.takeIf { it.isNotBlank() } ?: "2026" }
+        var currentOwnerPin by remember { mutableStateOf(prefs.getString("owner_pin", "").orEmpty().trim()) }
+        val hasOwnerPin = currentOwnerPin.length >= 4
         var pinInput by remember { mutableStateOf("") }
         var pinUnlocked by remember { mutableStateOf(false) }
         var pinError by remember { mutableStateOf<String?>(null) }
@@ -791,14 +792,17 @@ fun LaxmiOtpLoginScreen(
             text = {
                 if (!pinUnlocked) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("सेटिंग्स खोलने के लिए अपना गुप्त Owner PIN डालें:")
+                        Text(
+                            if (hasOwnerPin) "सेटिंग्स खोलने के लिए अपना गुप्त Owner PIN डालें:"
+                            else "पहली बार उपयोग: अपना निजी 4-6 अंक का नया Owner PIN सेट करें (यह सिर्फ आपके फोन में सेव रहेगा):"
+                        )
                         OutlinedTextField(
                             value = pinInput,
                             onValueChange = {
                                 pinInput = it.filter(Char::isDigit).take(6)
                                 pinError = null
                             },
-                            label = { Text("गुप्त Owner PIN") },
+                            label = { Text(if (hasOwnerPin) "गुप्त Owner PIN" else "नया निजी Owner PIN (4-6 अंक)") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             singleLine = true,
                         )
@@ -848,13 +852,22 @@ fun LaxmiOtpLoginScreen(
             confirmButton = {
                 if (!pinUnlocked) {
                     TextButton(onClick = {
-                        if (pinInput == currentOwnerPin) {
+                        if (!hasOwnerPin) {
+                            if (pinInput.length >= 4) {
+                                prefs.edit().putString("owner_pin", pinInput).apply()
+                                currentOwnerPin = pinInput
+                                pinUnlocked = true
+                                pinError = null
+                            } else {
+                                pinError = "कम से कम 4 अंकों का नया PIN डालें।"
+                            }
+                        } else if (pinInput == currentOwnerPin) {
                             pinUnlocked = true
                             pinError = null
                         } else {
                             pinError = "गलत PIN! कृपया सही गुप्त PIN डालें।"
                         }
-                    }) { Text("खोलें", color = GoldPrimary) }
+                    }) { Text(if (hasOwnerPin) "खोलें" else "PIN सेट करें", color = GoldPrimary) }
                 } else {
                     TextButton(onClick = {
                         val modeStr = if (editWebhookMode) "webhook" else "preview"

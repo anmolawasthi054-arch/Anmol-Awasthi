@@ -74,6 +74,7 @@ fun ShopBrandingDialog(
     current: ShopBrandingConfig,
     onDismiss: () -> Unit,
     onSaved: (ShopBrandingConfig) -> Unit,
+    onOpenFreeGuide: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var shopName by remember(current.shopName) { mutableStateOf(current.shopName) }
@@ -214,8 +215,8 @@ fun ShopBrandingDialog(
                     }
                 }
 
-                // 5 Color Theme Swatches
-                Text("Rang (Color Theme) Chunein:", color = activeTheme.secondaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                // 6 Branded Color Theme Swatches
+                Text("Rang (Branded Theme) Chunein:", color = activeTheme.secondaryColor, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -257,6 +258,49 @@ fun ShopBrandingDialog(
                                 color = if (isSelected) PureWhite else TextMuted,
                                 fontSize = 10.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            )
+                        }
+                    }
+                }
+
+                // FREE Complete App Guide & Business Report PDF Card
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = activeTheme.deepColor.copy(alpha = 0.85f),
+                    border = BorderStroke(1.2.dp, activeTheme.accentColor.copy(alpha = 0.7f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOpenFreeGuide() }
+                        .testTag("open_free_business_guide_card"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = WhatsAppGreen,
+                        ) {
+                            Text(
+                                text = "FREE PDF",
+                                color = RoyalDeep,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "लक्ष्मी मोबाइल शॉप — संपूर्ण ऐप गाइड और बिज़नेस रिपोर्ट",
+                                color = PureWhite,
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "क्यों यह ऐप ज़रूरी है और कैसे आपकी दुकान को grow करेगा — अभी पढ़ें!",
+                                color = activeTheme.accentColor,
+                                fontSize = 10.sp,
                             )
                         }
                     }

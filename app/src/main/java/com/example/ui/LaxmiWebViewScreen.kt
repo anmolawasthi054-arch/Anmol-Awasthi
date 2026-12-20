@@ -134,6 +134,9 @@ fun LaxmiWebViewScreen(
     userName: String = "Customer",
     isStudent: Boolean = true,
     branding: com.example.ShopBrandingConfig = com.example.ShopBrandingConfig(),
+    isGrowthBookUnlocked: Boolean = false,
+    growthBookPriceInr: Int = 299,
+    onOpenGrowthBook: (() -> Unit)? = null,
     onLogout: (() -> Unit)? = null,
     onOpenAiAgent: ((launchMic: Boolean, launchScanner: Boolean) -> Unit)? = null,
 ) {
@@ -143,10 +146,23 @@ fun LaxmiWebViewScreen(
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
 
-    LaunchedEffect(branding, webViewRef) {
+    LaunchedEffect(branding, webViewRef, isGrowthBookUnlocked, growthBookPriceInr) {
         val wv = webViewRef ?: return@LaunchedEffect
         val js = com.example.ShopBrandingManager.buildWebViewInjectorJs(context, branding)
-        wv.post { wv.evaluateJavascript(js, null) }
+        val badgeText = if (isGrowthBookUnlocked) "✅ UNLOCKED BOOK" else "🔒 PAID BOOK"
+        val priceText = if (isGrowthBookUnlocked) "Ab Padhein" else "₹$growthBookPriceInr"
+        val bookJs = """
+            (function(){
+              var b = document.getElementById('growthBookStatusBadge');
+              if (b) { b.textContent = '$badgeText'; }
+              var p = document.getElementById('growthBookPriceTag');
+              if (p) { p.textContent = '$priceText'; }
+            })();
+        """.trimIndent()
+        wv.post {
+            wv.evaluateJavascript(js, null)
+            wv.evaluateJavascript(bookJs, null)
+        }
     }
 
     val tts = remember(context) {
@@ -553,6 +569,11 @@ fun LaxmiWebViewScreen(
                                                     base64DataUrl = base64DataUrl,
                                                 )
                                             )
+                                        }
+                                    },
+                                    onOpenGrowthBookRequested = {
+                                        onOpenGrowthBook?.let { cb ->
+                                            currentWebView.post { cb() }
                                         }
                                     },
                                 ),
@@ -1151,7 +1172,13 @@ private class LaxmiNativeBridge(
     private val onOpenAiRequested: (launchMic: Boolean, launchScanner: Boolean) -> Unit,
     private val onDriveSyncRequested: (forceCreateNew: Boolean, payloadJson: String, silentAuto: Boolean) -> Unit,
     private val onPdfUploadRequested: (bookId: String, fileName: String, base64DataUrl: String) -> Unit,
+    private val onOpenGrowthBookRequested: () -> Unit,
 ) {
+    @android.webkit.JavascriptInterface
+    fun openGrowthBook() {
+        onOpenGrowthBookRequested()
+    }
+
     @android.webkit.JavascriptInterface
     fun requestLogout() {
         onLogoutRequested()
@@ -1282,9 +1309,15 @@ private class LaxmiNativeBridge(
     }
 
     @android.webkit.JavascriptInterface
+    fun hasOwnerPin(): Boolean {
+        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
+        return !prefs.getString("owner_pin", "").isNullOrBlank()
+    }
+
+    @android.webkit.JavascriptInterface
     fun getOwnerPin(): String {
         val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
-        return prefs.getString("owner_pin", "2026")?.takeIf { it.isNotBlank() } ?: "2026"
+        return prefs.getString("owner_pin", "").orEmpty().trim()
     }
 
     @android.webkit.JavascriptInterface

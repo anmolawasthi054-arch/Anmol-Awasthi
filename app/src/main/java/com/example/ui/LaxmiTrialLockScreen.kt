@@ -91,6 +91,7 @@ fun LaxmiTrialLockScreen(
     branding: ShopBrandingConfig = ShopBrandingConfig(),
     onStateUpdated: (TrialLicenseState) -> Unit,
     onOpenSellerAdmin: () -> Unit,
+    onOpenGrowthBook: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -295,6 +296,96 @@ fun LaxmiTrialLockScreen(
                 )
             }
 
+            Spacer(Modifier.height(10.dp))
+            // Visible Bonus Paid Book Offer (Growth Hacking & Ads Management)
+            Surface(
+                onClick = onOpenGrowthBook,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("lock_screen_growth_book_card"),
+                shape = RoundedCornerShape(14.dp),
+                color = theme.navyColor.copy(alpha = 0.92f),
+                border = BorderStroke(1.2.dp, theme.secondaryColor.copy(alpha = 0.7f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = if (state.isGrowthBookUnlocked) "✅ UNLOCKED • GROWTH BOOK" else "🚀 PAID ADD-ON • ₹${state.growthBookPriceInr}",
+                            color = if (state.isGrowthBookUnlocked) WhatsAppGreen else theme.secondaryColor,
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        Text(
+                            text = "Growth Hacking & Ads Management Guide",
+                            color = PureWhite,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Hindi + English Playbook: App se sale 2x–3x aur Meta Ads formula",
+                            color = TextSecondary,
+                            fontSize = 10.5.sp,
+                        )
+                    }
+                    Text(
+                        text = if (state.isGrowthBookUnlocked) "Padhein →" else "Unlock →",
+                        color = theme.accentColor,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            // Google Play Store Clean Build Notice (encourages client to contact developer)
+            Surface(
+                onClick = {
+                    val msg = "Namaste ${AppConfig.DEVELOPER_NAME} ji! Demo pasand aaya. " +
+                        "Mujhe apni dukan (${branding.shopName}) ke liye Google Play Store wala Clean App (AAB) banwana hai.\n" +
+                        "Device ID: ${state.deviceId}\n" +
+                        "Kripya final pricing aur Play Store setup batayein."
+                    openSellerWhatsApp(context, state.sellerWhatsApp, msg)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("play_store_clean_build_notice_card"),
+                shape = RoundedCornerShape(14.dp),
+                color = theme.deepColor.copy(alpha = 0.85f),
+                border = BorderStroke(1.dp, theme.accentColor.copy(alpha = 0.55f)),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Text(
+                        text = "📱 Google Play Store पर Publish कराने के लिए जरूरी सूचना",
+                        color = theme.accentColor,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    )
+                    Text(
+                        text = "इस Demo APK को सीधे Play Store पर अपलोड न करें (वरना ग्राहकों को Trial Lock दिखेगा)। फाइनल पेमेंट के बाद ${AppConfig.DEVELOPER_NAME} (${state.sellerWhatsApp.takeLast(10)}) आपके Shop Name, Logo व Theme के साथ 100% Clean Play Store App (AAB) बनाकर देंगे।",
+                        color = TextSecondary,
+                        fontSize = 10.5.sp,
+                        lineHeight = 14.5.sp,
+                    )
+                    Text(
+                        text = "👉 Play Store Clean Build के लिए Developer से संपर्क करें →",
+                        color = theme.secondaryColor,
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
             if (state.sellerUpiId.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
                 Surface(
@@ -409,7 +500,7 @@ fun LaxmiTrialLockScreen(
                     OutlinedTextField(
                         value = unlockCode,
                         onValueChange = { unlockCode = it.uppercase() },
-                        placeholder = { Text("UNLOCK-30-XXXXXXXX", color = TextMuted) },
+                        placeholder = { Text("UNLOCK-30-261220-XXXXXX", color = TextMuted) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()

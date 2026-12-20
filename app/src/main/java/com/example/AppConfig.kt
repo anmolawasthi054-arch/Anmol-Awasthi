@@ -15,6 +15,9 @@ object AppConfig {
     const val DEVELOPER_NAME = "Anmol Awasthi"
     const val DEVELOPER_PHONE = "+917310208896"
     const val DEVELOPER_WHATSAPP_NUMBER = "917310208896"
+    const val DEFAULT_UPI_ID = "7310208896@nyes"
+    const val LICENSE_SERVER_URL =
+        "https://script.google.com/macros/s/AKfycbxNxXb8pxNZ3yeTZ-Hu9yW0DlfFaDsZpmSWg6aA96opwzq3FS2uiLwRxp8GzZnDFDw/exec"
     const val DEFAULT_WHATSAPP_MESSAGE =
         "Namaste Rakesh Yadav ji! Mujhe Laxmi Mobile Shop se repairing / store ke baare mein jankari chahiye."
 }

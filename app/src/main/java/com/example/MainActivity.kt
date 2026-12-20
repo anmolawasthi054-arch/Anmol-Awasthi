@@ -36,11 +36,15 @@ import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.ui.ASSET_FREE_APP_GUIDE_PDF
+import com.example.ui.ASSET_PAID_GROWTH_BOOK_PDF
+import com.example.ui.GrowthBookUnlockDialog
 import com.example.ui.LaxmiAiInAppScreen
 import com.example.ui.LaxmiOtpLoginScreen
 import com.example.ui.LaxmiSplashScreen
 import com.example.ui.LaxmiTrialLockScreen
 import com.example.ui.LaxmiWebViewScreen
+import com.example.ui.PdfGuideReaderDialog
 import com.example.ui.SellerLicenseAdminDialog
 import com.example.ui.ShopBrandingDialog
 import com.example.ui.TrialStatusPill
@@ -79,6 +83,17 @@ class MainActivity : ComponentActivity() {
                 var branding by remember { mutableStateOf(ShopBrandingManager.getConfig(this@MainActivity)) }
                 var showSellerDialog by remember { mutableStateOf(false) }
                 var showBrandingDialog by remember { mutableStateOf(false) }
+                var showFreeGuideReader by remember { mutableStateOf(false) }
+                var showGrowthBookReader by remember { mutableStateOf(false) }
+                var showGrowthBookUnlock by remember { mutableStateOf(false) }
+
+                val openGrowthBook: () -> Unit = {
+                    if (trialState.isGrowthBookUnlocked) {
+                        showGrowthBookReader = true
+                    } else {
+                        showGrowthBookUnlock = true
+                    }
+                }
 
                 var savedMobile by remember { mutableStateOf(prefs.getString("user_mobile", "").orEmpty()) }
                 var savedName by remember { mutableStateOf(prefs.getString("user_name", "Customer").orEmpty()) }
@@ -145,6 +160,7 @@ class MainActivity : ComponentActivity() {
                         branding = branding,
                         onStateUpdated = { trialState = it },
                         onOpenSellerAdmin = { showSellerDialog = true },
+                        onOpenGrowthBook = openGrowthBook,
                     )
                 } else {
                     Column(
@@ -215,6 +231,9 @@ class MainActivity : ComponentActivity() {
                                             userName = savedName,
                                             isStudent = savedIsStudent,
                                             branding = branding,
+                                            isGrowthBookUnlocked = trialState.isGrowthBookUnlocked,
+                                            growthBookPriceInr = trialState.growthBookPriceInr,
+                                            onOpenGrowthBook = openGrowthBook,
                                             onLogout = {
                                                 prefs.edit {
                                                     remove("user_mobile")
@@ -258,6 +277,8 @@ class MainActivity : ComponentActivity() {
                         onDismiss = { showSellerDialog = false },
                         onStateUpdated = { trialState = it },
                         onOpenBranding = { showBrandingDialog = true },
+                        onOpenFreeGuide = { showFreeGuideReader = true },
+                        onOpenGrowthBook = { showGrowthBookReader = true },
                     )
                 }
 
@@ -266,6 +287,43 @@ class MainActivity : ComponentActivity() {
                         current = branding,
                         onDismiss = { showBrandingDialog = false },
                         onSaved = { branding = it },
+                        onOpenFreeGuide = { showFreeGuideReader = true },
+                    )
+                }
+
+                if (showGrowthBookUnlock) {
+                    GrowthBookUnlockDialog(
+                        state = trialState,
+                        branding = branding,
+                        onDismiss = { showGrowthBookUnlock = false },
+                        onUnlocked = { updated ->
+                            trialState = updated
+                            showGrowthBookUnlock = false
+                            showGrowthBookReader = true
+                        },
+                    )
+                }
+
+                if (showFreeGuideReader) {
+                    PdfGuideReaderDialog(
+                        assetPath = ASSET_FREE_APP_GUIDE_PDF,
+                        title = "लक्ष्मी मोबाइल शॉप — संपूर्ण ऐप गाइड",
+                        subtitle = "FREE Business Report & Feature Guide",
+                        branding = branding,
+                        allowShare = true,
+                        shareFileName = "Laxmi_Mobile_Shop_Complete_App_Guide.pdf",
+                        onDismiss = { showFreeGuideReader = false },
+                    )
+                }
+
+                if (showGrowthBookReader) {
+                    PdfGuideReaderDialog(
+                        assetPath = ASSET_PAID_GROWTH_BOOK_PDF,
+                        title = "Growth Hacking & Ads Management",
+                        subtitle = "Complete Bilingual Guide (Hindi + English)",
+                        branding = branding,
+                        allowShare = false,
+                        onDismiss = { showGrowthBookReader = false },
                     )
                 }
             }

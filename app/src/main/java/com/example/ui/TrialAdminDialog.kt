@@ -58,6 +58,8 @@ fun SellerLicenseAdminDialog(
     onDismiss: () -> Unit,
     onStateUpdated: (TrialLicenseState) -> Unit,
     onOpenBranding: () -> Unit = {},
+    onOpenFreeGuide: () -> Unit = {},
+    onOpenGrowthBook: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var unlockedAdmin by remember { mutableStateOf(false) }
@@ -72,6 +74,9 @@ fun SellerLicenseAdminDialog(
     var upiId by remember(state.sellerUpiId) { mutableStateOf(state.sellerUpiId) }
     var clientDeviceId by remember { mutableStateOf(state.deviceId) }
     var generatedCode by remember { mutableStateOf("") }
+    var generatedDays by remember { mutableStateOf(30) }
+    var bookPriceInput by remember(state.growthBookPriceInr) { mutableStateOf(state.growthBookPriceInr.toString()) }
+    var generatedBookCode by remember { mutableStateOf("") }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = ElectricGlow,
@@ -298,43 +303,94 @@ fun SellerLicenseAdminDialog(
                     }
 
                     HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
-                    Text("3. Client Unlock Code Generator", color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("3. Client Unlock Code Generator (Cross-Phone)", color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(
+                        "Client ko SIRF ye Unlock Code bhejein (apna Seller PIN kabhi kisi ko na dein). Ye code kisi bhi client phone par bina internet ke 1 baar kaam karega.",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                    )
                     OutlinedTextField(
                         value = clientDeviceId,
                         onValueChange = { clientDeviceId = it.uppercase() },
                         label = { Text("Client Device ID", color = TextMuted) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("client_device_id_input"),
                         colors = fieldColors,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = {
+                                generatedDays = 30
                                 generatedCode = TrialLicenseManager.generateUnlockCodeForDevice(context, clientDeviceId, 30)
                                 copyToClipboard(context, "Unlock Code", generatedCode)
                             },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(48.dp),
+                                .height(48.dp)
+                                .testTag("gen_30d_code_button"),
                             border = BorderStroke(1.dp, ElectricGlow),
                         ) {
-                            Text("30d Code", color = ElectricGlow, fontSize = 11.5.sp)
+                            Text("30d", color = ElectricGlow, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
                         OutlinedButton(
                             onClick = {
+                                generatedDays = 180
                                 generatedCode = TrialLicenseManager.generateUnlockCodeForDevice(context, clientDeviceId, 180)
                                 copyToClipboard(context, "Unlock Code", generatedCode)
                             },
                             modifier = Modifier
                                 .weight(1f)
-                                .height(48.dp),
+                                .height(48.dp)
+                                .testTag("gen_180d_code_button"),
                             border = BorderStroke(1.dp, GoldPrimary),
                         ) {
-                            Text("180d Code", color = GoldPrimary, fontSize = 11.5.sp)
+                            Text("180d", color = GoldPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                generatedDays = 365
+                                generatedCode = TrialLicenseManager.generateUnlockCodeForDevice(context, clientDeviceId, 365)
+                                copyToClipboard(context, "Unlock Code", generatedCode)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("gen_365d_code_button"),
+                            border = BorderStroke(1.dp, WhatsAppGreen),
+                        ) {
+                            Text("1 Yr", color = WhatsAppGreen, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (generatedCode.isNotBlank()) {
-                        Text("Code: $generatedCode", color = ElectricGlow, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = RoyalBlueMid,
+                            border = BorderStroke(1.dp, ElectricGlow.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Code (+$generatedDays din): $generatedCode", color = ElectricGlow, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Button(
+                                    onClick = {
+                                        val msg = TrialLicenseManager.buildUnlockCodeWhatsAppMessage(
+                                            deviceId = clientDeviceId,
+                                            code = generatedCode,
+                                            days = generatedDays,
+                                        )
+                                        openSellerWhatsApp(context, "", msg)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("send_unlock_code_whatsapp_button"),
+                                    colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = RoyalDeep),
+                                ) {
+                                    Text("WhatsApp par Code Bhejein", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                        }
                     }
 
                     HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
@@ -343,6 +399,7 @@ fun SellerLicenseAdminDialog(
                         value = remoteUrl,
                         onValueChange = { remoteUrl = it },
                         label = { Text("Apps Script License URL (Optional)", color = TextMuted) },
+                        supportingText = { Text("Google Sheet se ghar baithe auto lock/unlock karne ke liye.", color = TextMuted, fontSize = 10.sp) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = fieldColors,
@@ -351,6 +408,7 @@ fun SellerLicenseAdminDialog(
                         value = aiProxyUrl,
                         onValueChange = { aiProxyUrl = it },
                         label = { Text("Secure AI Proxy URL for Demo APK (Optional)", color = TextMuted) },
+                        supportingText = { Text("Pehle se set hai — bina API key Demo AI chalata hai.", color = TextMuted, fontSize = 10.sp) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -361,6 +419,7 @@ fun SellerLicenseAdminDialog(
                         value = sellerWa,
                         onValueChange = { sellerWa = it },
                         label = { Text("Seller WhatsApp Number", color = TextMuted) },
+                        supportingText = { Text("Payment/Unlock buttons isi number par khulenge.", color = TextMuted, fontSize = 10.sp) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.fillMaxWidth(),
@@ -389,7 +448,8 @@ fun SellerLicenseAdminDialog(
                     OutlinedTextField(
                         value = upiId,
                         onValueChange = { upiId = it },
-                        label = { Text("UPI ID (Optional)", color = TextMuted) },
+                        label = { Text("UPI ID (Payment ke liye)", color = TextMuted) },
+                        supportingText = { Text("Lock screen par Copy UPI button ke saath dikhega.", color = TextMuted, fontSize = 10.sp) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = fieldColors,
@@ -416,6 +476,126 @@ fun SellerLicenseAdminDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = RoyalDeep),
                     ) {
                         Text("Settings Save Karein", fontWeight = FontWeight.ExtraBold)
+                    }
+
+                    HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
+                    Text("5. Paid Growth Book & FREE Guide Control", color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(
+                        "Status: ${if (state.isGrowthBookUnlocked) "UNLOCKED ✅" else "LOCKED 🔒"} • Client kharidte waqt & Owner Board mein dikhta hai.",
+                        color = if (state.isGrowthBookUnlocked) WhatsAppGreen else TextSecondary,
+                        fontSize = 11.sp,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = bookPriceInput,
+                            onValueChange = { bookPriceInput = it.filter { ch -> ch.isDigit() } },
+                            label = { Text("Book Price ₹", color = TextMuted) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f),
+                            colors = fieldColors,
+                        )
+                        Button(
+                            onClick = {
+                                val next = TrialLicenseManager.saveGrowthBookPrice(
+                                    context,
+                                    bookPriceInput.toIntOrNull() ?: 299,
+                                )
+                                onStateUpdated(next)
+                                Toast.makeText(context, "Book price ₹${next.growthBookPriceInr} save hua!", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier
+                                .height(48.dp)
+                                .testTag("save_book_price_button"),
+                            colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = RoyalDeep),
+                        ) {
+                            Text("Save", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = {
+                                val next = TrialLicenseManager.setGrowthBookUnlocked(context, !state.isGrowthBookUnlocked)
+                                onStateUpdated(next)
+                                Toast.makeText(
+                                    context,
+                                    if (next.isGrowthBookUnlocked) "Growth Book Unlock ho gayi!" else "Growth Book Lock ho gayi!",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("toggle_growth_book_lock_button"),
+                            border = BorderStroke(1.dp, if (state.isGrowthBookUnlocked) ErrorRed else WhatsAppGreen),
+                        ) {
+                            Text(
+                                text = if (state.isGrowthBookUnlocked) "Book Lock Karein" else "Book Unlock Karein",
+                                color = if (state.isGrowthBookUnlocked) ErrorRed else WhatsAppGreen,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                generatedBookCode = TrialLicenseManager.generateBookUnlockCode(clientDeviceId)
+                                copyToClipboard(context, "Book Code", generatedBookCode)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("generate_book_code_button"),
+                            border = BorderStroke(1.dp, ElectricGlow),
+                        ) {
+                            Text("Book Code Banayein", color = ElectricGlow, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (generatedBookCode.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = RoyalBlueMid,
+                            border = BorderStroke(1.dp, GoldPrimary.copy(alpha = 0.6f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Book Code ($clientDeviceId): $generatedBookCode", color = GoldPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                                Button(
+                                    onClick = {
+                                        val msg = TrialLicenseManager.buildBookUnlockWhatsAppMessage(clientDeviceId, generatedBookCode)
+                                        openSellerWhatsApp(context, "", msg)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("send_book_code_whatsapp_button"),
+                                    colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = RoyalDeep),
+                                ) {
+                                    Text("WhatsApp par Book Code Bhejein", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(
+                            onClick = { onOpenFreeGuide() },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("seller_preview_free_guide_button"),
+                            border = BorderStroke(1.dp, WhatsAppGreen),
+                        ) {
+                            Text("FREE Guide Padhein", color = WhatsAppGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        OutlinedButton(
+                            onClick = { onOpenGrowthBook() },
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("seller_preview_growth_book_button"),
+                            border = BorderStroke(1.dp, GoldPrimary),
+                        ) {
+                            Text("Growth Book Padhein", color = GoldPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }

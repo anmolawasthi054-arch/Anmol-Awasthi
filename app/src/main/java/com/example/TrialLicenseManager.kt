@@ -36,10 +36,17 @@ private const val KEY_SIX_MONTH_PRICE = "six_month_price_inr"
 private const val KEY_UPI_ID = "seller_upi_id"
 private const val KEY_LAST_SYNC_NOTE = "last_sync_note"
 private const val KEY_AI_PROXY_URL = "secure_ai_proxy_url"
+private const val KEY_REDEEMED_CODES = "redeemed_unlock_codes"
+private const val KEY_BOOK_UNLOCKED = "growth_book_unlocked"
+private const val KEY_BOOK_PRICE = "growth_book_price_inr"
+private const val KEY_REDEEMED_BOOK_CODES = "redeemed_book_codes"
 
 const val DEFAULT_TRIAL_DAYS = 10
+const val DEFAULT_GROWTH_BOOK_PRICE_INR = 299
 private const val DAY_MS = 24L * 60L * 60L * 1000L
 private const val CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 60L * 1000L
+private const val UNLOCK_CODE_KEY = "LMS-ANMOL-LICENSE-2026-V1"
+private const val BOOK_CODE_KEY = "LMS-ANMOL-GROWTHBOOK-2026-V1"
 
 data class TrialLicenseState(
     val deviceId: String = "",
@@ -59,8 +66,10 @@ data class TrialLicenseState(
     val sellerWhatsApp: String = AppConfig.DEVELOPER_WHATSAPP_NUMBER,
     val monthlyPriceInr: Int = 499,
     val sixMonthPriceInr: Int = 2499,
-    val sellerUpiId: String = "",
+    val sellerUpiId: String = AppConfig.DEFAULT_UPI_ID,
     val lastSyncNote: String = "",
+    val isGrowthBookUnlocked: Boolean = false,
+    val growthBookPriceInr: Int = DEFAULT_GROWTH_BOOK_PRICE_INR,
 ) {
     val isLocked: Boolean
         get() = isForceLocked || isClockTampered || isExpired
@@ -140,7 +149,7 @@ object TrialLicenseManager {
             isForceLocked = p.getBoolean(KEY_FORCE_LOCKED, false),
             isClockTampered = p.getBoolean(KEY_CLOCK_TAMPERED, false),
             lockMessage = p.getString(KEY_LOCK_MESSAGE, "").orEmpty(),
-            remoteLicenseUrl = p.getString(KEY_REMOTE_URL, "").orEmpty(),
+            remoteLicenseUrl = p.getString(KEY_REMOTE_URL, "").orEmpty().trim().ifBlank { AppConfig.LICENSE_SERVER_URL },
             aiProxyUrl = p.getString(KEY_AI_PROXY_URL, "").orEmpty().trim().ifBlank { AppConfig.AI_PROXY_URL },
             hasSellerPin = !p.getString(KEY_SELLER_PIN_HASH, "").isNullOrBlank(),
             sellerWhatsApp = p.getString(KEY_SELLER_WHATSAPP, AppConfig.DEVELOPER_WHATSAPP_NUMBER)
@@ -154,8 +163,10 @@ object TrialLicenseManager {
                 },
             monthlyPriceInr = p.getInt(KEY_MONTHLY_PRICE, 499),
             sixMonthPriceInr = p.getInt(KEY_SIX_MONTH_PRICE, 2499),
-            sellerUpiId = p.getString(KEY_UPI_ID, "").orEmpty(),
+            sellerUpiId = p.getString(KEY_UPI_ID, "").orEmpty().trim().ifBlank { AppConfig.DEFAULT_UPI_ID },
             lastSyncNote = p.getString(KEY_LAST_SYNC_NOTE, "").orEmpty(),
+            isGrowthBookUnlocked = p.getBoolean(KEY_BOOK_UNLOCKED, false),
+            growthBookPriceInr = p.getInt(KEY_BOOK_PRICE, DEFAULT_GROWTH_BOOK_PRICE_INR),
         )
     }
 
@@ -175,7 +186,7 @@ object TrialLicenseManager {
             }
 
             // 2. If Seller configured a Remote Google Sheet / Apps Script License URL, check it
-            val remoteUrl = p.getString(KEY_REMOTE_URL, "").orEmpty().trim()
+            val remoteUrl = p.getString(KEY_REMOTE_URL, "").orEmpty().trim().ifBlank { AppConfig.LICENSE_SERVER_URL }
             val deviceId = p.getString(KEY_DEVICE_ID, "").orEmpty()
             if (remoteUrl.startsWith("https://") && deviceId.isNotBlank()) {
                 val sep = if (remoteUrl.contains("?")) "&" else "?"
@@ -226,7 +237,15 @@ object TrialLicenseManager {
                                     if (ap.startsWith("https://")) putString(KEY_AI_PROXY_URL, ap)
                                 }
                                 if (json.has("upiId")) {
-                                    putString(KEY_UPI_ID, json.optString("upiId", "").trim())
+                                    val upi = json.optString("upiId", "").trim()
+                                    if (upi.isNotBlank()) putString(KEY_UPI_ID, upi)
+                                }
+                                if (json.has("growthBookUnlocked")) {
+                                    putBoolean(KEY_BOOK_UNLOCKED, json.optBoolean("growthBookUnlocked", false))
+                                }
+                                if (json.has("growthBookPrice")) {
+                                    val bp = json.optInt("growthBookPrice", 0)
+                                    if (bp > 0) putInt(KEY_BOOK_PRICE, bp)
                                 }
                                 putString(KEY_LAST_SYNC_NOTE, "Online check OK • ${formatDateTime(now)}")
                             }
@@ -288,41 +307,150 @@ object TrialLicenseManager {
         return sha256Hex("$salt:${pin.trim()}") == stored
     }
 
-    fun generateUnlockCodeForDevice(context: Context, targetDeviceId: String, days: Int): String {
-        val p = prefs(context)
-        val salt = p.getString(KEY_SELLER_SALT, "lms_salt").orEmpty()
-        val sig = sha256Hex("${targetDeviceId.trim().uppercase(Locale.US)}:$days:$salt")
-            .take(8)
+    private fun currentDateTag(): String =
+        SimpleDateFormat("yyMMdd", Locale.US).format(Date())
+
+    private fun computeCrossPhoneSignature(deviceId: String, days: Int, dateTag: String): String =
+        sha256Hex("$UNLOCK_CODE_KEY|${deviceId.trim().uppercase(Locale.US)}|$days|$dateTag")
+            .take(6)
             .uppercase(Locale.US)
-        return "UNLOCK-$days-$sig"
+
+    fun generateUnlockCodeForDevice(context: Context, targetDeviceId: String, days: Int): String {
+        val cleanId = targetDeviceId.trim().uppercase(Locale.US)
+        val dateTag = currentDateTag()
+        val sig = computeCrossPhoneSignature(cleanId, days, dateTag)
+        return "UNLOCK-$days-$dateTag-$sig"
     }
 
     fun redeemUnlockCode(context: Context, rawCode: String): Result<String> {
         val clean = rawCode.trim().uppercase(Locale.US)
+        val p = prefs(context)
+        val redeemed = p.getStringSet(KEY_REDEEMED_CODES, emptySet()).orEmpty().toMutableSet()
+        if (clean in redeemed) {
+            return Result.failure(IllegalArgumentException("Ye Unlock Code pehle hi use ho chuka hai! Naya code mangwayein."))
+        }
+
         val parts = clean.split("-")
-        if (parts.size != 3 || parts[0] != "UNLOCK") {
-            return Result.failure(IllegalArgumentException("Galat code format! Sahi format: UNLOCK-30-XXXXXXXX"))
-        }
-        val days = parts[1].toIntOrNull()
-        if (days == null || days !in 1..3650) {
-            return Result.failure(IllegalArgumentException("Code mein din galat hain."))
-        }
         val state = getState(context)
-        val expected = generateUnlockCodeForDevice(context, state.deviceId, days)
-        if (clean != expected) {
-            return Result.failure(IllegalArgumentException("Ye Unlock Code is device ke liye valid nahi hai."))
+
+        val validDays: Int = when {
+            parts.size == 4 && parts[0] == "UNLOCK" -> {
+                val days = parts[1].toIntOrNull()
+                    ?: return Result.failure(IllegalArgumentException("Code mein din galat hain."))
+                if (days !in 1..3650) {
+                    return Result.failure(IllegalArgumentException("Code mein din galat hain."))
+                }
+                val dateTag = parts[2]
+                if (dateTag.length != 6 || dateTag.any { !it.isDigit() }) {
+                    return Result.failure(IllegalArgumentException("Galat code format! Example: UNLOCK-30-261220-XXXXXX"))
+                }
+                val expectedSig = computeCrossPhoneSignature(state.deviceId, days, dateTag)
+                if (parts[3] != expectedSig) {
+                    return Result.failure(IllegalArgumentException("Ye Unlock Code is Device ID (${state.deviceId}) ke liye valid nahi hai."))
+                }
+                days
+            }
+            else -> return Result.failure(
+                IllegalArgumentException("Galat code format! Sahi format: UNLOCK-30-261220-XXXXXX")
+            )
         }
+
+        redeemed.add(clean)
+        p.edit { putStringSet(KEY_REDEEMED_CODES, redeemed) }
+
         extendByDays(
             context,
-            days,
+            validDays,
             when {
-                days >= 180 -> "6-Monthly Plan"
-                days >= 28 -> "Monthly Plan"
-                else -> "$days-Din Plan"
+                validDays >= 360 -> "1-Year Plan"
+                validDays >= 180 -> "6-Monthly Plan"
+                validDays >= 28 -> "Monthly Plan"
+                else -> "$validDays-Din Plan"
             }
         )
-        return Result.success("App $days din ke liye unlock ho gaya hai!")
+        return Result.success("App $validDays din ke liye unlock ho gaya hai!")
     }
+
+    fun buildUnlockCodeWhatsAppMessage(deviceId: String, code: String, days: Int): String = """
+        Namaste Sir! 🙏
+        Payment receive ho gayi hai. Aapka app unlock karne ka code neeche diya gaya hai:
+
+        Device ID: ${deviceId.trim().uppercase(Locale.US)}
+        Plan Validity: +$days Din
+        Unlock Code: $code
+
+        Kaise Unlock Karein:
+        1) App ke Lock Screen par "Unlock Code मिला है? यहाँ डालें" box mein ye code paste karein.
+        2) "ऐप तुरंत Unlock करें" button dabayein.
+        (Ye code sirf aapke is Device ID par 1 baar kaam karega.)
+
+        Thank you! — ${AppConfig.DEVELOPER_NAME} (${AppConfig.DEVELOPER_PHONE})
+    """.trimIndent()
+
+    private fun computeBookCodeSignature(deviceId: String, dateTag: String): String =
+        sha256Hex("$BOOK_CODE_KEY|${deviceId.trim().uppercase(Locale.US)}|$dateTag")
+            .take(6)
+            .uppercase(Locale.US)
+
+    fun generateBookUnlockCode(targetDeviceId: String): String {
+        val cleanId = targetDeviceId.trim().uppercase(Locale.US)
+        val dateTag = currentDateTag()
+        val sig = computeBookCodeSignature(cleanId, dateTag)
+        return "BOOK-$dateTag-$sig"
+    }
+
+    fun redeemBookUnlockCode(context: Context, rawCode: String): Result<String> {
+        val clean = rawCode.trim().uppercase(Locale.US)
+        val p = prefs(context)
+        val redeemed = p.getStringSet(KEY_REDEEMED_BOOK_CODES, emptySet()).orEmpty().toMutableSet()
+        if (clean in redeemed) {
+            return Result.failure(IllegalArgumentException("Ye Book Code pehle hi use ho chuka hai!"))
+        }
+        val parts = clean.split("-")
+        if (parts.size != 3 || parts[0] != "BOOK") {
+            return Result.failure(IllegalArgumentException("Galat Book Code format! Sahi format: BOOK-261220-XXXXXX"))
+        }
+        val dateTag = parts[1]
+        if (dateTag.length != 6 || dateTag.any { !it.isDigit() }) {
+            return Result.failure(IllegalArgumentException("Galat Book Code format! Sahi format: BOOK-261220-XXXXXX"))
+        }
+        val state = getState(context)
+        val expectedSig = computeBookCodeSignature(state.deviceId, dateTag)
+        if (parts[2] != expectedSig) {
+            return Result.failure(IllegalArgumentException("Ye Book Code is Device ID (${state.deviceId}) ke liye valid nahi hai."))
+        }
+        redeemed.add(clean)
+        p.edit {
+            putStringSet(KEY_REDEEMED_BOOK_CODES, redeemed)
+            putBoolean(KEY_BOOK_UNLOCKED, true)
+        }
+        return Result.success("Growth Hacking & Ads Book unlock ho gayi hai! Ab aap ise kabhi bhi padh sakte hain.")
+    }
+
+    fun setGrowthBookUnlocked(context: Context, unlocked: Boolean): TrialLicenseState {
+        prefs(context).edit { putBoolean(KEY_BOOK_UNLOCKED, unlocked) }
+        return getState(context)
+    }
+
+    fun saveGrowthBookPrice(context: Context, priceInr: Int): TrialLicenseState {
+        prefs(context).edit { putInt(KEY_BOOK_PRICE, priceInr.coerceAtLeast(1)) }
+        return getState(context)
+    }
+
+    fun buildBookUnlockWhatsAppMessage(deviceId: String, code: String): String = """
+        Namaste Sir! 🙏
+        "Growth Hacking & Ads Management (Hindi + English Guide)" book ka payment receive ho gaya hai.
+
+        Device ID: ${deviceId.trim().uppercase(Locale.US)}
+        Book Unlock Code: $code
+
+        Kaise Kholein:
+        1) App mein Owner Board -> Book section kholein.
+        2) Paid Book card par tap karein aur ye Code daalkar "Book Unlock Karein" dabayein.
+        (Ye code sirf aapke is Device ID par 1 baar kaam karega.)
+
+        Thank you! — ${AppConfig.DEVELOPER_NAME} (${AppConfig.DEVELOPER_PHONE})
+    """.trimIndent()
 
     fun extendByDays(context: Context, days: Int, label: String): TrialLicenseState {
         val state = getState(context)
@@ -455,6 +583,7 @@ object TrialLicenseManager {
         • Renew nahi karwane par koi zabardasti ya extra charge nahi hai.
 
         Device ID: ${state.deviceId}
+        UPI ID: ${state.sellerUpiId}
         Developer Contact: ${AppConfig.DEVELOPER_NAME} (+${state.sellerWhatsApp})
     """.trimIndent()
 }

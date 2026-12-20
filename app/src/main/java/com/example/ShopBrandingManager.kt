@@ -340,28 +340,52 @@ object ShopBrandingManager {
               (document.head || document.documentElement).appendChild(brandCss);
             }
             brandCss.textContent =
-              '.card, .card-em, .em-hero, .em-spotlight, .srv-card { ' +
-              '  border: 1px solid ' + b.accent + '44 !important; ' +
-              '  box-shadow: 0 12px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.10) !important; ' +
+              'html, body { background: ' + b.bgDeep + ' !important; } ' +
+              '.repair-bg { background: radial-gradient(circle at 82% 12%, ' + b.accent + '30 0%, ' + b.bgDeep + ' 55%, #020306 100%) !important; } ' +
+              '.repair-scrim { background: linear-gradient(180deg, ' + b.bgDeep + '66 0%, ' + b.bgDeep + '44 48%, ' + b.bgDeep + 'AA 100%) !important; } ' +
+              '.bg-grid { background-image: linear-gradient(' + b.accent + '22 1px, transparent 1px), linear-gradient(90deg, ' + b.secondary + '20 1px, transparent 1px) !important; } ' +
+              '.brand-header { background: linear-gradient(145deg, ' + b.bgStrong + ' 0%, ' + b.bgCard + ' 100%) !important; border: 1.5px solid ' + b.accent + '55 !important; box-shadow: 0 12px 28px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.12) !important; } ' +
+              '.brand-logo-img { border-color: ' + b.accent + ' !important; background: ' + b.bgDeep + ' !important; box-shadow: 0 0 18px ' + b.accent + '66 !important; } ' +
+              '.brand-title { text-shadow: 0 2px 14px ' + b.accent + '44 !important; } ' +
+              '.brand-addr { color: ' + b.secondary + ' !important; } ' +
+              '.brand-sub { color: ' + b.accent + ' !important; } ' +
+              '.brand-bottom-row { border-top: 1px solid ' + b.accent + '28 !important; } ' +
+              '.top-pill-bar { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.secondary + '55 !important; box-shadow: 0 8px 22px rgba(0,0,0,0.45) !important; } ' +
+              '.top-pill-btn { color: #E2E8F0 !important; } ' +
+              '.top-pill-btn.active { background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.secondary + ' 100%) !important; color: ' + b.bgDeep + ' !important; box-shadow: 0 4px 12px ' + b.accent + '44 !important; } ' +
+              '.ai-work-ribbon { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.accent + '44 !important; color: ' + b.soft + ' !important; } ' +
+              '.pulse-dot { background: ' + b.accent + ' !important; box-shadow: 0 0 8px ' + b.accent + ' !important; } ' +
+              '.lms-hl-finance { background: linear-gradient(135deg, ' + b.secondary + '33 0%, ' + b.bgStrong + ' 100%) !important; border: 1.5px solid ' + b.secondary + ' !important; } ' +
+              '.lms-hl-pickup { background: linear-gradient(135deg, ' + b.accent + '30 0%, ' + b.bgStrong + ' 100%) !important; border: 1.5px solid ' + b.accent + ' !important; } ' +
+              '.card, .card-em, .em-hero, .em-spotlight, .srv-card, .own-pane, .booking-item { ' +
+              '  background: ' + b.bgCard + ' !important; ' +
+              '  border: 1px solid ' + b.accent + '40 !important; ' +
+              '  box-shadow: 0 12px 28px rgba(0,0,0,0.44), inset 0 1px 0 rgba(255,255,255,0.09) !important; ' +
               '} ' +
-              '.em-btn-primary, .btn-lime { ' +
+              '.stat-box { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.secondary + '44 !important; } ' +
+              '.stat-num { color: ' + b.accent + ' !important; } ' +
+              '.chip-lime { background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.soft + ' 100%) !important; color: ' + b.bgDeep + ' !important; } ' +
+              '.chip-gold { background: linear-gradient(135deg, ' + b.secondary + ' 0%, #FDE68A 100%) !important; color: ' + b.bgDeep + ' !important; } ' +
+              '.chip-dark { background: ' + b.bgStrong + ' !important; color: ' + b.secondary + ' !important; border: 1px solid ' + b.secondary + '66 !important; } ' +
+              '.em-btn-primary, .btn-lime, .btn-green { ' +
               '  background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.secondary + ' 100%) !important; ' +
               '  color: ' + b.bgDeep + ' !important; ' +
+              '  border: 0 !important; ' +
               '  box-shadow: 0 8px 20px ' + b.accent + '40 !important; ' +
               '} ' +
               '.btn-gold { ' +
               '  background: linear-gradient(135deg, ' + b.secondary + ' 0%, #FDE68A 100%) !important; ' +
               '  color: ' + b.bgDeep + ' !important; ' +
+              '  border: 0 !important; ' +
               '} ' +
-              '.top-pill-btn.active, #bottomNav button.active { ' +
-              '  color: ' + b.accent + ' !important; ' +
-              '  border-color: ' + b.accent + '88 !important; ' +
-              '} ' +
+              'input:focus, select:focus, textarea:focus { border-color: ' + b.accent + ' !important; outline: none !important; box-shadow: 0 0 0 2px ' + b.accent + '33 !important; } ' +
+              '#growthBookFeaturedCard { background: linear-gradient(135deg, ' + b.secondary + '26 0%, ' + b.bgStrong + ' 65%, ' + b.accent + '1E 100%) !important; border: 1.5px solid ' + b.secondary + ' !important; box-shadow: 0 10px 26px rgba(0,0,0,0.45) !important; } ' +
               '#bottomNav { ' +
               '  background: ' + b.bgStrong + ' !important; ' +
-              '  border-top: 1px solid ' + b.secondary + '55 !important; ' +
-              '  backdrop-filter: blur(14px) !important; ' +
-              '}';
+              '  border-top: 1.5px solid ' + b.secondary + '66 !important; ' +
+              '  backdrop-filter: blur(16px) !important; ' +
+              '} ' +
+              '#bottomNav button.active { color: ' + b.accent + ' !important; }';
             if (b.shopName) {
               document.title = b.shopName;
             }

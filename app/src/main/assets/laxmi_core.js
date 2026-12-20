@@ -632,7 +632,10 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (pageId === 'profile') renderProfilePage();
     if (pageId === 'videos') renderVideosAndSocial();
-    if (pageId === 'owner') renderOwnerDashboard();
+    if (pageId === 'owner') {
+      if (typeof syncOwnerAuthUi === 'function') syncOwnerAuthUi();
+      renderOwnerDashboard();
+    }
     if (pageId === 'store' || pageId === 'home') renderStoreCatalog();
     setTimeout(repairAllDomImages, 120);
   };
@@ -1913,14 +1916,83 @@
     if (window.LaxmiNative && typeof window.LaxmiNative.getOwnerPin === 'function') {
       return String(window.LaxmiNative.getOwnerPin() || '').trim();
     }
-    return String(localStorage.getItem('lms_owner_pin') || '2026').trim();
+    return String(localStorage.getItem('lms_owner_pin') || '').trim();
   }
+
+  function hasOwnerPinConfigured() {
+    if (window.LaxmiNative && typeof window.LaxmiNative.hasOwnerPin === 'function') {
+      return !!window.LaxmiNative.hasOwnerPin();
+    }
+    return resolveSecretOwnerPin().length >= 4;
+  }
+
+  function syncOwnerAuthUi() {
+    var configured = hasOwnerPinConfigured();
+    var titleEl = document.getElementById('ownerAuthTitle');
+    var hintEl = document.getElementById('ownerAuthHint');
+    var labelEl = document.getElementById('ownerPinLabel');
+    var pinEl = document.getElementById('owner-pin-input');
+    var confirmWrap = document.getElementById('ownerPinConfirmWrap');
+    var btnEl = document.getElementById('ownerPinBtn');
+    if (!titleEl || !btnEl) return;
+    if (!configured) {
+      titleEl.textContent = '✨ अपना नया Owner PIN बनाएं (First-Time Setup)';
+      if (hintEl) hintEl.textContent = 'Demo में सभी Owner Features (Bookings, Stock, Ledger, Growth Book) देखने के लिए अपना खुद का 4-6 अंक का निजी PIN सेट करें। यह PIN सिर्फ आपके फोन में सुरक्षित रहेगा।';
+      if (labelEl) labelEl.textContent = 'नया निजी Owner PIN (4-6 अंक)';
+      if (pinEl) pinEl.placeholder = 'अपना नया 4-6 अंक का PIN चुनें';
+      if (confirmWrap) confirmWrap.style.display = 'block';
+      btnEl.textContent = '✅ नया PIN सेट करें और डैशबोर्ड खोलें';
+    } else {
+      titleEl.textContent = '🔐 दुकानदार लॉगिन (Owner Control)';
+      if (hintEl) hintEl.textContent = 'यहां से बुकिंग, डिजिटल ID कार्ड, छात्र पास मंजूरी, स्टोर रेट, फोटो/वीडियो, PDF बुक लॉकर और OTP सेटिंग्स चलाएं।';
+      if (labelEl) labelEl.textContent = 'गुप्त Owner PIN';
+      if (pinEl) pinEl.placeholder = 'अपना गुप्त Owner PIN डालें';
+      if (confirmWrap) confirmWrap.style.display = 'none';
+      btnEl.textContent = '🔓 डैशबोर्ड खोलें';
+    }
+  }
+  window.syncOwnerAuthUi = syncOwnerAuthUi;
 
   window.unlockOwner = function() {
     var pinEl = document.getElementById('owner-pin-input');
-    var pin = pinEl ? pinEl.value.trim() : '';
+    var confirmEl = document.getElementById('owner-pin-confirm');
+    var rawPin = pinEl ? pinEl.value.replace(/\D/g, '').slice(0, 6) : '';
+
+    if (!hasOwnerPinConfigured()) {
+      var rawConfirm = confirmEl ? confirmEl.value.replace(/\D/g, '').slice(0, 6) : '';
+      if (rawPin.length < 4) {
+        window.showToast('Kam se kam 4 digits ka naya Owner PIN banayein.', true);
+        return;
+      }
+      if (rawPin !== rawConfirm) {
+        window.showToast('Dono PIN match nahi kar rahe! Kripya ek jaisa PIN dalein.', true);
+        return;
+      }
+      var savedOk = true;
+      if (window.LaxmiNative && typeof window.LaxmiNative.setOwnerPin === 'function') {
+        savedOk = window.LaxmiNative.setOwnerPin(rawPin);
+      } else {
+        localStorage.setItem('lms_owner_pin', rawPin);
+      }
+      if (!savedOk) {
+        window.showToast('PIN save nahi ho paya — 4 se 6 digits dalein.', true);
+        return;
+      }
+      if (pinEl) pinEl.value = '';
+      if (confirmEl) confirmEl.value = '';
+      syncOwnerAuthUi();
+      state.ownerUnlocked = true;
+      var authBoxNew = document.getElementById('owner-auth-box');
+      var panelNew = document.getElementById('owner-panel');
+      if (authBoxNew) authBoxNew.style.display = 'none';
+      if (panelNew) panelNew.style.display = 'block';
+      renderOwnerDashboard();
+      window.showToast('Aapka naya निजी Owner PIN set ho gaya aur Dashboard khul gaya!');
+      return;
+    }
+
     var expected = resolveSecretOwnerPin();
-    if (!pin || pin !== expected) {
+    if (!rawPin || rawPin !== expected) {
       window.showToast('Galat PIN! Kripya apna secret Owner PIN dalein.', true);
       return;
     }

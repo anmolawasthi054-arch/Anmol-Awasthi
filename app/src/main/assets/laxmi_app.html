@@ -998,13 +998,17 @@
   <!-- ==================== 7. OWNER CONTROL DASHBOARD ==================== -->
   <section id="page-owner" class="page">
     <div class="card" id="owner-auth-box">
-      <h3>🔐 दुकानदार लॉगिन (Owner Control)</h3>
-      <p class="hint">यहां से बुकिंग, डिजिटल ID कार्ड, छात्र पास मंजूरी, स्टोर रेट, फोटो/वीडियो, PDF बुक लॉकर और OTP सेटिंग्स चलाएं।</p>
+      <h3 id="ownerAuthTitle">🔐 दुकानदार लॉगिन (Owner Control)</h3>
+      <p class="hint" id="ownerAuthHint">यहां से बुकिंग, डिजिटल ID कार्ड, छात्र पास मंजूरी, स्टोर रेट, फोटो/वीडियो, PDF बुक लॉकर और OTP सेटिंग्स चलाएं।</p>
       <div class="field">
-        <label>गुप्त Owner PIN</label>
+        <label id="ownerPinLabel">गुप्त Owner PIN</label>
         <input type="password" id="owner-pin-input" maxlength="6" inputmode="numeric" placeholder="अपना गुप्त Owner PIN डालें">
       </div>
-      <button type="button" class="btn-gold" onclick="unlockOwner()">🔓 डैशबोर्ड खोलें</button>
+      <div class="field" id="ownerPinConfirmWrap" style="display:none;">
+        <label>नया Owner PIN दोबारा डालें (Confirm)</label>
+        <input type="password" id="owner-pin-confirm" maxlength="6" inputmode="numeric" placeholder="वही 4-6 अंक का PIN दोबारा लिखें">
+      </div>
+      <button type="button" class="btn-gold" id="ownerPinBtn" onclick="unlockOwner()">🔓 डैशबोर्ड खोलें</button>
     </div>
 
     <div id="owner-panel" style="display:none;">
@@ -1092,6 +1096,15 @@
       <div id="own-pane-books" class="own-pane card" style="display:none;">
         <img src="img/banner_exchange.jpg?v=6" alt="PDF Book Locker Vault" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
         <h3>📚 गुप्त PDF बुक लॉकर (PIN से सुरक्षित)</h3>
+        <div id="growthBookFeaturedCard" onclick="if(window.LaxmiNative && window.LaxmiNative.openGrowthBook){window.LaxmiNative.openGrowthBook();}" style="border-radius:14px;padding:12px;margin-bottom:12px;cursor:pointer;border:1.5px solid var(--gold);background:linear-gradient(135deg,rgba(245,197,66,0.22),rgba(8,25,17,0.92));box-shadow:0 10px 24px rgba(0,0,0,0.42);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <span id="growthBookStatusBadge" style="font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--gold);color:#07140E;">🔒 PAID BOOK</span>
+            <span id="growthBookPriceTag" style="font-size:11.5px;font-weight:900;color:var(--lime);">₹299</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:900;color:#FFFFFF;line-height:1.25;">🚀 Growth Hacking &amp; Ads Management Guide</div>
+          <div style="font-size:10.5px;color:#E2E8F0;margin-top:3px;line-height:1.35;">Hindi + English Complete Playbook: App se sale 2x–3x, City (3km) vs Rural (8–12km) Meta Ads, Ready Ad Scripts &amp; 4 Reels Formula.</div>
+          <div style="margin-top:7px;font-size:11px;font-weight:900;color:var(--gold);">👉 Tap karke Payment / Unlock karein ya Book Padhein →</div>
+        </div>
         <p class="hint">यहां आप Google Drive से बनी PDF किताब, रिपेयर डायग्राम, स्कीमैटिक या हिसाब PDF लॉक करके रख सकते हैं। पहले से सेव किताब पर <b>✏️ बदलें</b> दबाकर उसकी PDF या लिंक कभी भी बदल सकते हैं!</p>
 
         <input type="hidden" id="ownBookEditId" value="">
