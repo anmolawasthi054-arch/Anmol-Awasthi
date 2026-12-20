@@ -57,6 +57,7 @@ fun SellerLicenseAdminDialog(
     state: TrialLicenseState,
     onDismiss: () -> Unit,
     onStateUpdated: (TrialLicenseState) -> Unit,
+    onOpenBranding: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var unlockedAdmin by remember { mutableStateOf(false) }
@@ -112,6 +113,20 @@ fun SellerLicenseAdminDialog(
                             Text("Expiry: ${TrialLicenseManager.formatDate(state.expiryEpochMs)}", color = TextSecondary, fontSize = 11.5.sp)
                             Text("Device ID: ${state.deviceId}", color = GoldPrimary, fontSize = 11.5.sp)
                         }
+                    }
+
+                    Button(
+                        onClick = {
+                            onDismiss()
+                            onOpenBranding()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("open_shop_branding_button"),
+                        colors = ButtonDefaults.buttonColors(containerColor = ElectricGlow, contentColor = RoyalDeep),
+                    ) {
+                        Text("🎨 Apni Dukan ka Naam, Logo & Rang Badlein", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                     }
 
                     Text(

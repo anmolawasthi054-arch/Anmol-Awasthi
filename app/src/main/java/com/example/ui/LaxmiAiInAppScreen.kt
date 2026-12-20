@@ -120,10 +120,16 @@ fun LaxmiAiInAppScreen(
     onBackHome: () -> Unit,
     autoLaunchMic: Boolean = false,
     autoLaunchScanner: Boolean = false,
+    branding: com.example.ShopBrandingConfig = com.example.ShopBrandingConfig(),
     aiViewModel: LaxmiAiViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val listState = rememberLazyListState()
+    val theme = branding.theme
+
+    LaunchedEffect(branding) {
+        aiViewModel.refreshBranding(context)
+    }
 
     val messages by aiViewModel.messages.collectAsStateWithLifecycle()
     val isLoading by aiViewModel.isLoading.collectAsStateWithLifecycle()
@@ -291,18 +297,18 @@ fun LaxmiAiInAppScreen(
     }
 
     Scaffold(
-        containerColor = RoyalDeep,
+        containerColor = theme.deepColor,
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar = {
             Surface(
-                color = RoyalNavy,
+                color = theme.navyColor,
                 shadowElevation = 6.dp,
-                border = BorderStroke(1.dp, ElectricGlow.copy(alpha = 0.4f))
+                border = BorderStroke(1.dp, theme.accentColor.copy(alpha = 0.4f))
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.horizontalGradient(listOf(RoyalBlueBright, RoyalNavy)))
+                        .background(Brush.horizontalGradient(listOf(theme.midColor, theme.navyColor)))
                         .statusBarsPadding()
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -314,16 +320,16 @@ fun LaxmiAiInAppScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.ai_bar_back),
-                            tint = GoldPrimary
+                            tint = theme.secondaryColor
                         )
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.ai_bar_title),
+                            text = if (branding.isCustomShop) "${branding.shopName} AI" else stringResource(R.string.ai_bar_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = GoldPrimary
+                            color = theme.secondaryColor
                         )
                         Text(
                             text = "Live AI • Voice Mic aur Photo Scanner",
@@ -336,7 +342,7 @@ fun LaxmiAiInAppScreen(
                         onClick = {
                             val lastUser = messages.lastOrNull { it.fromUser }?.text
                                 ?: "Mobile repairing ke baare mein jankari chahiye."
-                            val uri = "https://wa.me/${AppConfig.SHOP_WHATSAPP_NUMBER}?text=${Uri.encode("Namaste Laxmi Mobile Shop! $lastUser")}".toUri()
+                            val uri = "https://wa.me/${branding.whatsappDigits}?text=${Uri.encode("Namaste ${branding.shopName}! $lastUser")}".toUri()
                             try {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                             } catch (_: ActivityNotFoundException) {}

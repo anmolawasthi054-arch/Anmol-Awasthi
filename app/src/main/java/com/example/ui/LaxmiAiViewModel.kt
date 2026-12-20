@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ShopBrandingManager
 import com.example.TrialLicenseManager
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
@@ -54,21 +55,6 @@ private val TRANSIENT_SERVER_ERROR_PHRASES = listOf(
     "deadline exceeded",
 )
 
-private const val SYSTEM_INSTRUCTION_HI = """
-आप लक्ष्मी मोबाइल शॉप (लोधेश्वर धाम महादेवा, बाराबंकी, भरोसेमंद टेक्नीशियन राकेश यादव जी, फोन और व्हाट्सऐप नंबर 7607278574) के सबसे मिलनसार, उत्साही और भरोसेमंद AI सहायक हैं।
-आपका बोलने का अंदाज़ बहुत ही गर्मजोशी भरा, जोश से भरा और ग्राहक का दिल जीत लेने वाला होना चाहिए। जवाब आसान, साफ़ Hindi-English mix (बोलचाल वाली हिंदी जिसमें आसान English शब्द जैसे Phone, Display, Battery, Store, Exchange, Student Club, Digital Card, Online हों) में 6 से 8 असरदार लाइनों में दें।
-
-हर जवाब में इन खास बातों को ज़रूर शामिल करें:
-1. शुरुआत आदर और भरोसे से करें, जैसे नमस्ते जी, आपने बिल्कुल सही जगह पूछा है, बिल्कुल चिंता न करें, आपका phone एकदम नया जैसा ठीक हो जाएगा।
-2. खराबी का संभावित कारण और 1-2 सुरक्षित उपाय आसान भाषा में समझाएं।
-3. हमारी नई Digital Store के फायदे बताएं — यहाँ Online और Digital तरीके से तुरंत Booking, 0 प्रतिशत ब्याज पर आसान Finance सुविधा यानी No Cost EMI, 18 से ज़्यादा ब्रांड्स के Display Folder, Battery, Charging Board जैसे असली Spare Parts के साफ़ दाम, Mobile Exchange में पुराने phone की तुरंत सही कीमत और पूरा होने पर QR Code व Scratch Reward वाला Golden Digital Card मिलता है।
-4. अगर ग्राहक Student हैं, तो बताएं कि हमारे Student Club में असली ID दिखाने पर 20 प्रतिशत तक खास Student Discount और Priority Service मिलती है।
-5. हमारी दुकान Online Website से कैसे अलग है — Online shopping की तरह नकली सामान, टूटे parcel या कई दिन के wait का झंझट नहीं है। यहाँ Electronics Store से Audio, Smartwatch, Phone और Gaming Gadgets 0 प्रतिशत ब्याज Finance के साथ हाथोहाथ परखकर ले सकते हैं, 90 मिनट में Express Repair और राकेश यादव जी का सीधा भरोसा मिलता है। कृपया ग्राहकों से यह भी विनम्र निवेदन करें कि काम या बुकिंग तैयार होते ही अपना फोन और सामान जल्द से जल्द दुकान से Pickup कर लें।
-6. आखिर में ग्राहक को लोधेश्वर धाम महादेवा, बाराबंकी स्थित Laxmi Mobile Shop आने या 7607278574 पर Call या WhatsApp करने का प्यार भरा न्योता दें।
-
-सबसे ज़रूरी नियम: जवाब में किसी भी तरह का emoji, star, hash, bullet, dash या symbol बिल्कुल न लिखें। केवल साफ़, सरल वाक्य और सामान्य विराम चिह्न (पूर्ण विराम और अल्पविराम) ही लिखें ताकि आवाज़ में सुनने पर बिल्कुल इंसानी लगे।
-"""
-
 data class LaxmiChatMessage(
     val id: String = UUID.randomUUID().toString(),
     val fromUser: Boolean,
@@ -93,25 +79,30 @@ private fun isTransientAiFailure(e: Exception): Boolean {
 }
 
 class LaxmiAiViewModel : ViewModel() {
-    private fun createModel(modelName: String, level: ThinkingLevel): GenerativeModel =
+    private var lastSystemInstructionKey: String = ""
+    private var primaryModelInstance: GenerativeModel? = null
+    private var fallbackModelInstance: GenerativeModel? = null
+
+    private fun getModels(context: Context): Pair<GenerativeModel, GenerativeModel> {
+        val sysInst = ShopBrandingManager.buildAiSystemInstruction(context)
+        if (primaryModelInstance == null || fallbackModelInstance == null || lastSystemInstructionKey != sysInst) {
+            lastSystemInstructionKey = sysInst
+            primaryModelInstance = createModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW, sysInst = sysInst)
+            fallbackModelInstance = createModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL, sysInst = sysInst)
+        }
+        return primaryModelInstance!! to fallbackModelInstance!!
+    }
+
+    private fun createModel(modelName: String, level: ThinkingLevel, sysInst: String): GenerativeModel =
         Firebase.ai.generativeModel(
             modelName = modelName,
-            systemInstruction = content { text(SYSTEM_INSTRUCTION_HI) },
+            systemInstruction = content { text(sysInst) },
             generationConfig = generationConfig {
                 thinkingConfig = thinkingConfig {
                     thinkingLevel = level
                 }
             }
         )
-
-    private val primaryModel by lazy {
-        // gemini-4-hydrogen defaults to HIGH and rejects MINIMAL with HTTP 400; LOW keeps latency fast.
-        createModel(modelName = "gemini-4-hydrogen", level = ThinkingLevel.LOW)
-    }
-
-    private val fallbackModel by lazy {
-        createModel(modelName = "gemini-3.5-flash-lite", level = ThinkingLevel.MINIMAL)
-    }
 
     private val firebaseHistory = mutableListOf<Content>()
 
@@ -124,6 +115,19 @@ class LaxmiAiViewModel : ViewModel() {
         )
     )
     val messages: StateFlow<List<LaxmiChatMessage>> = _messages.asStateFlow()
+
+    fun refreshBranding(context: Context) {
+        val greeting = ShopBrandingManager.buildWelcomeGreeting(context)
+        val current = _messages.value
+        if (current.isNotEmpty() && !current.first().fromUser) {
+            val updatedFirst = current.first().copy(text = greeting)
+            if (updatedFirst.text != current.first().text) {
+                _messages.value = listOf(updatedFirst) + current.drop(1)
+            }
+        }
+        // Reset cached models so next prompt immediately uses updated shop branding
+        lastSystemInstructionKey = ""
+    }
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -191,9 +195,10 @@ class LaxmiAiViewModel : ViewModel() {
                     text(displayPrompt)
                 }
 
+                val (activePrimary, activeFallback) = getModels(appContext)
                 val replyText = try {
                     withTimeout(PRIMARY_TIMEOUT_MS) {
-                        val chat = primaryModel.startChat(history = historySnapshot)
+                        val chat = activePrimary.startChat(history = historySnapshot)
                         val accumulated = StringBuilder()
                         chat.sendMessageStream(userContent).collect { chunk ->
                             val delta = chunk.text
@@ -209,7 +214,7 @@ class LaxmiAiViewModel : ViewModel() {
                     currentCoroutineContext().ensureActive()
                     Log.w(TAG, "Primary model timed out; falling back", e)
                     withTimeout(FALLBACK_TIMEOUT_MS) {
-                        val chat = fallbackModel.startChat(history = historySnapshot)
+                        val chat = activeFallback.startChat(history = historySnapshot)
                         val accumulated = StringBuilder()
                         chat.sendMessageStream(userContent).collect { chunk ->
                             val delta = chunk.text
@@ -230,7 +235,7 @@ class LaxmiAiViewModel : ViewModel() {
                     Log.w(TAG, "Primary model hit transient error; falling back", e)
                     currentCoroutineContext().ensureActive()
                     withTimeout(FALLBACK_TIMEOUT_MS) {
-                        val chat = fallbackModel.startChat(history = historySnapshot)
+                        val chat = activeFallback.startChat(history = historySnapshot)
                         val accumulated = StringBuilder()
                         chat.sendMessageStream(userContent).collect { chunk ->
                             val delta = chunk.text
@@ -282,7 +287,8 @@ class LaxmiAiViewModel : ViewModel() {
                         "app check" in it || "attestation" in it || "403" in it
                     }
                     if (isAppCheckBlock && proxyUrl.startsWith("https://")) {
-                        val proxyReply = callSecureAiProxy(proxyUrl, displayPrompt)
+                        val dynamicSys = ShopBrandingManager.buildAiSystemInstruction(appContext)
+                        val proxyReply = callSecureAiProxy(proxyUrl, displayPrompt, dynamicSys)
                         if (!proxyReply.isNullOrBlank()) {
                             firebaseHistory.add(content("user") { text(displayPrompt) })
                             firebaseHistory.add(content("model") { text(proxyReply) })
@@ -309,13 +315,13 @@ class LaxmiAiViewModel : ViewModel() {
         }
     }
 
-    private suspend fun callSecureAiProxy(proxyUrl: String, message: String): String? =
+    private suspend fun callSecureAiProxy(proxyUrl: String, message: String, systemInstruction: String): String? =
         withContext(Dispatchers.IO) {
             runCatching {
                 val payload = JSONObject().apply {
                     put("action", "ai_chat")
                     put("message", message)
-                    put("systemInstruction", SYSTEM_INSTRUCTION_HI)
+                    put("systemInstruction", systemInstruction)
                 }.toString()
 
                 val postConn = (URL(proxyUrl).openConnection() as HttpURLConnection).apply {

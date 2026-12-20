@@ -71,6 +71,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -132,6 +133,7 @@ fun LaxmiWebViewScreen(
     userMobile: String = "",
     userName: String = "Customer",
     isStudent: Boolean = true,
+    branding: com.example.ShopBrandingConfig = com.example.ShopBrandingConfig(),
     onLogout: (() -> Unit)? = null,
     onOpenAiAgent: ((launchMic: Boolean, launchScanner: Boolean) -> Unit)? = null,
 ) {
@@ -140,6 +142,12 @@ fun LaxmiWebViewScreen(
 
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var ttsReady by remember { mutableStateOf(false) }
+
+    LaunchedEffect(branding, webViewRef) {
+        val wv = webViewRef ?: return@LaunchedEffect
+        val js = com.example.ShopBrandingManager.buildWebViewInjectorJs(context, branding)
+        wv.post { wv.evaluateJavascript(js, null) }
+    }
 
     val tts = remember(context) {
         var engine: TextToSpeech? = null
@@ -607,6 +615,9 @@ fun LaxmiWebViewScreen(
                                         })();
                                     """.trimIndent()
                                     view?.evaluateJavascript(script, null)
+                                    val brandJs = com.example.ShopBrandingManager.buildWebViewInjectorJs(context, branding)
+                                    view?.evaluateJavascript(brandJs, null)
+                                    view?.postDelayed({ view.evaluateJavascript(brandJs, null) }, 700L)
                                 }
 
                                 override fun shouldInterceptRequest(

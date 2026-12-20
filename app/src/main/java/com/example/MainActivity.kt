@@ -42,6 +42,7 @@ import com.example.ui.LaxmiSplashScreen
 import com.example.ui.LaxmiTrialLockScreen
 import com.example.ui.LaxmiWebViewScreen
 import com.example.ui.SellerLicenseAdminDialog
+import com.example.ui.ShopBrandingDialog
 import com.example.ui.TrialStatusPill
 import com.example.ui.theme.BorderSubtle
 import com.example.ui.theme.LaxmiMobileShopTheme
@@ -75,7 +76,9 @@ class MainActivity : ComponentActivity() {
                 val lifecycleOwner = LocalLifecycleOwner.current
 
                 var trialState by remember { mutableStateOf(TrialLicenseManager.getState(this@MainActivity)) }
+                var branding by remember { mutableStateOf(ShopBrandingManager.getConfig(this@MainActivity)) }
                 var showSellerDialog by remember { mutableStateOf(false) }
+                var showBrandingDialog by remember { mutableStateOf(false) }
 
                 var savedMobile by remember { mutableStateOf(prefs.getString("user_mobile", "").orEmpty()) }
                 var savedName by remember { mutableStateOf(prefs.getString("user_name", "Customer").orEmpty()) }
@@ -146,21 +149,21 @@ class MainActivity : ComponentActivity() {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(RoyalDeep)
+                            .background(branding.theme.deepColor)
                     ) {
                         // Subtle top license bar (never overlaps WebView buttons or bottom nav)
                         if (route != AppRoute.AI_AGENT) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .background(RoyalDeep)
+                                    .background(branding.theme.deepColor)
                                     .statusBarsPadding()
                                     .padding(horizontal = 12.dp, vertical = 2.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "ID: ${trialState.deviceId} • ${trialState.planName}",
+                                    text = "${branding.shopName} • ${trialState.planName}",
                                     color = TextMuted,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
@@ -210,6 +213,7 @@ class MainActivity : ComponentActivity() {
                                             userMobile = savedMobile,
                                             userName = savedName,
                                             isStudent = savedIsStudent,
+                                            branding = branding,
                                             onLogout = {
                                                 prefs.edit {
                                                     remove("user_mobile")
@@ -237,7 +241,8 @@ class MainActivity : ComponentActivity() {
                                                 route = AppRoute.WEB_APP
                                             },
                                             autoLaunchMic = aiAutoMic,
-                                            autoLaunchScanner = aiAutoScanner
+                                            autoLaunchScanner = aiAutoScanner,
+                                            branding = branding,
                                         )
                                     }
                                 }
@@ -251,6 +256,15 @@ class MainActivity : ComponentActivity() {
                         state = trialState,
                         onDismiss = { showSellerDialog = false },
                         onStateUpdated = { trialState = it },
+                        onOpenBranding = { showBrandingDialog = true },
+                    )
+                }
+
+                if (showBrandingDialog) {
+                    ShopBrandingDialog(
+                        current = branding,
+                        onDismiss = { showBrandingDialog = false },
+                        onSaved = { branding = it },
                     )
                 }
             }
