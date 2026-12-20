@@ -77,29 +77,44 @@ object ShopBrandingManager {
     val themePresets: List<ShopThemePreset> = listOf(
         ShopThemePreset(
             id = "emerald",
-            label = "Emerald Gold",
-            bgDeepHex = "#07140E",
-            bgCardHex = "rgba(10, 31, 21, 0.78)",
-            bgStrongHex = "rgba(8, 25, 17, 0.90)",
+            label = "Forest Gold",
+            bgDeepHex = "#05130D",
+            bgCardHex = "rgba(10, 31, 21, 0.84)",
+            bgStrongHex = "rgba(6, 22, 15, 0.94)",
             accentHex = "#C4F542",
             secondaryHex = "#F5C542",
             softHex = "#6EE7B7",
-            deepColor = Color(0xFF07140E),
+            deepColor = Color(0xFF05130D),
             navyColor = Color(0xFF0C2117),
             midColor = Color(0xFF133122),
             accentColor = Color(0xFFC4F542),
             secondaryColor = Color(0xFFF5C542),
         ),
         ShopThemePreset(
+            id = "obsidian",
+            label = "Titanium Pro",
+            bgDeepHex = "#090B0E",
+            bgCardHex = "rgba(22, 26, 33, 0.88)",
+            bgStrongHex = "rgba(14, 17, 22, 0.95)",
+            accentHex = "#E2E8F0",
+            secondaryHex = "#D4AF37",
+            softHex = "#94A3B8",
+            deepColor = Color(0xFF090B0E),
+            navyColor = Color(0xFF14181F),
+            midColor = Color(0xFF202631),
+            accentColor = Color(0xFFE2E8F0),
+            secondaryColor = Color(0xFFD4AF37),
+        ),
+        ShopThemePreset(
             id = "royal_blue",
-            label = "Royal Blue",
-            bgDeepHex = "#061024",
-            bgCardHex = "rgba(12, 27, 58, 0.80)",
-            bgStrongHex = "rgba(8, 19, 44, 0.92)",
+            label = "Sapphire Luxe",
+            bgDeepHex = "#040C1E",
+            bgCardHex = "rgba(11, 26, 56, 0.86)",
+            bgStrongHex = "rgba(7, 17, 40, 0.95)",
             accentHex = "#38BDF8",
             secondaryHex = "#F5C542",
             softHex = "#93C5FD",
-            deepColor = Color(0xFF061024),
+            deepColor = Color(0xFF040C1E),
             navyColor = Color(0xFF0E1F42),
             midColor = Color(0xFF163166),
             accentColor = Color(0xFF38BDF8),
@@ -107,14 +122,14 @@ object ShopBrandingManager {
         ),
         ShopThemePreset(
             id = "saffron",
-            label = "Saffron Amber",
-            bgDeepHex = "#1A0E05",
-            bgCardHex = "rgba(44, 24, 10, 0.80)",
-            bgStrongHex = "rgba(31, 16, 6, 0.92)",
+            label = "Copper Ember",
+            bgDeepHex = "#160A04",
+            bgCardHex = "rgba(44, 24, 10, 0.86)",
+            bgStrongHex = "rgba(28, 14, 5, 0.95)",
             accentHex = "#FB923C",
             secondaryHex = "#FACC15",
             softHex = "#FDBA74",
-            deepColor = Color(0xFF1A0E05),
+            deepColor = Color(0xFF160A04),
             navyColor = Color(0xFF2E190B),
             midColor = Color(0xFF472711),
             accentColor = Color(0xFFFB923C),
@@ -122,29 +137,29 @@ object ShopBrandingManager {
         ),
         ShopThemePreset(
             id = "crimson",
-            label = "Crimson Gold",
-            bgDeepHex = "#1A070D",
-            bgCardHex = "rgba(48, 14, 24, 0.80)",
-            bgStrongHex = "rgba(34, 9, 17, 0.92)",
-            accentHex = "#FB7185",
+            label = "Ruby Velvet",
+            bgDeepHex = "#17050A",
+            bgCardHex = "rgba(46, 13, 23, 0.86)",
+            bgStrongHex = "rgba(31, 8, 15, 0.95)",
+            accentHex = "#FDA4AF",
             secondaryHex = "#F5C542",
-            softHex = "#FDA4AF",
-            deepColor = Color(0xFF1A070D),
+            softHex = "#FECDD3",
+            deepColor = Color(0xFF17050A),
             navyColor = Color(0xFF300E18),
             midColor = Color(0xFF4A1626),
-            accentColor = Color(0xFFFB7185),
+            accentColor = Color(0xFFFDA4AF),
             secondaryColor = Color(0xFFF5C542),
         ),
         ShopThemePreset(
             id = "purple",
-            label = "Royal Violet",
-            bgDeepHex = "#120822",
-            bgCardHex = "rgba(32, 16, 59, 0.80)",
-            bgStrongHex = "rgba(22, 10, 42, 0.92)",
+            label = "Amethyst Pro",
+            bgDeepHex = "#0F061E",
+            bgCardHex = "rgba(30, 14, 56, 0.86)",
+            bgStrongHex = "rgba(20, 9, 39, 0.95)",
             accentHex = "#C084FC",
             secondaryHex = "#F5C542",
             softHex = "#D8B4FE",
-            deepColor = Color(0xFF120822),
+            deepColor = Color(0xFF0F061E),
             navyColor = Color(0xFF20103B),
             midColor = Color(0xFF321A5B),
             accentColor = Color(0xFFC084FC),
@@ -316,8 +331,37 @@ object ShopBrandingManager {
             document.body.style.background = b.bgDeep;
             var rbg = document.querySelector('.repair-bg');
             if (rbg) {
-              rbg.style.background = 'radial-gradient(circle at 80% 15%, ' + b.accent + '22 0%, ' + b.bgDeep + ' 58%, #020503 100%)';
+              rbg.style.background = 'radial-gradient(circle at 82% 12%, ' + b.accent + '28 0%, ' + b.bgDeep + ' 56%, #020406 100%)';
             }
+            var brandCss = document.getElementById('lms-branded-theme-css');
+            if (!brandCss) {
+              brandCss = document.createElement('style');
+              brandCss.id = 'lms-branded-theme-css';
+              (document.head || document.documentElement).appendChild(brandCss);
+            }
+            brandCss.textContent =
+              '.card, .card-em, .em-hero, .em-spotlight, .srv-card { ' +
+              '  border: 1px solid ' + b.accent + '44 !important; ' +
+              '  box-shadow: 0 12px 28px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.10) !important; ' +
+              '} ' +
+              '.em-btn-primary, .btn-lime { ' +
+              '  background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.secondary + ' 100%) !important; ' +
+              '  color: ' + b.bgDeep + ' !important; ' +
+              '  box-shadow: 0 8px 20px ' + b.accent + '40 !important; ' +
+              '} ' +
+              '.btn-gold { ' +
+              '  background: linear-gradient(135deg, ' + b.secondary + ' 0%, #FDE68A 100%) !important; ' +
+              '  color: ' + b.bgDeep + ' !important; ' +
+              '} ' +
+              '.top-pill-btn.active, #bottomNav button.active { ' +
+              '  color: ' + b.accent + ' !important; ' +
+              '  border-color: ' + b.accent + '88 !important; ' +
+              '} ' +
+              '#bottomNav { ' +
+              '  background: ' + b.bgStrong + ' !important; ' +
+              '  border-top: 1px solid ' + b.secondary + '55 !important; ' +
+              '  backdrop-filter: blur(14px) !important; ' +
+              '}';
             if (b.shopName) {
               document.title = b.shopName;
             }

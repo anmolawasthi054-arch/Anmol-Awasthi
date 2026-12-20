@@ -142,6 +142,7 @@ class MainActivity : ComponentActivity() {
                 if (trialState.isLocked) {
                     LaxmiTrialLockScreen(
                         state = trialState,
+                        branding = branding,
                         onStateUpdated = { trialState = it },
                         onOpenSellerAdmin = { showSellerDialog = true },
                     )

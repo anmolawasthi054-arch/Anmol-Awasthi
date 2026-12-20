@@ -56,7 +56,7 @@ data class TrialLicenseState(
     val remoteLicenseUrl: String = "",
     val aiProxyUrl: String = "",
     val hasSellerPin: Boolean = false,
-    val sellerWhatsApp: String = AppConfig.SHOP_WHATSAPP_NUMBER,
+    val sellerWhatsApp: String = AppConfig.DEVELOPER_WHATSAPP_NUMBER,
     val monthlyPriceInr: Int = 499,
     val sixMonthPriceInr: Int = 2499,
     val sellerUpiId: String = "",
@@ -143,8 +143,15 @@ object TrialLicenseManager {
             remoteLicenseUrl = p.getString(KEY_REMOTE_URL, "").orEmpty(),
             aiProxyUrl = p.getString(KEY_AI_PROXY_URL, "").orEmpty().trim().ifBlank { AppConfig.AI_PROXY_URL },
             hasSellerPin = !p.getString(KEY_SELLER_PIN_HASH, "").isNullOrBlank(),
-            sellerWhatsApp = p.getString(KEY_SELLER_WHATSAPP, AppConfig.SHOP_WHATSAPP_NUMBER)
-                .orEmpty().ifBlank { AppConfig.SHOP_WHATSAPP_NUMBER },
+            sellerWhatsApp = p.getString(KEY_SELLER_WHATSAPP, AppConfig.DEVELOPER_WHATSAPP_NUMBER)
+                .orEmpty()
+                .let { saved ->
+                    if (saved.isBlank() || saved == AppConfig.SHOP_WHATSAPP_NUMBER) {
+                        AppConfig.DEVELOPER_WHATSAPP_NUMBER
+                    } else {
+                        saved
+                    }
+                },
             monthlyPriceInr = p.getInt(KEY_MONTHLY_PRICE, 499),
             sixMonthPriceInr = p.getInt(KEY_SIX_MONTH_PRICE, 2499),
             sellerUpiId = p.getString(KEY_UPI_ID, "").orEmpty(),
@@ -371,7 +378,7 @@ object TrialLicenseManager {
     ): TrialLicenseState {
         val digits = whatsAppDigits.filter { it.isDigit() }
             .let { if (it.length == 10) "91$it" else it }
-            .ifBlank { AppConfig.SHOP_WHATSAPP_NUMBER }
+            .ifBlank { AppConfig.DEVELOPER_WHATSAPP_NUMBER }
         prefs(context).edit {
             putString(KEY_REMOTE_URL, remoteUrl.trim())
             putString(KEY_AI_PROXY_URL, aiProxyUrl.trim())
@@ -419,6 +426,7 @@ object TrialLicenseManager {
         Agar aapko demo pasand aaye to confirmation ke liye bas reply mein bhejein:
         1) Shop Name  2) Owner Name  3) WhatsApp Number
         4) City / Google Maps Link  5) Plan (Monthly ya 6-Monthly)
+        Developer Contact: ${AppConfig.DEVELOPER_NAME} (${AppConfig.DEVELOPER_PHONE})
         Phir hum aapki dukan ke naam se aapka Official App + Support Guide taiyaar karke bhej denge!
     """.trimIndent()
 
@@ -447,6 +455,6 @@ object TrialLicenseManager {
         • Renew nahi karwane par koi zabardasti ya extra charge nahi hai.
 
         Device ID: ${state.deviceId}
-        Support WhatsApp: +${state.sellerWhatsApp}
+        Developer Contact: ${AppConfig.DEVELOPER_NAME} (+${state.sellerWhatsApp})
     """.trimIndent()
 }

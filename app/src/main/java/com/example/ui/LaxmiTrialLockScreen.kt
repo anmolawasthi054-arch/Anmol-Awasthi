@@ -65,6 +65,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.AppConfig
+import com.example.ShopBrandingConfig
 import com.example.TrialLicenseManager
 import com.example.TrialLicenseState
 import com.example.ui.theme.BorderSubtle
@@ -86,11 +88,13 @@ import java.net.URLEncoder
 @Composable
 fun LaxmiTrialLockScreen(
     state: TrialLicenseState,
+    branding: ShopBrandingConfig = ShopBrandingConfig(),
     onStateUpdated: (TrialLicenseState) -> Unit,
     onOpenSellerAdmin: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val theme = branding.theme
     var unlockCode by remember { mutableStateOf("") }
     var feedbackMsg by remember { mutableStateOf<String?>(null) }
     var feedbackIsError by remember { mutableStateOf(false) }
@@ -116,7 +120,7 @@ fun LaxmiTrialLockScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(RoyalDeep, RoyalNavy, RoyalBlueMid)
+                    colors = listOf(theme.deepColor, theme.navyColor, theme.midColor)
                 )
             )
             .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -327,7 +331,8 @@ fun LaxmiTrialLockScreen(
                     } else {
                         "Monthly Plan (₹${state.monthlyPriceInr} / 30 din)"
                     }
-                    val msg = "Namaste! Mera app trial/plan renew karna hai.\n" +
+                    val msg = "Namaste ${AppConfig.DEVELOPER_NAME} ji! Mujhe app plan renew/unlock karwana hai.\n" +
+                        "Shop: ${branding.shopName}\n" +
                         "Device ID: ${state.deviceId}\n" +
                         "Selected Plan: $chosen\n" +
                         "Kripya payment confirm karke app unlock kar dein."
@@ -335,12 +340,17 @@ fun LaxmiTrialLockScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
+                    .height(52.dp)
                     .testTag("pay_whatsapp_renew_button"),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = RoyalDeep),
             ) {
-                Text("WhatsApp पर Payment करें / Unlock कराएं", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                Text(
+                    text = "Developer ${AppConfig.DEVELOPER_NAME} se Payment / Unlock (${state.sellerWhatsApp.takeLast(10)})",
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                )
             }
 
             Spacer(Modifier.height(10.dp))

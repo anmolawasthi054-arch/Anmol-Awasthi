@@ -12,6 +12,9 @@ object AppConfig {
         "https://script.google.com/macros/s/AKfycbznNCIkHaguDJCyMYo3dHDyZuNzhe2l0tEfgdDAz3I_teR4woLE8wPdVoFtv8hwAf9K/exec"
     const val SHOP_PHONE = "+917607278574"
     const val SHOP_WHATSAPP_NUMBER = "917607278574"
+    const val DEVELOPER_NAME = "Anmol Awasthi"
+    const val DEVELOPER_PHONE = "+917310208896"
+    const val DEVELOPER_WHATSAPP_NUMBER = "917310208896"
     const val DEFAULT_WHATSAPP_MESSAGE =
         "Namaste Rakesh Yadav ji! Mujhe Laxmi Mobile Shop se repairing / store ke baare mein jankari chahiye."
 }
