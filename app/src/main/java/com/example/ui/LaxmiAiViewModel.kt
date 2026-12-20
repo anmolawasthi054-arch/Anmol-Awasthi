@@ -256,9 +256,10 @@ class LaxmiAiViewModel : ViewModel() {
                     upsertBotMessage(finalReply)
                     onCompleteReply(finalReply)
                 } else {
+                    val activePhone = ShopBrandingManager.getConfig(appContext).displayPhone
                     _messages.value = _messages.value + LaxmiChatMessage(
                         fromUser = false,
-                        text = "AI से अभी जवाब नहीं मिल पाया। कृपया दोबारा पूछें या दुकान नंबर 7607278574 पर WhatsApp करें।",
+                        text = "AI से अभी जवाब नहीं मिल पाया। कृपया दोबारा पूछें या दुकान नंबर $activePhone पर WhatsApp करें।",
                         isError = true
                     )
                 }
@@ -283,10 +284,9 @@ class LaxmiAiViewModel : ViewModel() {
                     onCompleteReply(streamedPartial)
                 } else {
                     val proxyUrl = TrialLicenseManager.getAiProxyUrl(appContext)
-                    val isAppCheckBlock = e.message.orEmpty().lowercase().let {
-                        "app check" in it || "attestation" in it || "403" in it
-                    }
-                    if (isAppCheckBlock && proxyUrl.startsWith("https://")) {
+                    val rawMsg = e.message.orEmpty().lowercase()
+                    val isOfflineNet = "unable to resolve host" in rawMsg || "no address associated" in rawMsg
+                    if (!isOfflineNet && proxyUrl.startsWith("https://")) {
                         val dynamicSys = ShopBrandingManager.buildAiSystemInstruction(appContext)
                         val proxyReply = callSecureAiProxy(proxyUrl, displayPrompt, dynamicSys)
                         if (!proxyReply.isNullOrBlank()) {
@@ -297,14 +297,14 @@ class LaxmiAiViewModel : ViewModel() {
                         } else {
                             _messages.value = _messages.value + LaxmiChatMessage(
                                 fromUser = false,
-                                text = friendlyAiErrorMessage(e),
+                                text = friendlyAiErrorMessage(e, ShopBrandingManager.getConfig(appContext).displayPhone),
                                 isError = true
                             )
                         }
                     } else {
                         _messages.value = _messages.value + LaxmiChatMessage(
                             fromUser = false,
-                            text = friendlyAiErrorMessage(e),
+                            text = friendlyAiErrorMessage(e, ShopBrandingManager.getConfig(appContext).displayPhone),
                             isError = true
                         )
                     }
@@ -366,17 +366,17 @@ class LaxmiAiViewModel : ViewModel() {
             }.getOrNull()
         }
 
-    private fun friendlyAiErrorMessage(e: Exception): String {
+    private fun friendlyAiErrorMessage(e: Exception, activePhone: String): String {
         val raw = e.message.orEmpty().lowercase()
         return when {
             "app check" in raw || "attestation" in raw || "403" in raw ->
-                "AI सुरक्षा जांच पूरी नहीं हो पाई। Play Store से ऐप अपडेट करें या सीधे दुकान नंबर 7607278574 पर WhatsApp करें।"
+                "AI सुरक्षा जांच पूरी नहीं हो पाई। Play Store से ऐप अपडेट करें या सीधे दुकान नंबर $activePhone पर WhatsApp करें।"
             "quota" in raw || "429" in raw || "resource exhausted" in raw ->
                 "अभी बहुत से ग्राहक AI से बात कर रहे हैं। कृपया कुछ सेकंड बाद दोबारा प्रयास करें।"
             "network" in raw || "unable to resolve host" in raw || "timeout" in raw || "failed to connect" in raw ->
                 "इंटरनेट कनेक्शन धीमा या बंद है। कृपया मोबाइल डेटा चालू करके फिर कोशिश करें।"
             else ->
-                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या 7607278574 पर WhatsApp करें।"
+                "अभी AI सेवा से जुड़ने में हल्की दिक्कत आई है। कृपया कुछ सेकंड बाद दोबारा कोशिश करें या $activePhone पर WhatsApp करें।"
         }
     }
 
