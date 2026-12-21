@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -74,9 +75,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ShopBrandingConfig
+import com.example.ShopBrandingManager
 import com.example.ui.theme.BrandRed
 import com.example.ui.theme.ElectricGlow
 import com.example.ui.theme.GoldPrimary
@@ -98,11 +102,22 @@ import kotlin.random.Random
 
 @Composable
 fun LaxmiOtpLoginScreen(
+    branding: ShopBrandingConfig = ShopBrandingConfig(),
     onVerifiedLogin: (mobile: String, name: String, isStudent: Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE) }
+    val theme = branding.theme
+    val customLogo = remember(branding.hasCustomLogo, branding.logoVersion) {
+        if (branding.hasCustomLogo) ShopBrandingManager.loadLogoBitmap(context) else null
+    }
+    val nameLen = branding.shopName.trim().length
+    val otpTitleSp = when {
+        nameLen <= 16 -> 24.sp
+        nameLen <= 26 -> 20.sp
+        else -> 17.sp
+    }
 
     var customerName by remember { mutableStateOf("") }
     var mobileNumber by remember { mutableStateOf("") }
@@ -214,10 +229,10 @@ fun LaxmiOtpLoginScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        RoyalDeep,
-                        RoyalNavy,
-                        RoyalBlueMid,
-                        RoyalDeep,
+                        theme.deepColor,
+                        theme.navyColor,
+                        theme.midColor,
+                        theme.deepColor,
                     )
                 )
             )
@@ -235,44 +250,57 @@ fun LaxmiOtpLoginScreen(
         ) {
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Glowing circular logo matching reference design
             Box(
                 modifier = Modifier
-                    .size(126.dp)
+                    .size(116.dp)
                     .shadow(
                         elevation = 20.dp,
                         shape = CircleShape,
-                        ambientColor = ElectricGlow,
-                        spotColor = ElectricGlow
+                        ambientColor = theme.accentColor,
+                        spotColor = theme.accentColor
                     )
                     .clip(CircleShape)
                     .background(PureWhite)
-                    .border(3.dp, ElectricGlow, CircleShape)
+                    .border(3.dp, theme.accentColor, CircleShape)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
-                    contentDescription = stringResource(R.string.cd_app_logo),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+                if (customLogo != null) {
+                    Image(
+                        bitmap = customLogo.asImageBitmap(),
+                        contentDescription = branding.shopName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
+                        contentDescription = stringResource(R.string.cd_app_logo),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = stringResource(R.string.loading_title),
-                fontSize = 26.sp,
+                text = branding.shopName,
+                fontSize = otpTitleSp,
+                lineHeight = (otpTitleSp.value + 4f).sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = PureWhite,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
 
             Text(
                 text = stringResource(R.string.loading_subtitle),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = GoldPrimary,
-                textAlign = TextAlign.Center
+                color = theme.secondaryColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
 
             Text(
@@ -280,18 +308,19 @@ fun LaxmiOtpLoginScreen(
                 style = MaterialTheme.typography.bodySmall,
                 fontStyle = FontStyle.Italic,
                 color = TextSecondary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // Mini real shop storefront banner strip
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(86.dp)
+                    .height(82.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .border(1.5.dp, GoldPrimary.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+                    .border(1.5.dp, theme.secondaryColor.copy(alpha = 0.72f), RoundedCornerShape(16.dp))
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.shop_banner),
@@ -305,44 +334,45 @@ fun LaxmiOtpLoginScreen(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    RoyalDeep.copy(alpha = 0.1f),
-                                    RoyalDeep.copy(alpha = 0.75f)
+                                    theme.deepColor.copy(alpha = 0.14f),
+                                    theme.deepColor.copy(alpha = 0.78f)
                                 )
                             )
                         )
                 )
                 Text(
-                    text = stringResource(R.string.shop_location),
+                    text = if (branding.isCustomShop) branding.address else stringResource(R.string.shop_location),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
-                    color = GoldPrimary,
+                    color = theme.secondaryColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 8.dp)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
-            // Strict OTP Login Card with Diagonal Cyan-Blue Welcome Split Header
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .shadow(
                         elevation = 18.dp,
                         shape = RoundedCornerShape(22.dp),
-                        ambientColor = ElectricGlow,
-                        spotColor = ElectricGlow
+                        ambientColor = theme.accentColor,
+                        spotColor = theme.accentColor
                     ),
                 shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = RoyalNavy.copy(alpha = 0.98f)),
-                border = BorderStroke(1.8.dp, ElectricGlow.copy(alpha = 0.85f))
+                colors = CardDefaults.cardColors(containerColor = theme.navyColor.copy(alpha = 0.98f)),
+                border = BorderStroke(1.8.dp, theme.accentColor.copy(alpha = 0.8f))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp)
-                        .background(RoyalDeep)
+                        .height(50.dp)
+                        .background(theme.deepColor)
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val diag = Path().apply {
@@ -356,9 +386,9 @@ fun LaxmiOtpLoginScreen(
                             path = diag,
                             brush = Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xFF00D4FF),
-                                    RoyalBlueBright,
-                                    RoyalBlueMid
+                                    theme.accentColor,
+                                    theme.midColor,
+                                    theme.navyColor
                                 )
                             )
                         )
@@ -556,7 +586,7 @@ fun LaxmiOtpLoginScreen(
                             if (!otpEnabled) {
                                 TextButton(
                                     onClick = {
-                                        if (mobileNumber.length != 10 || mobileNumber == "7607278574") {
+                                        if (mobileNumber.length != 10 || mobileNumber == branding.displayPhone) {
                                             errorMessage = "कृपया ग्राहक का सही 10 अंकों का मोबाइल नंबर लिखें"
                                         } else {
                                             val finalName = customerName.trim().ifEmpty { "ग्राहक" }
@@ -670,8 +700,13 @@ fun LaxmiOtpLoginScreen(
                                         errorMessage = null
                                         val finalName = customerName.trim().ifEmpty { "Customer" }
                                         if (ttsReady) {
+                                            val greetText = if (branding.isCustomShop) {
+                                                "Welcome to ${branding.shopName}. ${branding.shopName} में आपका स्वागत है।"
+                                            } else {
+                                                "Welcome to Laxmi Mobile Shop. लक्ष्मी मोबाइल शॉप में आपका स्वागत है।"
+                                            }
                                             welcomeTts.speak(
-                                                "Welcome to Laxmi Mobile Shop. लक्ष्मी मोबाइल शॉप में आपका स्वागत है।",
+                                                greetText,
                                                 TextToSpeech.QUEUE_FLUSH,
                                                 null,
                                                 "laxmi_welcome_sound"

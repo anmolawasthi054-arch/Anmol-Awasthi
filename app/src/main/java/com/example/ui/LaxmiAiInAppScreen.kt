@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -126,6 +127,15 @@ fun LaxmiAiInAppScreen(
     val context = LocalContext.current
     val listState = rememberLazyListState()
     val theme = branding.theme
+    val customLogo = remember(branding.hasCustomLogo, branding.logoVersion) {
+        if (branding.hasCustomLogo) com.example.ShopBrandingManager.loadLogoBitmap(context) else null
+    }
+    val aiTitleText = if (branding.isCustomShop) "${branding.shopName} AI" else stringResource(R.string.ai_bar_title)
+    val aiTitleSp = when {
+        aiTitleText.length <= 20 -> 16.sp
+        aiTitleText.length <= 30 -> 14.sp
+        else -> 12.5.sp
+    }
 
     LaunchedEffect(branding) {
         aiViewModel.refreshBranding(context)
@@ -324,17 +334,34 @@ fun LaxmiAiInAppScreen(
                         )
                     }
 
+                    if (customLogo != null) {
+                        Image(
+                            bitmap = customLogo.asImageBitmap(),
+                            contentDescription = branding.shopName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .border(1.5.dp, theme.secondaryColor, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (branding.isCustomShop) "${branding.shopName} AI" else stringResource(R.string.ai_bar_title),
-                            style = MaterialTheme.typography.titleMedium,
+                            text = aiTitleText,
+                            fontSize = aiTitleSp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = theme.secondaryColor
+                            color = theme.secondaryColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "Live AI • Voice Mic aur Photo Scanner",
                             style = MaterialTheme.typography.labelSmall,
-                            color = PureWhite.copy(alpha = 0.9f)
+                            color = PureWhite.copy(alpha = 0.9f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
 

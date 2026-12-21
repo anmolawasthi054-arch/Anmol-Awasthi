@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,31 +52,43 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.ui.theme.ElectricGlow
-import com.example.ui.theme.GoldPrimary
+import com.example.ShopBrandingConfig
+import com.example.ShopBrandingManager
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.RoyalBlueBright
-import com.example.ui.theme.RoyalBlueMid
-import com.example.ui.theme.RoyalDeep
-import com.example.ui.theme.RoyalNavy
 
 @Composable
 fun LaxmiSplashScreen(
     modifier: Modifier = Modifier,
+    branding: ShopBrandingConfig = ShopBrandingConfig(),
     statusText: String = stringResource(R.string.loading_status),
     onContinueClick: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
+    val theme = branding.theme
+    val customLogo = remember(branding.hasCustomLogo, branding.logoVersion) {
+        if (branding.hasCustomLogo) ShopBrandingManager.loadLogoBitmap(context) else null
+    }
+    val shopNameLen = branding.shopName.trim().length
+    val splashTitleSp = when {
+        shopNameLen <= 16 -> 27.sp
+        shopNameLen <= 26 -> 22.sp
+        else -> 18.sp
+    }
+
     val infiniteTransition = rememberInfiniteTransition(label = "logo_glow")
     val glowAlpha by infiniteTransition.animateFloat(
         initialValue = 0.5f,
@@ -93,22 +106,21 @@ fun LaxmiSplashScreen(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        RoyalDeep,
-                        RoyalNavy,
-                        RoyalBlueMid,
-                        RoyalDeep,
+                        theme.deepColor,
+                        theme.navyColor,
+                        theme.midColor,
+                        theme.deepColor,
                     )
                 )
             )
             .testTag("laxmi_splash_screen")
     ) {
-        // Radial electric blue glow behind top circular logo
         Canvas(modifier = Modifier.fillMaxSize()) {
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        ElectricGlow.copy(alpha = glowAlpha * 0.42f),
-                        RoyalBlueBright.copy(alpha = 0.16f),
+                        theme.accentColor.copy(alpha = glowAlpha * 0.36f),
+                        theme.secondaryColor.copy(alpha = 0.14f),
                         Color.Transparent
                     ),
                     center = Offset(size.width * 0.5f, size.height * 0.24f),
@@ -129,7 +141,6 @@ fun LaxmiSplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Top Circular Glowing Logo + Hindi specialty pill
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(horizontal = 20.dp)
@@ -138,40 +149,53 @@ fun LaxmiSplashScreen(
 
                 Box(
                     modifier = Modifier
-                        .size(188.dp)
+                        .size(172.dp)
                         .shadow(
                             elevation = 24.dp,
                             shape = CircleShape,
-                            ambientColor = ElectricGlow,
-                            spotColor = ElectricGlow
+                            ambientColor = theme.accentColor,
+                            spotColor = theme.accentColor
                         )
                         .clip(CircleShape)
                         .background(PureWhite)
-                        .border(4.dp, ElectricGlow.copy(alpha = glowAlpha), CircleShape),
+                        .border(4.dp, theme.accentColor.copy(alpha = glowAlpha), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
-                        contentDescription = stringResource(R.string.cd_app_logo),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                    )
+                    if (customLogo != null) {
+                        Image(
+                            bitmap = customLogo.asImageBitmap(),
+                            contentDescription = branding.shopName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
+                            contentDescription = stringResource(R.string.cd_app_logo),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Surface(
-                    color = RoyalNavy.copy(alpha = 0.9f),
+                    color = theme.navyColor.copy(alpha = 0.92f),
                     shape = RoundedCornerShape(999.dp),
-                    border = BorderStroke(1.dp, GoldPrimary.copy(alpha = 0.75f))
+                    border = BorderStroke(1.dp, theme.secondaryColor.copy(alpha = 0.78f))
                 ) {
                     Text(
                         text = stringResource(R.string.loading_badge_hi),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = GoldPrimary,
+                        color = theme.secondaryColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
                         textAlign = TextAlign.Center
                     )
@@ -212,16 +236,15 @@ fun LaxmiSplashScreen(
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
-                                        RoyalBlueBright.copy(alpha = 0.16f),
+                                        theme.accentColor.copy(alpha = 0.14f),
                                         Color.Transparent,
-                                        RoyalDeep.copy(alpha = 0.5f)
+                                        theme.deepColor.copy(alpha = 0.55f)
                                     )
                                 )
                             )
                     )
                 }
 
-                // Golden Swoosh Arc + Glossy Royal Blue Oval Card
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
@@ -240,9 +263,9 @@ fun LaxmiSplashScreen(
                         path = swooshPath,
                         brush = Brush.linearGradient(
                             colors = listOf(
-                                GoldPrimary,
+                                theme.secondaryColor,
                                 Color(0xFFFFE566),
-                                GoldPrimary.copy(alpha = 0.85f)
+                                theme.secondaryColor.copy(alpha = 0.85f)
                             )
                         ),
                         style = Stroke(width = 22f, cap = StrokeCap.Round)
@@ -254,9 +277,9 @@ fun LaxmiSplashScreen(
                     drawOval(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                RoyalBlueBright,
-                                RoyalBlueMid,
-                                RoyalNavy
+                                theme.midColor,
+                                theme.navyColor,
+                                theme.deepColor
                             ),
                             startY = ovalTopLeft.y,
                             endY = ovalTopLeft.y + ovalSize.height
@@ -268,9 +291,9 @@ fun LaxmiSplashScreen(
                     drawOval(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                ElectricGlow.copy(alpha = 0.95f),
-                                RoyalBlueBright.copy(alpha = 0.5f),
-                                ElectricGlow.copy(alpha = 0.75f)
+                                theme.accentColor.copy(alpha = 0.92f),
+                                theme.secondaryColor.copy(alpha = 0.55f),
+                                theme.accentColor.copy(alpha = 0.75f)
                             ),
                             startY = ovalTopLeft.y,
                             endY = ovalTopLeft.y + ovalSize.height
@@ -281,31 +304,38 @@ fun LaxmiSplashScreen(
                     )
                 }
 
-                // Hindi + English Hero Typography Inside the Oval
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 22.dp, start = 20.dp, end = 20.dp),
+                        .padding(bottom = 20.dp, start = 20.dp, end = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = stringResource(R.string.loading_title),
-                        fontSize = 29.sp,
-                        lineHeight = 33.sp,
+                        text = branding.shopName,
+                        fontSize = splashTitleSp,
+                        lineHeight = (splashTitleSp.value + 4f).sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = PureWhite,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
 
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
                     Text(
-                        text = stringResource(R.string.loading_title_hi),
-                        fontSize = 20.sp,
+                        text = if (branding.isCustomShop) {
+                            "${branding.ownerName} • ${branding.displayPhone}"
+                        } else {
+                            stringResource(R.string.loading_title_hi)
+                        },
+                        fontSize = if (branding.isCustomShop) 14.sp else 19.sp,
                         fontWeight = FontWeight.Bold,
-                        color = GoldPrimary,
-                        textAlign = TextAlign.Center
+                        color = theme.secondaryColor,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -315,18 +345,22 @@ fun LaxmiSplashScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = PureWhite,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(3.dp))
 
                     Text(
                         text = stringResource(R.string.loading_tagline),
-                        fontSize = 15.sp,
+                        fontSize = 14.sp,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Medium,
-                        color = PureWhite.copy(alpha = 0.92f),
-                        textAlign = TextAlign.Center
+                        color = PureWhite.copy(alpha = 0.9f),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
 
                     Spacer(modifier = Modifier.height(6.dp))
@@ -338,20 +372,21 @@ fun LaxmiSplashScreen(
                         Icon(
                             imageVector = Icons.Default.LocationOn,
                             contentDescription = null,
-                            tint = GoldPrimary,
+                            tint = theme.secondaryColor,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = stringResource(R.string.shop_location),
+                            text = if (branding.isCustomShop) branding.address else stringResource(R.string.shop_location),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = GoldPrimary.copy(alpha = 0.95f)
+                            color = theme.secondaryColor.copy(alpha = 0.95f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
             }
 
-            // Bottom Action / Loading Area
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
@@ -367,8 +402,8 @@ fun LaxmiSplashScreen(
                             .testTag("splash_continue_otp_button"),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = GoldPrimary,
-                            contentColor = RoyalDeep
+                            containerColor = theme.secondaryColor,
+                            contentColor = theme.deepColor
                         )
                     ) {
                         Text(
@@ -380,8 +415,8 @@ fun LaxmiSplashScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 } else {
                     CircularProgressIndicator(
-                        color = GoldPrimary,
-                        trackColor = RoyalBlueMid,
+                        color = theme.secondaryColor,
+                        trackColor = theme.midColor,
                         strokeWidth = 3.dp,
                         modifier = Modifier.size(28.dp)
                     )

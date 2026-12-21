@@ -127,24 +127,40 @@ window.lmsRenderDigitalCardImageDataUrl = function(record, avatarSrc, qrText) {
   ctx.strokeStyle = '#FFF3B0';
   ctx.stroke();
 
+  var brand = (typeof window.lmsGetActiveBrand === 'function')
+    ? window.lmsGetActiveBrand()
+    : {
+        shopName: 'Laxmi Mobile Shop',
+        ownerName: 'Rakesh Yadav',
+        phone: '7607278574',
+        waDigits: '917607278574',
+        address: 'Lodheshwar Dham Mahadeva, Barabanki',
+        bgDeep: '#05130D',
+        accent: '#C4F542',
+        secondary: '#F5C542',
+        logoDataUrl: '',
+        isCustom: false
+      };
+  var upperShop = String(brand.shopName || 'Laxmi Mobile Shop').toUpperCase();
+
   // Subtle Diagonal Watermark
   ctx.save();
   ctx.translate(w / 2, h / 2 + 12);
   ctx.rotate(-0.22);
   ctx.fillStyle = 'rgba(7, 20, 14, 0.07)';
-  ctx.font = 'bold 54px Arial, sans-serif';
+  ctx.font = upperShop.length > 24 ? 'bold 40px Arial, sans-serif' : 'bold 54px Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('LAXMI MOBILE SHOP', 0, 0);
+  ctx.fillText(upperShop, 0, 0, w - 120);
   ctx.restore();
 
-  // Top Header Row
+  // Top Header Row (auto-fits long shop names so it never touches the chip)
   ctx.fillStyle = '#07140E';
-  ctx.font = 'bold 26px Arial, sans-serif';
+  ctx.font = upperShop.length > 26 ? 'bold 20px Arial, sans-serif' : (upperShop.length > 18 ? 'bold 23px Arial, sans-serif' : 'bold 26px Arial, sans-serif');
   ctx.textAlign = 'left';
-  ctx.fillText('LAXMI MOBILE SHOP', 62, 82);
-  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.fillText(upperShop, 62, 82, w - 230);
+  ctx.font = 'bold 14px Arial, sans-serif';
   ctx.fillStyle = 'rgba(7, 20, 14, 0.78)';
-  ctx.fillText('LAXMI PRIVILEGE GOLDEN DIGITAL CARD', 62, 108);
+  ctx.fillText('OFFICIAL PRIVILEGE GOLDEN DIGITAL CARD', 62, 108, w - 230);
 
   // Golden EMV Chip
   drawRoundedRect(w - 146, 56, 84, 58, 12);
@@ -261,7 +277,7 @@ window.lmsRenderDigitalCardImageDataUrl = function(record, avatarSrc, qrText) {
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(7, 20, 14, 0.85)';
   ctx.font = 'bold 15px Arial, sans-serif';
-  ctx.fillText('📍 लोधेश्वर धाम महादेवा, बाराबंकी • डिजिटल गारंटी व स्क्रैच कार्ड', 62, h - 52);
+  ctx.fillText('📍 ' + brand.address + ' • डिजिटल गारंटी व स्क्रैच कार्ड', 62, h - 52, w - 124);
 
   try {
     return canvas.toDataURL('image/png');
@@ -345,8 +361,28 @@ window.lmsToggleQrSlipDetails = function() {
   slip.style.display = showing ? 'none' : 'block';
 };
 
+window.lmsGetActiveBrand = function() {
+  var src = window.LMS_ACTIVE_BRANDING || {};
+  return {
+    shopName: src.shopName || window.LMS_ACTIVE_SHOP_NAME || 'Laxmi Mobile Shop',
+    ownerName: src.ownerName || 'Rakesh Yadav',
+    phone: String(src.phone || '7607278574').replace(/\D/g, '').slice(-10) || '7607278574',
+    waDigits: String(src.waDigits || window.LMS_ACTIVE_PHONE || '917607278574').replace(/\D/g, '') || '917607278574',
+    address: src.address || 'Lodheshwar Dham Mahadeva, Barabanki',
+    bgDeep: src.bgDeep || '#05130D',
+    bgCard: src.bgCard || 'rgba(10, 31, 21, 0.84)',
+    bgStrong: src.bgStrong || 'rgba(6, 22, 15, 0.94)',
+    accent: src.accent || '#C4F542',
+    secondary: src.secondary || '#F5C542',
+    soft: src.soft || '#6EE7B7',
+    logoDataUrl: src.logoDataUrl || '',
+    isCustom: !!src.isCustom
+  };
+};
+
 window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
-  var SHOP_PHONE_CONST = '7607278574';
+  var brand = window.lmsGetActiveBrand();
+  var SHOP_PHONE_CONST = brand.phone;
   var b = bookingObj;
   if (typeof b === 'string') {
     var list = [];
@@ -414,14 +450,14 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
     amount: rawPrice,
     bookingDate: bookingDate,
     pickupDate: pickupDate,
-    shopName: 'Laxmi Mobile Shop (Lodheshwar Dham Mahadeva, Barabanki)',
+    shopName: brand.shopName + ' (' + brand.address + ')',
     savedAt: new Date().toLocaleString('en-IN')
   };
   window.lmsRegisterDigitalCard(record);
 
   var qrPayload =
-    'LAXMI MOBILE SHOP - DIGITAL RECEIPT\n' +
-    'Shop: Lodheshwar Dham Mahadeva, Barabanki (+91 7607278574)\n' +
+    String(brand.shopName).toUpperCase() + ' - DIGITAL RECEIPT\n' +
+    'Shop: ' + brand.address + ' (+91 ' + brand.phone + ')\n' +
     'Customer Name: ' + cname + (cmob ? (' (+91 ' + cmob + ')') : '') + '\n' +
     'Customer ID: ' + custId + ' (Ticket #' + bid + ')\n' +
     'Booking Date: ' + bookingDate + '\n' +
@@ -429,7 +465,7 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
     'Amount Paid: ' + cprice + '\n' +
     'Device: ' + cdev + '\n' +
     'Problem / Service: ' + citem + '\n' +
-    'Technician: Rakesh Yadav';
+    'Technician: ' + brand.ownerName;
 
   var reward = window.lmsComputeOfferReward(bid);
   var scratchedKey = 'lms_scratched_' + bid;
@@ -441,9 +477,10 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   // Card Face (ONLY Customer ID, Date, Scanner, and Customer Avatar Photo — clean Golden Bank Card!)
   var avatarEl = document.getElementById('dcAvatarImg');
   if (avatarEl) {
-    var safeFallbackLogo = (window.LaxmiNative && typeof window.LaxmiNative.getAssetDataUri === 'function')
-      ? (window.LaxmiNative.getAssetDataUri('img/laxmi_logo.jpg') || 'img/laxmi_logo.jpg?v=6')
-      : 'img/laxmi_logo.jpg?v=6';
+    var safeFallbackLogo = brand.logoDataUrl ||
+      ((window.LaxmiNative && typeof window.LaxmiNative.getAssetDataUri === 'function')
+        ? (window.LaxmiNative.getAssetDataUri('img/laxmi_logo.jpg') || 'img/laxmi_logo.jpg?v=6')
+        : 'img/laxmi_logo.jpg?v=6');
     avatarEl.src = custAvatar || safeFallbackLogo;
     avatarEl.onerror = function() { if (window.lmsFixImg) window.lmsFixImg(avatarEl); };
   }
@@ -471,7 +508,7 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   mapSet('dcRewardDesc', reward.desc + (reward.won ? (' • Code: ' + reward.code) : ''));
 
   var buildWaMsg = function() {
-    return '🏆 *LAXMI MOBILE SHOP — OFFICIAL GOLDEN DIGITAL CARD*\n' +
+    return '🏆 *' + String(brand.shopName).toUpperCase() + ' — OFFICIAL GOLDEN DIGITAL CARD*\n' +
       '🆔 Customer ID: *' + custId + '* (Ticket #' + bid + ')\n' +
       '👤 Customer Name: ' + cname + (cmob ? (' (+91 ' + cmob + ')') : '') + '\n' +
       '📅 Booking Date: ' + bookingDate + '\n' +
@@ -480,7 +517,7 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
       '🔧 Problem / Work: ' + citem + '\n' +
       '💰 Total Paisa Laga: *' + cprice + '*\n' +
       (reward.won ? ('🎁 Scratch Reward: ' + reward.title + ' (Code: ' + reward.code + ')\n') : '🎁 Scratch Card: Apne card par scratch check karein!\n') +
-      '📍 Laxmi Mobile Shop, Lodheshwar Dham Mahadeva, Barabanki • Tech: Rakesh Yadav (+91 7607278574)';
+      '📍 ' + brand.shopName + ', ' + brand.address + ' • Tech: ' + brand.ownerName + ' (+91 ' + brand.phone + ')';
   };
 
   function sendOnlyDigitalCardPhotoToCustomer() {
@@ -491,8 +528,9 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
       return;
     }
     var cardPngDataUrl = window.lmsRenderDigitalCardImageDataUrl(record, custAvatar, qrPayload);
+    var safeSlug = String(brand.shopName || 'Shop').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Shop';
     if (cardPngDataUrl && window.LaxmiNative && typeof window.LaxmiNative.shareDigitalCardImageToWhatsApp === 'function') {
-      window.LaxmiNative.shareDigitalCardImageToWhatsApp(cardPngDataUrl, cmob, 'Laxmi_Digital_Card_' + custId + '.png');
+      window.LaxmiNative.shareDigitalCardImageToWhatsApp(cardPngDataUrl, cmob, safeSlug + '_Digital_Card_' + custId + '.png');
       if (typeof window.showToast === 'function') {
         window.showToast('🪪 +91 ' + cmob + ' पर सिर्फ़ Digital Card फ़ोटो भेजा जा रहा है!');
       }
@@ -701,12 +739,13 @@ window.copyShopAppUrl = function() {
 };
 
 window.shareShopAppUrlWhatsApp = function() {
+  var brand = window.lmsGetActiveBrand();
   var url = window.lmsGetActiveShopAppUrl();
-  var msg = '📱 *Laxmi Mobile Shop App* खोलने के लिए इस लिंक पर दबाएं:\n' + url + '\n\n' +
+  var msg = '📱 *' + brand.shopName + ' App* खोलने के लिए इस लिंक पर दबाएं:\n' + url + '\n\n' +
     '✅ 0% ब्याज पर Finance (No-Cost EMI)\n' +
     '✅ 90 मिनट में Express Mobile Repair\n' +
     '✅ छात्रों को 20% खास छूट\n' +
-    '📍 लोधेश्वर धाम महादेवा, बाराबंकी • 7607278574';
+    '📍 ' + brand.address + ' • ' + brand.phone;
   var waUrl = 'https://wa.me/?text=' + encodeURIComponent(msg);
   if (window.LaxmiNative && typeof window.LaxmiNative.openExternalUrl === 'function') {
     window.LaxmiNative.openExternalUrl(waUrl);
@@ -716,6 +755,7 @@ window.shareShopAppUrlWhatsApp = function() {
 };
 
 window.shareShopAppQrPoster = function() {
+  var brand = window.lmsGetActiveBrand();
   var url = window.lmsGetActiveShopAppUrl();
   var qrDataUrl = '';
   if (window.LaxmiNative && typeof window.LaxmiNative.generateQrDataUrl === 'function') {
@@ -726,29 +766,30 @@ window.shareShopAppQrPoster = function() {
   canvas.height = 1040;
   var ctx = canvas.getContext('2d');
 
-  // Rich emerald-gold printable shop poster
+  // Theme-matched printable shop poster
   var bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  bg.addColorStop(0, '#0B2B1C');
-  bg.addColorStop(1, '#05100B');
+  bg.addColorStop(0, brand.bgDeep || '#0B2B1C');
+  bg.addColorStop(1, '#05080B');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.strokeStyle = '#F5C542';
+  ctx.strokeStyle = brand.secondary || '#F5C542';
   ctx.lineWidth = 10;
   ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#C4F542';
+  ctx.fillStyle = brand.accent || '#C4F542';
   ctx.font = 'bold 24px Arial, sans-serif';
-  ctx.fillText('SCAN TO OPEN APP • स्कैन करें और ऐप खोलें', canvas.width / 2, 92);
+  ctx.fillText('SCAN TO OPEN APP • स्कैन करें और ऐप खोलें', canvas.width / 2, 92, canvas.width - 96);
 
+  var posterTitle = String(brand.shopName || 'Laxmi Mobile Shop').toUpperCase();
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 50px Arial, sans-serif';
-  ctx.fillText('LAXMI MOBILE SHOP', canvas.width / 2, 160);
+  ctx.font = posterTitle.length > 28 ? 'bold 34px Arial, sans-serif' : (posterTitle.length > 18 ? 'bold 42px Arial, sans-serif' : 'bold 50px Arial, sans-serif');
+  ctx.fillText(posterTitle, canvas.width / 2, 160, canvas.width - 96);
 
-  ctx.fillStyle = '#F5C542';
-  ctx.font = 'bold 24px Arial, sans-serif';
-  ctx.fillText('लोधेश्वर धाम महादेवा, बाराबंकी • 7607278574', canvas.width / 2, 206);
+  ctx.fillStyle = brand.secondary || '#F5C542';
+  ctx.font = 'bold 23px Arial, sans-serif';
+  ctx.fillText(brand.address + ' • ' + brand.phone, canvas.width / 2, 206, canvas.width - 96);
 
   // White QR container
   var qBox = 470;
@@ -756,12 +797,12 @@ window.shareShopAppQrPoster = function() {
   var qY = 248;
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(qX, qY, qBox, qBox);
-  ctx.strokeStyle = '#C4F542';
+  ctx.strokeStyle = brand.accent || '#C4F542';
   ctx.lineWidth = 6;
   ctx.strokeRect(qX, qY, qBox, qBox);
 
   function finishShare(dataUrl) {
-    var caption = '📲 Laxmi Mobile Shop App — QR स्कैन करें या लिंक खोलें:\n' + url;
+    var caption = '📲 ' + brand.shopName + ' App — QR स्कैन करें या लिंक खोलें:\n' + url;
     if (window.LaxmiNative && typeof window.LaxmiNative.shareAppQrImage === 'function') {
       window.LaxmiNative.shareAppQrImage(dataUrl, caption);
     } else if (typeof showToast === 'function') {
@@ -770,21 +811,21 @@ window.shareShopAppQrPoster = function() {
   }
 
   function drawFooterAndExport() {
-    ctx.fillStyle = '#F5C542';
+    ctx.fillStyle = brand.secondary || '#F5C542';
     ctx.font = 'bold 26px Arial, sans-serif';
-    ctx.fillText('💳 0% ब्याज पर Finance सुविधा (No-Cost EMI)', canvas.width / 2, 782);
-    ctx.fillStyle = '#C4F542';
+    ctx.fillText('💳 0% ब्याज पर Finance सुविधा (No-Cost EMI)', canvas.width / 2, 782, canvas.width - 96);
+    ctx.fillStyle = brand.accent || '#C4F542';
     ctx.font = 'bold 24px Arial, sans-serif';
-    ctx.fillText('⚡ 90 मिनट Express Repair • 🎓 20% छात्र छूट', canvas.width / 2, 830);
+    ctx.fillText('⚡ 90 मिनट Express Repair • 🎓 20% छात्र छूट', canvas.width / 2, 830, canvas.width - 96);
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 22px Arial, sans-serif';
-    ctx.fillText('🏃 तैयार होते ही जल्द से जल्द Pickup करें!', canvas.width / 2, 878);
+    ctx.fillText('🏃 तैयार होते ही जल्द से जल्द Pickup करें!', canvas.width / 2, 878, canvas.width - 96);
     ctx.fillStyle = '#CBD5E1';
     ctx.font = '18px Arial, sans-serif';
-    ctx.fillText(url.length > 56 ? url.slice(0, 56) + '...' : url, canvas.width / 2, 938);
+    ctx.fillText(url.length > 56 ? url.slice(0, 56) + '...' : url, canvas.width / 2, 938, canvas.width - 96);
     ctx.fillStyle = '#94A3B8';
     ctx.font = 'bold 18px Arial, sans-serif';
-    ctx.fillText('राकेश यादव जी • भरोसेमंद डिजिटल मोबाइल स्टोर', canvas.width / 2, 982);
+    ctx.fillText(brand.ownerName + ' जी • भरोसेमंद डिजिटल मोबाइल स्टोर', canvas.width / 2, 982, canvas.width - 96);
     finishShare(canvas.toDataURL('image/png'));
   }
 

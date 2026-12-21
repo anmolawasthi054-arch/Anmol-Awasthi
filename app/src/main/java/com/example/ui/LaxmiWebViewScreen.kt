@@ -636,7 +636,8 @@ fun LaxmiWebViewScreen(
                                         })();
                                     """.trimIndent()
                                     view?.evaluateJavascript(script, null)
-                                    val brandJs = com.example.ShopBrandingManager.buildWebViewInjectorJs(context, branding)
+                                    val freshBrand = com.example.ShopBrandingManager.getConfig(context)
+                                    val brandJs = com.example.ShopBrandingManager.buildWebViewInjectorJs(context, freshBrand)
                                     view?.evaluateJavascript(brandJs, null)
                                     view?.postDelayed({ view.evaluateJavascript(brandJs, null) }, 700L)
                                 }

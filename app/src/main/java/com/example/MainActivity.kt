@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
@@ -184,6 +185,11 @@ class MainActivity : ComponentActivity() {
                                     color = TextMuted,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 8.dp),
                                 )
                                 TrialStatusPill(
                                     state = trialState,
@@ -198,6 +204,7 @@ class MainActivity : ComponentActivity() {
                                 when (screen) {
                                     AppRoute.SPLASH -> {
                                         LaxmiSplashScreen(
+                                            branding = branding,
                                             onContinueClick = {
                                                 val otpEnabled = prefs.getBoolean("otp_enabled", true)
                                                 route = if (savedMobile.length == 10 || !otpEnabled) {
@@ -211,6 +218,7 @@ class MainActivity : ComponentActivity() {
 
                                     AppRoute.OTP_LOGIN -> {
                                         LaxmiOtpLoginScreen(
+                                            branding = branding,
                                             onVerifiedLogin = { mobile, name, isStudent ->
                                                 prefs.edit {
                                                     putString("user_mobile", mobile)

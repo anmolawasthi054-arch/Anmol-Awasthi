@@ -51,6 +51,7 @@ data class ShopBrandingConfig(
         get() = shopName.trim() != "Laxmi Mobile Shop" ||
             ownerName.trim() != "Rakesh Yadav" ||
             phoneDigits.filter { it.isDigit() }.takeLast(10) != "7607278574" ||
+            address.trim() != "Lodheshwar Dham Mahadeva, Barabanki" ||
             themeId != "emerald" ||
             hasCustomLogo
 
@@ -296,6 +297,13 @@ object ShopBrandingManager {
     fun buildWebViewInjectorJs(context: Context, config: ShopBrandingConfig): String {
         val t = config.theme
         val logoDataUrl = if (config.hasCustomLogo) getLogoDataUrl(context) else ""
+        val nameLen = config.shopName.trim().length
+        val titleFontSizePx = when {
+            nameLen <= 18 -> "17px"
+            nameLen <= 28 -> "14.5px"
+            nameLen <= 40 -> "12.8px"
+            else -> "11.5px"
+        }
         val json = JSONObject().apply {
             put("shopName", config.shopName)
             put("ownerName", config.ownerName)
@@ -311,6 +319,7 @@ object ShopBrandingManager {
             put("soft", t.softHex)
             put("logoDataUrl", logoDataUrl)
             put("isCustom", config.isCustomShop)
+            put("titleFontSize", titleFontSizePx)
         }.toString()
         val quoted = JSONObject.quote(json)
 
@@ -318,6 +327,10 @@ object ShopBrandingManager {
         (function(){
           try {
             var b = JSON.parse($quoted);
+            window.LMS_ACTIVE_BRANDING = b;
+            window.LMS_ACTIVE_PHONE = b.waDigits;
+            window.LMS_ACTIVE_SHOP_NAME = b.shopName;
+
             var root = document.documentElement;
             root.style.setProperty('--bg-base', b.bgDeep);
             root.style.setProperty('--bg-card', b.bgCard);
@@ -328,11 +341,14 @@ object ShopBrandingManager {
             root.style.setProperty('--border-soft', b.accent + '44');
             root.style.setProperty('--border-gold', b.secondary + '77');
             root.style.setProperty('--hero-bg', 'radial-gradient(circle at 86% 22%, ' + b.accent + '28 0%, ' + b.bgStrong + ' 52%, ' + b.bgDeep + ' 100%)');
-            document.body.style.background = b.bgDeep;
+            if (document.body) {
+              document.body.style.background = b.bgDeep;
+            }
             var rbg = document.querySelector('.repair-bg');
             if (rbg) {
               rbg.style.background = 'radial-gradient(circle at 82% 12%, ' + b.accent + '28 0%, ' + b.bgDeep + ' 56%, #020406 100%)';
             }
+
             var brandCss = document.getElementById('lms-branded-theme-css');
             if (!brandCss) {
               brandCss = document.createElement('style');
@@ -344,12 +360,14 @@ object ShopBrandingManager {
               '.repair-bg { background: radial-gradient(circle at 82% 12%, ' + b.accent + '30 0%, ' + b.bgDeep + ' 55%, #020306 100%) !important; } ' +
               '.repair-scrim { background: linear-gradient(180deg, ' + b.bgDeep + '66 0%, ' + b.bgDeep + '44 48%, ' + b.bgDeep + 'AA 100%) !important; } ' +
               '.bg-grid { background-image: linear-gradient(' + b.accent + '22 1px, transparent 1px), linear-gradient(90deg, ' + b.secondary + '20 1px, transparent 1px) !important; } ' +
-              '.brand-header { background: linear-gradient(145deg, ' + b.bgStrong + ' 0%, ' + b.bgCard + ' 100%) !important; border: 1.5px solid ' + b.accent + '55 !important; box-shadow: 0 12px 28px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.12) !important; } ' +
-              '.brand-logo-img { border-color: ' + b.accent + ' !important; background: ' + b.bgDeep + ' !important; box-shadow: 0 0 18px ' + b.accent + '66 !important; } ' +
-              '.brand-title { text-shadow: 0 2px 14px ' + b.accent + '44 !important; } ' +
-              '.brand-addr { color: ' + b.secondary + ' !important; } ' +
-              '.brand-sub { color: ' + b.accent + ' !important; } ' +
-              '.brand-bottom-row { border-top: 1px solid ' + b.accent + '28 !important; } ' +
+              '.brand-header { gap: 5px !important; padding: 8px 10px !important; margin-bottom: 6px !important; border-radius: 15px !important; background: linear-gradient(145deg, ' + b.bgStrong + ' 0%, ' + b.bgCard + ' 100%) !important; border: 1.5px solid ' + b.accent + '55 !important; box-shadow: 0 12px 28px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.12) !important; } ' +
+              '.brand-top-row { gap: 8px !important; align-items: center !important; } ' +
+              '.brand-logo-img { width: 42px !important; height: 42px !important; border-color: ' + b.accent + ' !important; background: ' + b.bgDeep + ' !important; box-shadow: 0 0 14px ' + b.accent + '55 !important; } ' +
+              '.brand-title-wrap { flex: 1 1 auto !important; min-width: 0 !important; } ' +
+              '.brand-title { font-size: ' + b.titleFontSize + ' !important; line-height: 1.15 !important; letter-spacing: 0.25px !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; text-overflow: ellipsis !important; word-break: break-word !important; text-shadow: 0 2px 14px ' + b.accent + '44 !important; } ' +
+              '.brand-addr { font-size: 10px !important; color: ' + b.secondary + ' !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; margin-top: 1px !important; } ' +
+              '.brand-sub { font-size: 10px !important; color: ' + b.accent + ' !important; } ' +
+              '.brand-bottom-row { padding-top: 4px !important; border-top: 1px solid ' + b.accent + '28 !important; } ' +
               '.top-pill-bar { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.secondary + '55 !important; box-shadow: 0 8px 22px rgba(0,0,0,0.45) !important; } ' +
               '.top-pill-btn { color: #E2E8F0 !important; } ' +
               '.top-pill-btn.active { background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.secondary + ' 100%) !important; color: ' + b.bgDeep + ' !important; box-shadow: 0 4px 12px ' + b.accent + '44 !important; } ' +
@@ -386,45 +404,160 @@ object ShopBrandingManager {
               '  backdrop-filter: blur(16px) !important; ' +
               '} ' +
               '#bottomNav button.active { color: ' + b.accent + ' !important; }';
+
             if (b.shopName) {
               document.title = b.shopName;
             }
-            if (b.logoDataUrl) {
-              var imgs = document.querySelectorAll('img[src*="laxmi_logo"]');
-              for (var i = 0; i < imgs.length; i++) {
-                imgs[i].src = b.logoDataUrl;
-              }
+
+            function replaceBrandText(src) {
+              if (!src) return src;
+              return String(src)
+                .replace(/लक्ष्मी मोबाइल शॉप\s*[•·\-]\s*महादेवा,\s*बाराबंकी/g, b.shopName + ' • ' + b.address)
+                .replace(/लक्ष्मी मोबाइल शॉप\s*\(महादेवा\)/g, b.shopName)
+                .replace(/Laxmi Mobile Shop\s*\(Lodheshwar Dham Mahadeva,\s*Barabanki\)/gi, b.shopName + ' (' + b.address + ')')
+                .replace(/लक्ष्मी मोबाइल शॉप/g, b.shopName)
+                .replace(/Laxmi Mobile Shop/gi, b.shopName)
+                .replace(/लक्ष्मी डिजिटल/g, b.shopName)
+                .replace(/लक्ष्मी AI मददगार/g, b.shopName + ' AI')
+                .replace(/लक्ष्मी AI मदद/g, b.shopName + ' AI')
+                .replace(/लक्ष्मी AI/g, b.shopName + ' AI')
+                .replace(/Laxmi AI/gi, b.shopName + ' AI')
+                .replace(/लक्ष्मी छात्र क्लब/g, b.shopName + ' छात्र क्लब')
+                .replace(/राकेश यादव जी/g, b.ownerName + ' जी')
+                .replace(/राकेश यादव/g, b.ownerName)
+                .replace(/Rakesh Yadav/gi, b.ownerName)
+                .replace(/लोधेश्वर धाम महादेवा,\s*बाराबंकी/g, b.address)
+                .replace(/लोधेश्वर धाम महादेवा/g, b.address)
+                .replace(/Lodheshwar Dham Mahadeva,\s*Barabanki/gi, b.address)
+                .replace(/Mahadeva,\s*Barabanki/gi, b.address)
+                .replace(/महादेवा,\s*बाराबंकी/g, b.address)
+                .replace(/\+91[\s\-]*7607278574/g, '+91 ' + b.phone)
+                .replace(/917607278574/g, b.waDigits)
+                .replace(/7607278574/g, b.phone);
             }
-            if (b.isCustom) {
-              var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-              var node;
-              while ((node = walker.nextNode())) {
-                var p = node.parentNode;
-                if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'INPUT' || p.tagName === 'TEXTAREA') continue;
-                var txt = node.nodeValue;
-                if (!txt || txt.trim().length === 0) continue;
-                var updated = txt
-                  .replace(/लक्ष्मी मोबाइल शॉप/g, b.shopName)
-                  .replace(/Laxmi Mobile Shop/g, b.shopName)
-                  .replace(/लक्ष्मी AI मददगार/g, b.shopName + ' AI')
-                  .replace(/लक्ष्मी AI मदद/g, b.shopName + ' AI')
-                  .replace(/लक्ष्मी AI/g, b.shopName + ' AI')
-                  .replace(/लक्ष्मी छात्र क्लब/g, b.shopName + ' छात्र क्लब')
-                  .replace(/राकेश यादव जी/g, b.ownerName + ' जी')
-                  .replace(/राकेश यादव/g, b.ownerName)
-                  .replace(/Rakesh Yadav/g, b.ownerName)
-                  .replace(/लोधेश्वर धाम महादेवा,\s*बाराबंकी/g, b.address)
-                  .replace(/7607278574/g, b.phone);
-                if (updated !== txt) node.nodeValue = updated;
+
+            window.__lmsBrandApplying = false;
+            window.lmsApplyBrandingToDom = function() {
+              if (!document.body || window.__lmsBrandApplying) return;
+              window.__lmsBrandApplying = true;
+              try {
+                // 1) Swap logos (brand header, modal badges, default avatars) — never overwrite customer selfies
+                var allImgs = document.querySelectorAll('img');
+                for (var i = 0; i < allImgs.length; i++) {
+                  var img = allImgs[i];
+                  var rawAttrSrc = img.getAttribute('src') || '';
+                  var isBrandLogoClass = img.classList && (img.classList.contains('brand-logo-img') || img.classList.contains('dc-brand-logo'));
+                  var isDefaultLogoSrc = rawAttrSrc.indexOf('laxmi_logo') !== -1;
+                  var wasApplied = img.dataset && img.dataset.lmsLogoApplied === '1';
+
+                  if (b.logoDataUrl) {
+                    if (isBrandLogoClass || isDefaultLogoSrc || (wasApplied && rawAttrSrc.indexOf('data:image') === 0)) {
+                      if (!img.dataset.lmsOrigSrc && rawAttrSrc.indexOf('data:image') !== 0) {
+                        img.dataset.lmsOrigSrc = rawAttrSrc;
+                      }
+                      if (img.src !== b.logoDataUrl) {
+                        img.src = b.logoDataUrl;
+                      }
+                      img.dataset.lmsLogoApplied = '1';
+                    }
+                  } else if (wasApplied) {
+                    var orig = img.dataset.lmsOrigSrc || 'img/laxmi_logo.jpg?v=6';
+                    if (img.getAttribute('src') !== orig) {
+                      img.src = orig;
+                    }
+                    delete img.dataset.lmsLogoApplied;
+                  }
+                }
+
+                // 2) Replace or restore text nodes cleanly so switching Shop A -> Shop B -> Reset works
+                var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+                var node;
+                while ((node = walker.nextNode())) {
+                  var p = node.parentNode;
+                  if (!p) continue;
+                  var tag = p.tagName;
+                  if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+                  var cur = node.nodeValue;
+                  if (!cur || cur.trim().length === 0) continue;
+                  if (typeof node.__lmsOrigText === 'undefined') {
+                    node.__lmsOrigText = cur;
+                  }
+                  var target = b.isCustom ? replaceBrandText(node.__lmsOrigText) : node.__lmsOrigText;
+                  if (cur !== target) {
+                    node.nodeValue = target;
+                  }
+                }
+
+                // 3) Replace attributes: alt, title, placeholder
+                var attrEls = document.querySelectorAll('[alt], [title], [placeholder]');
+                var attrs = ['alt', 'title', 'placeholder'];
+                for (var j = 0; j < attrEls.length; j++) {
+                  var el = attrEls[j];
+                  if (!el.__lmsOrigAttrs) el.__lmsOrigAttrs = {};
+                  for (var k = 0; k < attrs.length; k++) {
+                    var an = attrs[k];
+                    if (!el.hasAttribute(an)) continue;
+                    var av = el.getAttribute(an) || '';
+                    if (typeof el.__lmsOrigAttrs[an] === 'undefined') {
+                      el.__lmsOrigAttrs[an] = av;
+                    }
+                    var nextAv = b.isCustom ? replaceBrandText(el.__lmsOrigAttrs[an]) : el.__lmsOrigAttrs[an];
+                    if (av !== nextAv) {
+                      el.setAttribute(an, nextAv);
+                    }
+                  }
+                }
+
+                // 4) Update tel: and wa.me/ links
+                var links = document.querySelectorAll('a[href]');
+                for (var m = 0; m < links.length; m++) {
+                  var a = links[m];
+                  var href = a.getAttribute('href') || '';
+                  if (typeof a.__lmsOrigHref === 'undefined') {
+                    if (href.indexOf('tel:') === 0 || href.indexOf('wa.me') !== -1) {
+                      a.__lmsOrigHref = href;
+                    }
+                  }
+                  if (typeof a.__lmsOrigHref !== 'undefined') {
+                    var nextHref = b.isCustom ? replaceBrandText(a.__lmsOrigHref) : a.__lmsOrigHref;
+                    if (href !== nextHref) {
+                      a.setAttribute('href', nextHref);
+                    }
+                  }
+                }
+              } finally {
+                window.__lmsBrandApplying = false;
               }
+            };
+
+            window.lmsApplyBrandingToDom();
+
+            if (window.__lmsBrandObserver) {
+              try { window.__lmsBrandObserver.disconnect(); } catch (ignore) {}
+              window.__lmsBrandObserver = null;
             }
-            window.LMS_ACTIVE_PHONE = b.waDigits;
-            window.LMS_ACTIVE_SHOP_NAME = b.shopName;
+            if (window.MutationObserver && document.body) {
+              var timer = null;
+              window.__lmsBrandObserver = new MutationObserver(function() {
+                if (window.__lmsBrandApplying) return;
+                if (timer) clearTimeout(timer);
+                timer = setTimeout(function() {
+                  if (window.lmsApplyBrandingToDom) window.lmsApplyBrandingToDom();
+                }, 60);
+              });
+              window.__lmsBrandObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+                characterData: true
+              });
+            }
+
             window.callShop = function() {
               window.location.href = 'tel:+91' + b.phone;
             };
             window.openWhatsAppChat = function(msg) {
-              var text = String(msg || ('Namaste ' + b.shopName + '! Mujhe jankari chahiye.')).replace(/Laxmi Mobile Shop/g, b.shopName);
+              var rawMsg = String(msg || ('Namaste ' + b.shopName + '! Mujhe jankari chahiye.'));
+              var text = b.isCustom ? replaceBrandText(rawMsg) : rawMsg;
               if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
                 window.LaxmiNative.openWhatsAppTo(b.waDigits, text);
               } else {
