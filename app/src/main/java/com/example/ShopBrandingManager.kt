@@ -294,6 +294,34 @@ object ShopBrandingManager {
         return "Namaste! Main ${c.shopName} ka Live AI Assistant hoon. Neeche yellow Mic button dabakar Hindi ya Hinglish mein bolein, ya kharab phone ki photo bhejein. Main aapko problem, repair estimate aur ${c.shopName} ke offers ki poori jankari doonga."
     }
 
+    fun applyBrandingToText(context: Context, rawText: String): String {
+        val c = getConfig(context)
+        if (!c.isCustomShop || rawText.isBlank()) return rawText
+        return rawText
+            .replace(Regex("लक्ष्मी मोबाइल शॉप\\s*[•·\\-]\\s*महादेवा,\\s*बाराबंकी"), "${c.shopName} • ${c.address}")
+            .replace(Regex("लक्ष्मी मोबाइल शॉप\\s*\\(महादेवा\\)"), c.shopName)
+            .replace(Regex("Laxmi Mobile Shop\\s*\\(Lodheshwar Dham Mahadeva,\\s*Barabanki\\)", RegexOption.IGNORE_CASE), "${c.shopName} (${c.address})")
+            .replace("लक्ष्मी मोबाइल शॉप", c.shopName)
+            .replace(Regex("Laxmi Mobile Shop", RegexOption.IGNORE_CASE), c.shopName)
+            .replace("लक्ष्मी डिजिटल", c.shopName)
+            .replace("लक्ष्मी AI मददगार", "${c.shopName} AI")
+            .replace("लक्ष्मी AI मदद", "${c.shopName} AI")
+            .replace("लक्ष्मी AI", "${c.shopName} AI")
+            .replace(Regex("Laxmi AI", RegexOption.IGNORE_CASE), "${c.shopName} AI")
+            .replace("लक्ष्मी छात्र क्लब", "${c.shopName} छात्र क्लब")
+            .replace("राकेश यादव जी", "${c.ownerName} जी")
+            .replace("राकेश यादव", c.ownerName)
+            .replace(Regex("Rakesh Yadav", RegexOption.IGNORE_CASE), c.ownerName)
+            .replace(Regex("लोधेश्वर धाम महादेवा,\\s*बाराबंकी"), c.address)
+            .replace("लोधेश्वर धाम महादेवा", c.address)
+            .replace(Regex("Lodheshwar Dham Mahadeva,\\s*Barabanki", RegexOption.IGNORE_CASE), c.address)
+            .replace(Regex("Mahadeva,\\s*Barabanki", RegexOption.IGNORE_CASE), c.address)
+            .replace(Regex("महादेवा,\\s*बाराबंकी"), c.address)
+            .replace(Regex("\\+91[\\s\\-]*7607278574"), "+91 ${c.displayPhone}")
+            .replace("917607278574", c.whatsappDigits)
+            .replace("7607278574", c.displayPhone)
+    }
+
     fun buildWebViewInjectorJs(context: Context, config: ShopBrandingConfig): String {
         val t = config.theme
         val logoDataUrl = if (config.hasCustomLogo) getLogoDataUrl(context) else ""
@@ -435,6 +463,9 @@ object ShopBrandingManager {
                 .replace(/917607278574/g, b.waDigits)
                 .replace(/7607278574/g, b.phone);
             }
+            window.lmsReplaceBrandText = function(txt) {
+              return b.isCustom ? replaceBrandText(txt) : txt;
+            };
 
             window.__lmsBrandApplying = false;
             window.lmsApplyBrandingToDom = function() {

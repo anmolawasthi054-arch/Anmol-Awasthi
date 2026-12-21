@@ -1387,7 +1387,8 @@
         statusEl.style.borderColor = '#F5C542';
         statusEl.innerHTML = '📋 <b>दुकानदार के Student Folder में सेव हो गया!</b><br>' + escapeHtml(summaryText);
       }
-      window.showToast('फोटो दुकानदार फोल्डर में सेव हो गया — राकेश यादव जी 1 क्लिक में पास चालू करेंगे!');
+      var _ownerName = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.ownerName) || 'राकेश यादव';
+      window.showToast('फोटो दुकानदार फोल्डर में सेव हो गया — ' + _ownerName + ' जी 1 क्लिक में पास चालू करेंगे!');
     } else {
       syncRemote('save_student_review', rec);
       renderOwnerDashboard();
@@ -1418,9 +1419,10 @@
     renderOwnerDashboard();
     window.showToast('छात्र #' + stuId + ' मंजूर हो गया! 20% पास चालू।');
     if (stuMob && window.LaxmiNative && typeof window.LaxmiNative.openCustomerWhatsAppTo === 'function') {
+      var _shopName = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'Laxmi Mobile Shop';
       window.LaxmiNative.openCustomerWhatsAppTo(
         stuMob,
-        '🎓 बधाई हो ' + students[idx].name + '! आपका Laxmi Mobile Shop छात्र पास (#' + stuId + ') मंजूर हो गया है। Coupon Code: STUDENT20 (20% Off).'
+        '🎓 बधाई हो ' + students[idx].name + '! आपका ' + _shopName + ' छात्र पास (#' + stuId + ') मंजूर हो गया है। Coupon Code: STUDENT20 (20% Off).'
       );
     }
   };
@@ -1492,6 +1494,22 @@
     return m + ':' + (r < 10 ? '0' + r : r);
   }
 
+  function brandText(txt) {
+    var s = String(txt || '');
+    if (typeof window.lmsReplaceBrandText === 'function') return window.lmsReplaceBrandText(s);
+    var ab = window.LMS_ACTIVE_BRANDING;
+    if (!ab || !ab.isCustom) return s;
+    return s
+      .replace(/लक्ष्मी मोबाइल शॉप/g, ab.shopName)
+      .replace(/Laxmi Mobile Shop/gi, ab.shopName)
+      .replace(/राकेश यादव जी/g, ab.ownerName + ' जी')
+      .replace(/राकेश यादव/g, ab.ownerName)
+      .replace(/Rakesh Yadav/gi, ab.ownerName)
+      .replace(/लोधेश्वर धाम महादेवा,\s*बाराबंकी/g, ab.address)
+      .replace(/लोधेश्वर धाम महादेवा/g, ab.address)
+      .replace(/7607278574/g, ab.phone);
+  }
+
   function drawAiVideoFrame(progress01) {
     var canvas = document.getElementById('vpCanvasPlayer');
     if (!canvas) return;
@@ -1499,7 +1517,8 @@
     var w = canvas.width;
     var h = canvas.height;
     var v = vpState.currentVideo;
-    var scenes = (v && v.scenes && v.scenes.length) ? v.scenes : [{ img: (v && v.thumb) || 'img/repair_work_1.jpg?v=5', caption: (v && v.title) || 'लक्ष्मी मोबाइल शॉप' }];
+    var activeShop = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'लक्ष्मी मोबाइल शॉप';
+    var scenes = (v && v.scenes && v.scenes.length) ? v.scenes : [{ img: (v && v.thumb) || 'img/repair_work_1.jpg?v=5', caption: (v && v.title) || activeShop }];
     var count = scenes.length;
     var exact = Math.min(count - 0.0001, Math.max(0, progress01 * count));
     var idx = Math.floor(exact);
@@ -1529,7 +1548,7 @@
       ctx.fillStyle = '#F5C542';
       ctx.font = 'bold 16px Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('LAXMI MOBILE SHOP LAB', w / 2, h / 2 - 6);
+      ctx.fillText(activeShop.toUpperCase() + ' LAB', w / 2, h / 2 - 6, w - 40);
       ctx.textAlign = 'left';
     }
 
@@ -1550,21 +1569,22 @@
     ctx.fillRect(0, 0, w, h);
 
     // Top Shop Watermark Pill
+    var pillLabel = '● ' + activeShop + ' AI • दृश्य ' + (idx + 1) + '/' + count;
     ctx.fillStyle = 'rgba(7,20,14,0.82)';
-    ctx.fillRect(12, 12, 198, 24);
+    ctx.fillRect(12, 12, Math.min(w - 24, 240), 24);
     ctx.fillStyle = '#C4F542';
     ctx.font = 'bold 11px Arial, sans-serif';
-    ctx.fillText('● लक्ष्मी AI लैब • दृश्य ' + (idx + 1) + '/' + count, 20, 28);
+    ctx.fillText(pillLabel, 20, 28, Math.min(w - 40, 224));
 
     // Bottom Subtitle Banner
-    var cap = scenes[idx].caption || '';
+    var cap = brandText(scenes[idx].caption || '');
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 13.5px Arial, sans-serif';
-    ctx.fillText(cap.slice(0, 52), 14, h - 22);
+    ctx.fillText(cap.slice(0, 52), 14, h - 22, w - 28);
     if (cap.length > 52) {
       ctx.font = '12px Arial, sans-serif';
       ctx.fillStyle = '#F5C542';
-      ctx.fillText(cap.slice(52, 104), 14, h - 6);
+      ctx.fillText(cap.slice(52, 104), 14, h - 6, w - 28);
     }
   }
 
@@ -1636,7 +1656,7 @@
     var v = vpState.currentVideo;
     if (!v) return;
     if (window.LaxmiNative && typeof window.LaxmiNative.speakWelcome === 'function') {
-      window.LaxmiNative.speakWelcome(v.title + '. ' + v.desc);
+      window.LaxmiNative.speakWelcome(brandText(v.title + '. ' + v.desc));
       window.showToast('AI आवाज में वीडियो जानकारी चल रही है!');
     } else {
       window.showToast('आवाज Android ऐप के अंदर चलती है।');
@@ -1663,9 +1683,10 @@
     stopAiVideoPlayer();
     var modal = document.getElementById('videoPreviewModal');
     if (!modal) return;
-    setText('vpTitle', v.title);
+    var _shopFallback = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'लक्ष्मी मोबाइल शॉप';
+    setText('vpTitle', brandText(v.title));
     setText('vpCategory', v.category + ' • ' + (v.duration || 'HD'));
-    setText('vpDesc', v.desc || 'लक्ष्मी मोबाइल शॉप — असली काम का वीडियो');
+    setText('vpDesc', brandText(v.desc || (_shopFallback + ' — असली काम का वीडियो')));
 
     var canvasEl = document.getElementById('vpCanvasPlayer');
     var vidEl = document.getElementById('vpVideoEl');
@@ -2590,7 +2611,8 @@
     var cat = getVal('ownVidCat') || 'Repair Proof';
     var dur = getVal('ownVidDur') || '01:30';
     var url = getVal('ownVidUrl');
-    var desc = getVal('ownVidDesc') || 'Laxmi Mobile Shop — Live workshop & gadget demonstration video.';
+    var _activeShop = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'Laxmi Mobile Shop';
+    var desc = getVal('ownVidDesc') || (_activeShop + ' — Live workshop & gadget demonstration video.');
     if (!title) {
       window.showToast('Video Title likhein!', true);
       return;
@@ -2668,8 +2690,10 @@
 
   window.addOwnerOffer = function() {
     var title = getVal('ownOfferTitle');
-    var code = (getVal('ownOfferCode') || 'LAXMI15').toUpperCase();
-    var desc = getVal('ownOfferDesc') || 'Laxmi Mobile Shop special limited offer';
+    var _offerShop = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'Laxmi Mobile Shop';
+    var _offerDefCode = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.isCustom) ? 'OFFER15' : 'LAXMI15';
+    var code = (getVal('ownOfferCode') || _offerDefCode).toUpperCase();
+    var desc = getVal('ownOfferDesc') || (_offerShop + ' special limited offer');
     if (!title) {
       window.showToast('Offer Title likhein!', true);
       return;

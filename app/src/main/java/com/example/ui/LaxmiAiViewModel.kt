@@ -511,15 +511,16 @@ object LaxmiAiTools {
         problems: String,
     ): Result<JSONObject> {
         return try {
+            val c = ShopBrandingManager.getConfig(context)
             val promptText = """
-                Estimate a realistic Indian second-hand trade-in exchange price range in INR for Laxmi Mobile Shop (Barabanki, UP):
+                Estimate a realistic Indian second-hand trade-in exchange price range in INR for ${c.shopName} (${c.address}):
                 Brand: $brand
                 Model: $model
                 Physical Condition: $condition
                 Device Age: $age
                 Original Bill Available: ${if (hasBill) "Yes" else "No"}
                 Issues: ${problems.ifBlank { "None reported" }}
-                Give fair UP local shop resale prices (minPrice, maxPrice), extra store upgrade bonus (500 to 1500), and a concise encouraging Hindi-English mix summary without emojis.
+                Give fair local shop resale prices (minPrice, maxPrice), extra store upgrade bonus (500 to 1500), and a concise encouraging Hindi-English mix summary without emojis.
             """.trimIndent()
             val jsonText = runToolPrompt(
                 context = context,
@@ -544,9 +545,10 @@ object LaxmiAiTools {
         roll: String,
     ): Result<Pair<Boolean, String>> {
         return try {
+            val c = ShopBrandingManager.getConfig(context)
             val scaled = scaleBitmap(bitmap, MAX_IMAGE_DIM)
             val promptText = """
-                Inspect this uploaded photo for Laxmi Student Club verification.
+                Inspect this uploaded photo for ${c.shopName} Student Club verification.
                 Applicant Name: $name
                 School/College: $college
                 Roll/ID: $roll
@@ -574,8 +576,9 @@ object LaxmiAiTools {
 
     suspend fun auditAccounts(context: Context, statsSummary: String): Result<String> {
         return try {
+            val c = ShopBrandingManager.getConfig(context)
             val promptText = """
-                You are Laxmi Mobile Shop's Mathematical AI Accounting Assistant for Owner Rakesh Yadav.
+                You are ${c.shopName}'s Mathematical AI Accounting Assistant for Owner ${c.ownerName}.
                 Analyze these numbers and write a crisp 3-4 line Hinglish financial summary + profit growth tip without any emojis or markdown symbols:
                 $statsSummary
             """.trimIndent()
@@ -596,6 +599,7 @@ object LaxmiAiTools {
 
     suspend fun generateSheetExecutiveNote(context: Context, payloadJson: String): String {
         return try {
+            val c = ShopBrandingManager.getConfig(context)
             val root = JSONObject(payloadJson)
             val bookingsCount = root.optJSONArray("bookings")?.length() ?: 0
             val cardsCount = root.optJSONArray("digitalCards")?.length() ?: 0
@@ -605,7 +609,7 @@ object LaxmiAiTools {
             val ledgerCount = root.optJSONArray("ledger")?.length() ?: 0
 
             val promptText = """
-                You are Laxmi Mobile Shop's Google Sheets Sync Assistant for Owner Rakesh Yadav.
+                You are ${c.shopName}'s Google Sheets Sync Assistant for Owner ${c.ownerName}.
                 Write a clean 2-line Hinglish executive note (without emojis or markdown symbols) summarizing today's master sheet sync counts:
                 Bookings & Repairs: $bookingsCount, Golden Digital Cards: $cardsCount, Students: $studentsCount, Store Products: $productsCount, Videos: $videosCount, Ledger Entries: $ledgerCount.
             """.trimIndent()

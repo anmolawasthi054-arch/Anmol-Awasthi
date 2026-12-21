@@ -139,8 +139,9 @@ class MainActivity : ComponentActivity() {
                         prefs.getBoolean("welcome_sound_enabled", true)
                     ) {
                         welcomeSpoken = true
+                        val activeBrand = ShopBrandingManager.getConfig(this@MainActivity)
                         appOpenTts.speak(
-                            "आपका हमारी दुकान के ऐप में स्वागत है।",
+                            "आपका ${activeBrand.shopName} में स्वागत है।",
                             TextToSpeech.QUEUE_FLUSH,
                             null,
                             "laxmi_app_open_welcome"

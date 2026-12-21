@@ -82,6 +82,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -538,7 +539,8 @@ fun LaxmiWebViewScreen(
                                     webView = currentWebView,
                                     onSpeak = { message ->
                                         if (ttsReady) {
-                                            tts.speak(message, TextToSpeech.QUEUE_FLUSH, null, "laxmi_bridge_tts")
+                                            val brandedMsg = com.example.ShopBrandingManager.applyBrandingToText(ctx, message)
+                                            tts.speak(brandedMsg, TextToSpeech.QUEUE_FLUSH, null, "laxmi_bridge_tts")
                                         }
                                     },
                                     onLogoutRequested = {
@@ -791,7 +793,7 @@ fun LaxmiWebViewScreen(
                 enter = fadeIn(),
                 exit = fadeOut(),
             ) {
-                LaxmiSplashScreen()
+                LaxmiSplashScreen(branding = branding)
             }
 
             AnimatedVisibility(
@@ -809,13 +811,13 @@ fun LaxmiWebViewScreen(
                         }
                     },
                     onCall = {
-                        openDialer(context, AppConfig.SHOP_PHONE)
+                        openDialer(context, "+91${branding.displayPhone}")
                     },
                     onWhatsApp = {
                         openWhatsApp(
                             context,
-                            AppConfig.SHOP_WHATSAPP_NUMBER,
-                            AppConfig.DEFAULT_WHATSAPP_MESSAGE
+                            branding.whatsappDigits,
+                            "Namaste ${branding.ownerName} ji! Mujhe ${branding.shopName} se repairing / store ke baare mein jankari chahiye."
                         )
                     }
                 )
@@ -833,7 +835,13 @@ fun LaxmiWebViewScreen(
                 containerColor = MaterialTheme.colorScheme.surface,
                 titleContentColor = MaterialTheme.colorScheme.primary,
                 textContentColor = MaterialTheme.colorScheme.onSurface,
-                title = { Text(stringResource(R.string.loading_title)) },
+                title = {
+                    Text(
+                        text = branding.shopName,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                },
                 text = { Text(dialog.message) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -855,7 +863,13 @@ fun LaxmiWebViewScreen(
                 containerColor = MaterialTheme.colorScheme.surface,
                 titleContentColor = MaterialTheme.colorScheme.primary,
                 textContentColor = MaterialTheme.colorScheme.onSurface,
-                title = { Text(stringResource(R.string.loading_title)) },
+                title = {
+                    Text(
+                        text = branding.shopName,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                },
                 text = { Text(dialog.message) },
                 confirmButton = {
                     TextButton(onClick = {
@@ -881,16 +895,22 @@ fun LaxmiWebViewScreen(
 }
 
 @Composable
-private fun LoadingOverlay(progress: Int) {
+private fun LoadingOverlay(
+    progress: Int,
+    branding: com.example.ShopBrandingConfig = com.example.ShopBrandingConfig(),
+) {
+    val ctx = LocalContext.current
+    val customLogo = remember(branding.hasCustomLogo, branding.logoVersion) {
+        if (branding.hasCustomLogo) com.example.ShopBrandingManager.loadLogoBitmap(ctx) else null
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surface,
-                        MaterialTheme.colorScheme.background,
+                        branding.theme.navyColor,
+                        branding.theme.deepColor,
                     )
                 )
             )
@@ -903,24 +923,38 @@ private fun LoadingOverlay(progress: Int) {
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
-                contentDescription = stringResource(R.string.cd_app_logo),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(104.dp)
-                    .clip(CircleShape)
-                    .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
-            )
+            if (customLogo != null) {
+                Image(
+                    bitmap = customLogo.asImageBitmap(),
+                    contentDescription = branding.shopName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(104.dp)
+                        .clip(CircleShape)
+                        .border(3.dp, branding.theme.accentColor, CircleShape)
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = R.drawable.laxmi_circle_logo_1797408449010),
+                    contentDescription = stringResource(R.string.cd_app_logo),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(104.dp)
+                        .clip(CircleShape)
+                        .border(3.dp, branding.theme.accentColor, CircleShape)
+                )
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = stringResource(R.string.loading_title),
+                text = branding.shopName,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center
+                color = branding.theme.secondaryColor,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
 
             Spacer(modifier = Modifier.height(4.dp))
@@ -930,16 +964,20 @@ private fun LoadingOverlay(progress: Int) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
 
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = stringResource(R.string.shop_location),
+                text = branding.address,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -1269,8 +1307,9 @@ private class LaxmiNativeBridge(
                     (if (ok) "verified" else "rejected") to hint
                 },
                 onFailure = {
+                    val ownerName = com.example.ShopBrandingManager.getConfig(context).ownerName
                     // If Gemini AI is offline/unreachable on device, save to Owner Student Folder for 1-tap manual review!
-                    "pending_owner" to "Photo Owner Dashboard ke Student Folder mein save ho gaya hai! Abhi AI server busy tha, Rakesh Yadav ji 1 tap mein approve kar denge."
+                    "pending_owner" to "Photo Owner Dashboard ke Student Folder mein save ho gaya hai! Abhi AI server busy tha, $ownerName ji 1 tap mein approve kar denge."
                 }
             )
             val qStatus = JSONObject.quote(statusStr)
@@ -1587,10 +1626,11 @@ private class LaxmiNativeBridge(
                 val csvFile = LaxmiGoogleWorkspaceManager.buildMasterCsvExportFile(context, payloadJson)
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", csvFile)
                 webView.post {
+                    val shopName = com.example.ShopBrandingManager.getConfig(context).shopName
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/csv"
                         putExtra(Intent.EXTRA_STREAM, uri)
-                        putExtra(Intent.EXTRA_SUBJECT, "Laxmi Mobile Shop - Master Sheet CSV")
+                        putExtra(Intent.EXTRA_SUBJECT, "$shopName - Master Sheet CSV")
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
                     try {
@@ -1682,7 +1722,9 @@ private class LaxmiNativeBridge(
                 val pureB64 = if (comma >= 0) base64DataUrl.substring(comma + 1) else base64DataUrl
                 val bytes = Base64.decode(pureB64, Base64.DEFAULT)
                 val dir = File(context.cacheDir, "cards").apply { mkdirs() }
-                val outFile = File(dir, "Laxmi_Mobile_Shop_App_QR.png")
+                val shopName = com.example.ShopBrandingManager.getConfig(context).shopName
+                val safeSlug = shopName.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').ifBlank { "Shop" }
+                val outFile = File(dir, "${safeSlug}_App_QR.png")
                 outFile.writeBytes(bytes)
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
                 webView.post {
@@ -1694,7 +1736,7 @@ private class LaxmiNativeBridge(
                     }
                     try {
                         context.startActivity(
-                            Intent.createChooser(shareIntent, "Laxmi Mobile Shop QR पोस्टर शेयर / प्रिंट करें")
+                            Intent.createChooser(shareIntent, "$shopName QR पोस्टर शेयर / प्रिंट करें")
                         )
                     } catch (_: ActivityNotFoundException) {}
                 }
