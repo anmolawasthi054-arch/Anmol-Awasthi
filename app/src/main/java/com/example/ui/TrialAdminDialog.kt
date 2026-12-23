@@ -64,6 +64,8 @@ fun SellerLicenseAdminDialog(
     val context = LocalContext.current
     var unlockedAdmin by remember { mutableStateOf(false) }
     var pinInput by remember { mutableStateOf("") }
+    var useRecoveryMode by remember { mutableStateOf(false) }
+    var recoveryInput by remember { mutableStateOf("") }
     var pinError by remember { mutableStateOf<String?>(null) }
 
     var remoteUrl by remember(state.remoteLicenseUrl) { mutableStateOf(state.remoteLicenseUrl) }
@@ -72,11 +74,13 @@ fun SellerLicenseAdminDialog(
     var monthlyPrice by remember(state.monthlyPriceInr) { mutableStateOf(state.monthlyPriceInr.toString()) }
     var sixMonthPrice by remember(state.sixMonthPriceInr) { mutableStateOf(state.sixMonthPriceInr.toString()) }
     var upiId by remember(state.sellerUpiId) { mutableStateOf(state.sellerUpiId) }
+    var apkDownloadUrl by remember(state.apkDownloadUrl) { mutableStateOf(state.apkDownloadUrl) }
     var clientDeviceId by remember { mutableStateOf(state.deviceId) }
     var generatedCode by remember { mutableStateOf("") }
     var generatedDays by remember { mutableStateOf(30) }
     var bookPriceInput by remember(state.growthBookPriceInr) { mutableStateOf(state.growthBookPriceInr.toString()) }
     var generatedBookCode by remember { mutableStateOf("") }
+    var generatedOwnerSetupCode by remember { mutableStateOf("") }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = ElectricGlow,
@@ -120,6 +124,128 @@ fun SellerLicenseAdminDialog(
                         }
                     }
 
+                    if (!state.isPaidPlan) {
+                        Button(
+                            onClick = {
+                                onDismiss()
+                                onOpenBranding()
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("demo_open_shop_branding_button"),
+                            colors = ButtonDefaults.buttonColors(containerColor = ElectricGlow, contentColor = RoyalDeep),
+                        ) {
+                            Text("🎨 Dukan ka Naam, Logo & Rang Badlein", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = { onOpenFreeGuide() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("demo_open_free_guide_button"),
+                            border = BorderStroke(1.dp, WhatsAppGreen),
+                        ) {
+                            Text("📘 FREE Setup Guide Padhein", color = WhatsAppGreen, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
+                    }
+
+                    Spacer(Modifier.height(2.dp))
+
+                    if (!useRecoveryMode) {
+                        Text(
+                            text = "Seller Control kholne ke liye Master Seller PIN डालें (Clients ko ye PIN kabhi na dein):",
+                            color = TextSecondary,
+                            fontSize = 12.sp,
+                        )
+                        OutlinedTextField(
+                            value = pinInput,
+                            onValueChange = {
+                                if (it.length <= 8) pinInput = it.filter { ch -> ch.isDigit() }
+                                pinError = null
+                            },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            placeholder = { Text("Master Seller PIN", color = TextMuted) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("seller_pin_input"),
+                            colors = fieldColors,
+                        )
+                    } else {
+                        Text(
+                            text = "PIN bhool gaye? Apna gupt Seller Recovery Code डालें:",
+                            color = GoldPrimary,
+                            fontSize = 12.sp,
+                        )
+                        OutlinedTextField(
+                            value = recoveryInput,
+                            onValueChange = {
+                                if (it.length <= 40) recoveryInput = it
+                                pinError = null
+                            },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            placeholder = { Text("Gupt Recovery Code", color = TextMuted) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("seller_recovery_code_input"),
+                            colors = fieldColors,
+                        )
+                    }
+                    if (!pinError.isNullOrBlank()) {
+                        Text(pinError.orEmpty(), color = ErrorRed, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Button(
+                        onClick = {
+                            val ok = if (!useRecoveryMode) {
+                                TrialLicenseManager.verifySellerPin(context, pinInput)
+                            } else {
+                                TrialLicenseManager.verifySellerRecoveryCode(context, recoveryInput)
+                            }
+                            if (ok) {
+                                unlockedAdmin = true
+                                pinError = null
+                                pinInput = ""
+                                recoveryInput = ""
+                            } else {
+                                pinError = if (!useRecoveryMode) {
+                                    "Galat Master Seller PIN!"
+                                } else {
+                                    "Galat Seller Recovery Code!"
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("seller_pin_submit_button"),
+                        colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = RoyalDeep),
+                    ) {
+                        Text(
+                            text = if (!useRecoveryMode) "Admin Panel Kholen" else "Recovery Code se Kholen",
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            useRecoveryMode = !useRecoveryMode
+                            pinError = null
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("seller_recovery_toggle_button"),
+                    ) {
+                        Text(
+                            text = if (!useRecoveryMode) "PIN bhool gaye? Recovery Code dalein" else "← Wapas Master PIN par jayein",
+                            color = TextSecondary,
+                            fontSize = 11.5.sp,
+                        )
+                    }
+                } else {
                     Button(
                         onClick = {
                             onDismiss()
@@ -131,62 +257,8 @@ fun SellerLicenseAdminDialog(
                             .testTag("open_shop_branding_button"),
                         colors = ButtonDefaults.buttonColors(containerColor = ElectricGlow, contentColor = RoyalDeep),
                     ) {
-                        Text("🎨 Apni Dukan ka Naam, Logo & Rang Badlein", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        Text("🎨 Dukan ka Naam, Logo & Rang Badlein", fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
                     }
-
-                    Text(
-                        text = if (state.hasSellerPin) {
-                            "Seller Control kholne ke liye apna गुप्त PIN डालें:"
-                        } else {
-                            "Pehli baar Seller Control ke liye apna 4-6 अंक का नया PIN सेट करें:"
-                        },
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                    )
-                    OutlinedTextField(
-                        value = pinInput,
-                        onValueChange = { if (it.length <= 8) pinInput = it.filter { ch -> ch.isDigit() } },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        placeholder = { Text("4-6 अंक का PIN", color = TextMuted) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("seller_pin_input"),
-                        colors = fieldColors,
-                    )
-                    if (!pinError.isNullOrBlank()) {
-                        Text(pinError.orEmpty(), color = ErrorRed, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Button(
-                        onClick = {
-                            if (!state.hasSellerPin) {
-                                if (TrialLicenseManager.setSellerPin(context, pinInput)) {
-                                    onStateUpdated(TrialLicenseManager.getState(context))
-                                    unlockedAdmin = true
-                                    pinError = null
-                                } else {
-                                    pinError = "Kam se kam 4 अंकों का PIN डालें।"
-                                }
-                            } else if (TrialLicenseManager.verifySellerPin(context, pinInput)) {
-                                unlockedAdmin = true
-                                pinError = null
-                            } else {
-                                pinError = "Galat Seller PIN!"
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("seller_pin_submit_button"),
-                        colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = RoyalDeep),
-                    ) {
-                        Text(
-                            text = if (state.hasSellerPin) "Admin Panel Kholen" else "PIN Set Karein & Kholen",
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                    }
-                } else {
                     Text("1. Instant Lock / Extend Control", color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
@@ -246,6 +318,14 @@ fun SellerLicenseAdminDialog(
                             Text("Reset 10d Demo", color = GoldPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
+
+                    HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
+                    Text("Zero-Access Client Privacy Active", color = WhatsAppGreen, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                    Text(
+                        "Seller ab client ka Owner PIN khud set nahi karta aur na hi Master Seller PIN se uska Owner Panel khol sakta hai. Neeche Section 3 se client ke Device ID ke liye 1-Time Owner Setup Code bhejein.",
+                        color = TextSecondary,
+                        fontSize = 11.sp,
+                    )
 
                     HorizontalDivider(color = BorderSubtle, modifier = Modifier.padding(vertical = 4.dp))
                     Text("2. Ready Sales Demo Pitch (WhatsApp / Copy)", color = GoldPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -371,7 +451,7 @@ fun SellerLicenseAdminDialog(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("Code (+$generatedDays din): $generatedCode", color = ElectricGlow, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("Unlock Code (+$generatedDays din): $generatedCode", color = ElectricGlow, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 Button(
                                     onClick = {
                                         val msg = TrialLicenseManager.buildUnlockCodeWhatsAppMessage(
@@ -387,7 +467,62 @@ fun SellerLicenseAdminDialog(
                                         .testTag("send_unlock_code_whatsapp_button"),
                                     colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen, contentColor = RoyalDeep),
                                 ) {
-                                    Text("WhatsApp par Code Bhejein", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text("WhatsApp par Unlock Code Bhejein", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+                                }
+                            }
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            if (clientDeviceId.trim().isBlank()) {
+                                Toast.makeText(context, "Pehle Client Device ID dalein.", Toast.LENGTH_SHORT).show()
+                            } else {
+                                generatedOwnerSetupCode = TrialLicenseManager.generateOwnerSetupCode(clientDeviceId)
+                                copyToClipboard(context, "Owner Setup Code", generatedOwnerSetupCode)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("gen_owner_setup_code_button"),
+                        border = BorderStroke(1.dp, ElectricGlow),
+                    ) {
+                        Text("1-Time Owner Setup / Reset Code Banayein", color = ElectricGlow, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                    }
+                    if (generatedOwnerSetupCode.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = RoyalBlueMid,
+                            border = BorderStroke(1.dp, GoldPrimary.copy(alpha = 0.65f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(
+                                    "Owner Setup Code: $generatedOwnerSetupCode",
+                                    color = GoldPrimary,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    "Client is code se apna gupt PIN khud banayega (1 baar use hote hi expire).",
+                                    color = TextSecondary,
+                                    fontSize = 10.5.sp,
+                                )
+                                Button(
+                                    onClick = {
+                                        val msg = TrialLicenseManager.buildOwnerSetupWhatsAppMessage(
+                                            deviceId = clientDeviceId,
+                                            code = generatedOwnerSetupCode,
+                                        )
+                                        openSellerWhatsApp(context, "", msg)
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("send_owner_setup_code_whatsapp_button"),
+                                    colors = ButtonDefaults.buttonColors(containerColor = GoldPrimary, contentColor = RoyalDeep),
+                                ) {
+                                    Text("WhatsApp par Owner Code Bhejein", fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
                                 }
                             }
                         }
@@ -454,6 +589,17 @@ fun SellerLicenseAdminDialog(
                         modifier = Modifier.fillMaxWidth(),
                         colors = fieldColors,
                     )
+                    OutlinedTextField(
+                        value = apkDownloadUrl,
+                        onValueChange = { apkDownloadUrl = it },
+                        label = { Text("Direct APK Download Link (Optional)", color = TextMuted) },
+                        supportingText = { Text("Google Drive / GitHub Releases link dalte hi WhatsApp Pitch me apne-aap jud jayega.", color = TextMuted, fontSize = 10.sp) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("apk_download_url_input"),
+                        colors = fieldColors,
+                    )
                     Spacer(Modifier.height(2.dp))
                     Button(
                         onClick = {
@@ -465,6 +611,7 @@ fun SellerLicenseAdminDialog(
                                 monthlyPrice = monthlyPrice.toIntOrNull() ?: 499,
                                 sixMonthPrice = sixMonthPrice.toIntOrNull() ?: 2499,
                                 upiId = upiId,
+                                apkDownloadUrl = apkDownloadUrl,
                             )
                             onStateUpdated(next)
                             Toast.makeText(context, "Seller settings save ho gayin!", Toast.LENGTH_SHORT).show()

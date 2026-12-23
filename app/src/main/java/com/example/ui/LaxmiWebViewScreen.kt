@@ -138,6 +138,8 @@ fun LaxmiWebViewScreen(
     isGrowthBookUnlocked: Boolean = false,
     growthBookPriceInr: Int = 299,
     onOpenGrowthBook: (() -> Unit)? = null,
+    onOpenShopBranding: (() -> Unit)? = null,
+    onOpenFreeGuide: (() -> Unit)? = null,
     onLogout: (() -> Unit)? = null,
     onOpenAiAgent: ((launchMic: Boolean, launchScanner: Boolean) -> Unit)? = null,
 ) {
@@ -575,6 +577,16 @@ fun LaxmiWebViewScreen(
                                     },
                                     onOpenGrowthBookRequested = {
                                         onOpenGrowthBook?.let { cb ->
+                                            currentWebView.post { cb() }
+                                        }
+                                    },
+                                    onOpenShopBrandingRequested = {
+                                        onOpenShopBranding?.let { cb ->
+                                            currentWebView.post { cb() }
+                                        }
+                                    },
+                                    onOpenFreeGuideRequested = {
+                                        onOpenFreeGuide?.let { cb ->
                                             currentWebView.post { cb() }
                                         }
                                     },
@@ -1212,10 +1224,24 @@ private class LaxmiNativeBridge(
     private val onDriveSyncRequested: (forceCreateNew: Boolean, payloadJson: String, silentAuto: Boolean) -> Unit,
     private val onPdfUploadRequested: (bookId: String, fileName: String, base64DataUrl: String) -> Unit,
     private val onOpenGrowthBookRequested: () -> Unit,
+    private val onOpenShopBrandingRequested: () -> Unit,
+    private val onOpenFreeGuideRequested: () -> Unit,
 ) {
     @android.webkit.JavascriptInterface
     fun openGrowthBook() {
         onOpenGrowthBookRequested()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openShopBranding() {
+        if (!ownerSessionUnlocked) return
+        onOpenShopBrandingRequested()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun openFreeGuide() {
+        if (!ownerSessionUnlocked) return
+        onOpenFreeGuideRequested()
     }
 
     @android.webkit.JavascriptInterface
@@ -1397,25 +1423,56 @@ private class LaxmiNativeBridge(
         }
     }
 
+    @Volatile
+    private var ownerSessionUnlocked: Boolean = false
+
     @android.webkit.JavascriptInterface
     fun hasOwnerPin(): Boolean {
-        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
-        return !prefs.getString("owner_pin", "").isNullOrBlank()
+        // Owner Panel is ALWAYS protected — customers can never create a new PIN on their own phone.
+        return true
     }
 
     @android.webkit.JavascriptInterface
-    fun getOwnerPin(): String {
-        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
-        return prefs.getString("owner_pin", "").orEmpty().trim()
+    fun hasCustomOwnerPin(): Boolean {
+        return com.example.TrialLicenseManager.hasCustomShopOwnerPin(context)
+    }
+
+    @android.webkit.JavascriptInterface
+    fun getDeviceId(): String {
+        return com.example.TrialLicenseManager.getState(context).deviceId
+    }
+
+    @android.webkit.JavascriptInterface
+    fun getSellerWhatsApp(): String {
+        return com.example.TrialLicenseManager.getState(context).sellerWhatsApp
+    }
+
+    @android.webkit.JavascriptInterface
+    fun activateOwnerWithCode(code: String, newPin: String): String {
+        val result = com.example.TrialLicenseManager.redeemOwnerSetupCodeAndSetPin(context, code, newPin)
+        val obj = org.json.JSONObject()
+        result.onSuccess { msg ->
+            ownerSessionUnlocked = true
+            obj.put("ok", true)
+            obj.put("msg", msg)
+        }.onFailure { err ->
+            obj.put("ok", false)
+            obj.put("msg", err.message ?: "गलत कोड! कृपया सही 1-Time Owner Setup Code डालें।")
+        }
+        return obj.toString()
+    }
+
+    @android.webkit.JavascriptInterface
+    fun verifyOwnerPin(pin: String): Boolean {
+        val ok = com.example.TrialLicenseManager.verifyOwnerAccessPin(context, pin)
+        if (ok) ownerSessionUnlocked = true
+        return ok
     }
 
     @android.webkit.JavascriptInterface
     fun setOwnerPin(newPin: String): Boolean {
-        val clean = newPin.filter(Char::isDigit).take(6)
-        if (clean.length < 4) return false
-        val prefs = context.getSharedPreferences("laxmi_prefs", Context.MODE_PRIVATE)
-        prefs.edit().putString("owner_pin", clean).apply()
-        return true
+        if (!ownerSessionUnlocked) return false
+        return com.example.TrialLicenseManager.setShopOwnerPin(context, newPin)
     }
 
     @android.webkit.JavascriptInterface

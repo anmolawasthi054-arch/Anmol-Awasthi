@@ -594,12 +594,8 @@ fun TrialStatusPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val label = if (state.isPaidPlan) {
-        "Active • ${state.remainingDays}d"
-    } else {
-        "Demo: ${state.remainingDays}d"
-    }
-    val accent = if (state.remainingDays <= 3) ErrorRed else GoldPrimary
+    val label = if (state.isPaidPlan) "Verified" else "Official App"
+    val accent = if (state.isPaidPlan) WhatsAppGreen else GoldPrimary
 
     Surface(
         modifier = modifier
@@ -608,15 +604,15 @@ fun TrialStatusPill(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(999.dp),
         color = RoyalDeep.copy(alpha = 0.88f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.8f)),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.72f)),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Default.Timer,
-                contentDescription = "Trial Status",
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = label,
                 tint = accent,
                 modifier = Modifier.size(13.dp),
             )

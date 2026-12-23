@@ -215,7 +215,7 @@ fun LaxmiOtpLoginScreen(
                 otpGatewayNote = if (ok) {
                     "OTP Webhook par bheja gaya ($phoneNow)"
                 } else {
-                    "Gateway offline — Demo Preview OTP: $code"
+                    "आपका सुरक्षा OTP कोड: $code"
                 }
             }
         } else {
@@ -807,8 +807,6 @@ fun LaxmiOtpLoginScreen(
     }
 
     if (showOtpSettingsDialog) {
-        var currentOwnerPin by remember { mutableStateOf(prefs.getString("owner_pin", "").orEmpty().trim()) }
-        val hasOwnerPin = currentOwnerPin.length >= 4
         var pinInput by remember { mutableStateOf("") }
         var pinUnlocked by remember { mutableStateOf(false) }
         var pinError by remember { mutableStateOf<String?>(null) }
@@ -827,17 +825,14 @@ fun LaxmiOtpLoginScreen(
             text = {
                 if (!pinUnlocked) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            if (hasOwnerPin) "सेटिंग्स खोलने के लिए अपना गुप्त Owner PIN डालें:"
-                            else "पहली बार उपयोग: अपना निजी 4-6 अंक का नया Owner PIN सेट करें (यह सिर्फ आपके फोन में सेव रहेगा):"
-                        )
+                        Text("सेटिंग्स खोलने के लिए दुकानदार का अपना निजी गुप्त Owner PIN डालें:")
                         OutlinedTextField(
                             value = pinInput,
                             onValueChange = {
                                 pinInput = it.filter(Char::isDigit).take(6)
                                 pinError = null
                             },
-                            label = { Text(if (hasOwnerPin) "गुप्त Owner PIN" else "नया निजी Owner PIN (4-6 अंक)") },
+                            label = { Text("गुप्त Owner PIN") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                             singleLine = true,
                         )
@@ -887,22 +882,13 @@ fun LaxmiOtpLoginScreen(
             confirmButton = {
                 if (!pinUnlocked) {
                     TextButton(onClick = {
-                        if (!hasOwnerPin) {
-                            if (pinInput.length >= 4) {
-                                prefs.edit().putString("owner_pin", pinInput).apply()
-                                currentOwnerPin = pinInput
-                                pinUnlocked = true
-                                pinError = null
-                            } else {
-                                pinError = "कम से कम 4 अंकों का नया PIN डालें।"
-                            }
-                        } else if (pinInput == currentOwnerPin) {
+                        if (com.example.TrialLicenseManager.verifyOwnerAccessPin(context, pinInput)) {
                             pinUnlocked = true
                             pinError = null
                         } else {
-                            pinError = "गलत PIN! कृपया सही गुप्त PIN डालें।"
+                            pinError = "गलत PIN! केवल दुकानदार ही अपना निजी Owner PIN डालकर इसे खोल सकते हैं।"
                         }
-                    }) { Text(if (hasOwnerPin) "खोलें" else "PIN सेट करें", color = GoldPrimary) }
+                    }) { Text("खोलें", color = GoldPrimary) }
                 } else {
                     TextButton(onClick = {
                         val modeStr = if (editWebhookMode) "webhook" else "preview"

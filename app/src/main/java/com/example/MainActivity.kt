@@ -182,7 +182,7 @@ class MainActivity : ComponentActivity() {
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "${branding.shopName} • ${trialState.planName}",
+                                    text = "${branding.shopName} • Official Digital Store",
                                     color = TextMuted,
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Medium,
@@ -243,6 +243,8 @@ class MainActivity : ComponentActivity() {
                                             isGrowthBookUnlocked = trialState.isGrowthBookUnlocked,
                                             growthBookPriceInr = trialState.growthBookPriceInr,
                                             onOpenGrowthBook = openGrowthBook,
+                                            onOpenShopBranding = { showBrandingDialog = true },
+                                            onOpenFreeGuide = { showFreeGuideReader = true },
                                             onLogout = {
                                                 prefs.edit {
                                                     remove("user_mobile")

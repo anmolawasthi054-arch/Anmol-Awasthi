@@ -1020,16 +1020,40 @@
   <section id="page-owner" class="page">
     <div class="card" id="owner-auth-box">
       <h3 id="ownerAuthTitle">🔐 दुकानदार लॉगिन (Owner Control)</h3>
-      <p class="hint" id="ownerAuthHint">यहां से बुकिंग, डिजिटल ID कार्ड, छात्र पास मंजूरी, स्टोर रेट, फोटो/वीडियो, PDF बुक लॉकर और OTP सेटिंग्स चलाएं।</p>
-      <div class="field">
-        <label id="ownerPinLabel">गुप्त Owner PIN</label>
-        <input type="password" id="owner-pin-input" maxlength="6" inputmode="numeric" placeholder="अपना गुप्त Owner PIN डालें">
+      <div style="background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.45);border-radius:10px;padding:8px 10px;margin:6px 0 10px;font-size:11.5px;color:#BBF7D0;line-height:1.45;">
+        🔒 <strong>100% निजी सुरक्षा (Zero-Access Privacy):</strong> आपका Owner PIN केवल आपके फोन में एन्क्रिप्टेड रहता है — आम ग्राहक या Seller/Developer भी आपका डैशबोर्ड नहीं खोल सकते।
       </div>
-      <div class="field" id="ownerPinConfirmWrap" style="display:none;">
-        <label>नया Owner PIN दोबारा डालें (Confirm)</label>
-        <input type="password" id="owner-pin-confirm" maxlength="6" inputmode="numeric" placeholder="वही 4-6 अंक का PIN दोबारा लिखें">
+      <p class="hint" id="ownerAuthHint">यह पैनल केवल दुकानदार के लिए सुरक्षित है। खोलने के लिए अपना निजी गुप्त Owner PIN डालें।</p>
+
+      <div id="ownerLoginMode">
+        <div class="field">
+          <label id="ownerPinLabel">अपना निजी गुप्त Owner PIN</label>
+          <input type="password" id="owner-pin-input" maxlength="6" inputmode="numeric" placeholder="अपना गुप्त Owner PIN डालें">
+        </div>
+        <button type="button" class="btn-gold" id="ownerPinBtn" style="min-height:48px;" onclick="unlockOwner()">🔓 डैशबोर्ड खोलें</button>
+        <button type="button" class="btn-outline" id="ownerShowActivateBtn" style="min-height:48px;margin-top:8px;width:100%;" onclick="toggleOwnerActivationMode(true)">🔑 पहली बार खोल रहे हैं या PIN भूल गए? (1-Time कोड डालें)</button>
       </div>
-      <button type="button" class="btn-gold" id="ownerPinBtn" onclick="unlockOwner()">🔓 डैशबोर्ड खोलें</button>
+
+      <div id="ownerActivateMode" style="display:none;">
+        <div style="background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;color:#FDE68A;line-height:1.45;">
+          <div>आपकी Device ID: <strong id="ownerDeviceIdText">...</strong></div>
+          <button type="button" class="btn-wa" style="min-height:48px;margin-top:6px;width:100%;font-size:12px;" onclick="requestOwnerSetupCodeOnWhatsApp()">📲 Seller से 1-Time Owner Code मंगवाएं</button>
+        </div>
+        <div class="field">
+          <label>Seller से मिला 1-Time Setup Code</label>
+          <input type="text" id="owner-setup-code-input" placeholder="OWNSET-261223-XXXXXX" autocapitalize="characters" style="text-transform:uppercase;">
+        </div>
+        <div class="field">
+          <label>अपना नया गुप्त Owner PIN बनाएं (4–6 अंक)</label>
+          <input type="password" id="owner-new-pin-input" maxlength="6" inputmode="numeric" placeholder="नया गुप्त PIN">
+        </div>
+        <div class="field">
+          <label>नया Owner PIN दोबारा डालें</label>
+          <input type="password" id="owner-new-pin-confirm" maxlength="6" inputmode="numeric" placeholder="वही PIN दोबारा डालें">
+        </div>
+        <button type="button" class="btn-gold" style="min-height:48px;" onclick="activateOwnerWithSetupCode()">🔐 अपना निजी PIN सेट करें और खोलें</button>
+        <button type="button" class="btn-outline" id="ownerBackToLoginBtn" style="min-height:48px;margin-top:8px;width:100%;" onclick="toggleOwnerActivationMode(false)">← वापस PIN लॉगिन पर जाएं</button>
+      </div>
     </div>
 
     <div id="owner-panel" style="display:none;">
@@ -1039,7 +1063,11 @@
         <div class="stat-box"><div class="stat-num" id="ownStatStudents">0</div><div class="stat-lbl">छात्र</div></div>
         <div class="stat-box"><div class="stat-num" id="ownStatRevenue">₹0</div><div class="stat-lbl">कुल कमाई</div></div>
       </div>
-      <button type="button" class="btn-gold" style="margin-bottom:8px;" onclick="openAppQrModal()">📲 दुकान का App QR स्कैनर (ग्राहक के लिए प्रिंट / शेयर करें)</button>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" id="ownerBrandingBtn" class="btn-outline" style="min-height:48px;font-size:12px;font-weight:800;border-color:var(--gold);color:var(--gold);" onclick="if(window.LaxmiNative && window.LaxmiNative.openShopBranding){window.LaxmiNative.openShopBranding();}">🎨 नाम, लोगो &amp; रंग बदलें</button>
+        <button type="button" class="btn-outline" style="min-height:48px;font-size:12px;font-weight:800;border-color:#22C55E;color:#86EFAC;" onclick="if(window.LaxmiNative && window.LaxmiNative.openFreeGuide){window.LaxmiNative.openFreeGuide();}">📘 FREE सेटअप गाइड पढ़ें</button>
+      </div>
+      <button type="button" class="btn-gold" style="margin-bottom:8px;min-height:48px;" onclick="openAppQrModal()">📲 दुकान का App QR स्कैनर (ग्राहक के लिए प्रिंट / शेयर करें)</button>
       <!-- INVENTORY COUNTS STRIP + DUMMY VS REAL MODE INDICATOR -->
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="stat-box" style="display:flex;justify-content:space-between;align-items:center;padding:8px 11px;">
@@ -1357,7 +1385,7 @@
           <div class="field">
             <label>OTP भेजने का तरीका</label>
             <select id="otp-mode-sel">
-              <option value="preview">तुरंत स्क्रीन वाला Demo OTP (फ्री)</option>
+              <option value="preview">तुरंत स्क्रीन वाला OTP (फ्री)</option>
               <option value="webhook">असली SMS Webhook (Fast2SMS / MSG91 Apps Script)</option>
               <option value="master">तय Master OTP कोड</option>
             </select>

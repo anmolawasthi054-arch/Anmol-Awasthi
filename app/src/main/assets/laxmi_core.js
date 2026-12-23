@@ -302,8 +302,8 @@
         list = [
           {
             'Booking ID': 'LMS-2601',
-            'CustomerId': custMob ? ('LMS-' + custMob.slice(-4) + '-2601') : 'LMS-DEMO-2601',
-            'Customer Name': (state.user.name && state.user.name !== 'Customer') ? state.user.name : 'ग्राहक (डेमो)',
+            'CustomerId': custMob ? ('LMS-' + custMob.slice(-4) + '-2601') : 'LMS-CUST-2601',
+            'Customer Name': (state.user.name && state.user.name !== 'Customer') ? state.user.name : 'सम्मानित ग्राहक',
             'customerPhone': custMob,
             'Mobile Number': custMob,
             'repairPhone': SHOP_PHONE,
@@ -2055,111 +2055,155 @@
     }
   };
 
-  // ==================== 7. OWNER CONTROL DASHBOARD (ZERO VISIBLE PIN HINTS) ====================
-  function resolveSecretOwnerPin() {
-    if (window.LaxmiNative && typeof window.LaxmiNative.getOwnerPin === 'function') {
-      return String(window.LaxmiNative.getOwnerPin() || '').trim();
+  // ==================== 7. OWNER CONTROL DASHBOARD (ZERO-ACCESS 1-TIME CODE SECURITY) ====================
+  function hasCustomOwnerPinConfigured() {
+    if (window.LaxmiNative && typeof window.LaxmiNative.hasCustomOwnerPin === 'function') {
+      return !!window.LaxmiNative.hasCustomOwnerPin();
     }
-    return String(localStorage.getItem('lms_owner_pin') || '').trim();
+    return String(localStorage.getItem('lms_owner_pin') || '').trim().length >= 4;
   }
 
-  function hasOwnerPinConfigured() {
-    if (window.LaxmiNative && typeof window.LaxmiNative.hasOwnerPin === 'function') {
-      return !!window.LaxmiNative.hasOwnerPin();
+  function getDeviceIdSafe() {
+    if (window.LaxmiNative && typeof window.LaxmiNative.getDeviceId === 'function') {
+      return String(window.LaxmiNative.getDeviceId() || '').trim();
     }
-    return resolveSecretOwnerPin().length >= 4;
+    return 'LMS-DEMO-WEB';
   }
+
+  window.toggleOwnerActivationMode = function(showActivate) {
+    var loginEl = document.getElementById('ownerLoginMode');
+    var actEl = document.getElementById('ownerActivateMode');
+    var devEl = document.getElementById('ownerDeviceIdText');
+    var backBtn = document.getElementById('ownerBackToLoginBtn');
+    var hasPin = hasCustomOwnerPinConfigured();
+    if (devEl) devEl.textContent = getDeviceIdSafe() || 'Unavailable';
+    if (loginEl) loginEl.style.display = showActivate ? 'none' : 'block';
+    if (actEl) actEl.style.display = showActivate ? 'block' : 'none';
+    if (backBtn) backBtn.style.display = hasPin ? 'block' : 'none';
+  };
+
+  window.requestOwnerSetupCodeOnWhatsApp = function() {
+    var devId = getDeviceIdSafe();
+    var msg = 'नमस्ते सर! 🙏\nमुझे अपनी दुकान का Owner Panel चालू / रीसेट करने के लिए 1-Time Owner Setup Code चाहिए।\n\nDevice ID: ' + devId + '\n\nकृपया मुझे 1-Time Code भेज दें ताकि मैं अपना गुप्त PIN खुद बना सकूँ।';
+    var waPhone = '';
+    if (window.LaxmiNative && typeof window.LaxmiNative.getSellerWhatsApp === 'function') {
+      waPhone = String(window.LaxmiNative.getSellerWhatsApp() || '').replace(/\D/g, '');
+    }
+    if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
+      window.LaxmiNative.openWhatsAppTo(waPhone, msg);
+    } else {
+      window.location.href = 'https://wa.me/' + (waPhone || '') + '?text=' + encodeURIComponent(msg);
+    }
+  };
 
   function syncOwnerAuthUi() {
-    var configured = hasOwnerPinConfigured();
     var titleEl = document.getElementById('ownerAuthTitle');
     var hintEl = document.getElementById('ownerAuthHint');
-    var labelEl = document.getElementById('ownerPinLabel');
-    var pinEl = document.getElementById('owner-pin-input');
-    var confirmWrap = document.getElementById('ownerPinConfirmWrap');
-    var btnEl = document.getElementById('ownerPinBtn');
-    if (!titleEl || !btnEl) return;
-    if (!configured) {
-      titleEl.textContent = '✨ अपना नया Owner PIN बनाएं (First-Time Setup)';
-      if (hintEl) hintEl.textContent = 'Demo में सभी Owner Features (Bookings, Stock, Ledger, Growth Book) देखने के लिए अपना खुद का 4-6 अंक का निजी PIN सेट करें। यह PIN सिर्फ आपके फोन में सुरक्षित रहेगा।';
-      if (labelEl) labelEl.textContent = 'नया निजी Owner PIN (4-6 अंक)';
-      if (pinEl) pinEl.placeholder = 'अपना नया 4-6 अंक का PIN चुनें';
-      if (confirmWrap) confirmWrap.style.display = 'block';
-      btnEl.textContent = '✅ नया PIN सेट करें और डैशबोर्ड खोलें';
-    } else {
+    var devEl = document.getElementById('ownerDeviceIdText');
+    var hasPin = hasCustomOwnerPinConfigured();
+    if (devEl) devEl.textContent = getDeviceIdSafe() || 'Unavailable';
+    if (!titleEl) return;
+    if (hasPin) {
       titleEl.textContent = '🔐 दुकानदार लॉगिन (Owner Control)';
-      if (hintEl) hintEl.textContent = 'यहां से बुकिंग, डिजिटल ID कार्ड, छात्र पास मंजूरी, स्टोर रेट, फोटो/वीडियो, PDF बुक लॉकर और OTP सेटिंग्स चलाएं।';
-      if (labelEl) labelEl.textContent = 'गुप्त Owner PIN';
-      if (pinEl) pinEl.placeholder = 'अपना गुप्त Owner PIN डालें';
-      if (confirmWrap) confirmWrap.style.display = 'none';
-      btnEl.textContent = '🔓 डैशबोर्ड खोलें';
+      if (hintEl) hintEl.textContent = 'यह पैनल केवल दुकानदार के लिए सुरक्षित है। खोलने के लिए अपना निजी गुप्त Owner PIN डालें।';
+      window.toggleOwnerActivationMode(false);
+    } else {
+      titleEl.textContent = '🔑 पहला सेटअप (Owner Activation)';
+      if (hintEl) hintEl.textContent = 'आम ग्राहक नया PIN नहीं बना सकते। अपना निजी Owner PIN सेट करने के लिए Seller से मिला 1-Time Setup Code डालें।';
+      window.toggleOwnerActivationMode(true);
     }
   }
   window.syncOwnerAuthUi = syncOwnerAuthUi;
 
-  window.unlockOwner = function() {
-    var pinEl = document.getElementById('owner-pin-input');
-    var confirmEl = document.getElementById('owner-pin-confirm');
-    var rawPin = pinEl ? pinEl.value.replace(/\D/g, '').slice(0, 6) : '';
-
-    if (!hasOwnerPinConfigured()) {
-      var rawConfirm = confirmEl ? confirmEl.value.replace(/\D/g, '').slice(0, 6) : '';
-      if (rawPin.length < 4) {
-        window.showToast('Kam se kam 4 digits ka naya Owner PIN banayein.', true);
-        return;
-      }
-      if (rawPin !== rawConfirm) {
-        window.showToast('Dono PIN match nahi kar rahe! Kripya ek jaisa PIN dalein.', true);
-        return;
-      }
-      var savedOk = true;
-      if (window.LaxmiNative && typeof window.LaxmiNative.setOwnerPin === 'function') {
-        savedOk = window.LaxmiNative.setOwnerPin(rawPin);
-      } else {
-        localStorage.setItem('lms_owner_pin', rawPin);
-      }
-      if (!savedOk) {
-        window.showToast('PIN save nahi ho paya — 4 se 6 digits dalein.', true);
-        return;
-      }
-      if (pinEl) pinEl.value = '';
-      if (confirmEl) confirmEl.value = '';
-      syncOwnerAuthUi();
-      state.ownerUnlocked = true;
-      var authBoxNew = document.getElementById('owner-auth-box');
-      var panelNew = document.getElementById('owner-panel');
-      if (authBoxNew) authBoxNew.style.display = 'none';
-      if (panelNew) panelNew.style.display = 'block';
-      renderOwnerDashboard();
-      window.showToast('Aapka naya निजी Owner PIN set ho gaya aur Dashboard khul gaya!');
-      return;
-    }
-
-    var expected = resolveSecretOwnerPin();
-    if (!rawPin || rawPin !== expected) {
-      window.showToast('Galat PIN! Kripya apna secret Owner PIN dalein.', true);
-      return;
-    }
+  function openOwnerPanelAfterAuth(toastMsg) {
     state.ownerUnlocked = true;
     var authBox = document.getElementById('owner-auth-box');
     var panel = document.getElementById('owner-panel');
     if (authBox) authBox.style.display = 'none';
     if (panel) panel.style.display = 'block';
     renderOwnerDashboard();
-    window.showToast('Owner Dashboard unlock ho gaya (Live Control Active)!');
+    window.showToast(toastMsg || 'Owner Dashboard unlock ho gaya (Live Control Active)!');
+  }
+
+  window.activateOwnerWithSetupCode = function() {
+    var codeEl = document.getElementById('owner-setup-code-input');
+    var pinEl = document.getElementById('owner-new-pin-input');
+    var confirmEl = document.getElementById('owner-new-pin-confirm');
+    var code = codeEl ? String(codeEl.value || '').trim().toUpperCase() : '';
+    var p1 = pinEl ? String(pinEl.value || '').replace(/\D/g, '').slice(0, 6) : '';
+    var p2 = confirmEl ? String(confirmEl.value || '').replace(/\D/g, '').slice(0, 6) : '';
+    if (!code) {
+      window.showToast('कृपया Seller से मिला 1-Time Setup Code डालें।', true);
+      return;
+    }
+    if (p1.length < 4) {
+      window.showToast('कृपया कम से कम 4 अंकों का नया गुप्त PIN डालें।', true);
+      return;
+    }
+    if (p1 !== p2) {
+      window.showToast('दोनों PIN एक जैसे नहीं हैं — दोबारा जांचें।', true);
+      return;
+    }
+    if (window.LaxmiNative && typeof window.LaxmiNative.activateOwnerWithCode === 'function') {
+      try {
+        var rawRes = window.LaxmiNative.activateOwnerWithCode(code, p1);
+        var res = JSON.parse(rawRes || '{}');
+        if (!res.ok) {
+          window.showToast(res.msg || 'गलत 1-Time Setup Code!', true);
+          return;
+        }
+        if (codeEl) codeEl.value = '';
+        if (pinEl) pinEl.value = '';
+        if (confirmEl) confirmEl.value = '';
+        openOwnerPanelAfterAuth(res.msg);
+      } catch (e) {
+        window.showToast('Activation में समस्या आई — दोबारा प्रयास करें।', true);
+      }
+    } else {
+      window.showToast('1-Time Owner Code केवल Android ऐप में सत्यापित होता है।', true);
+    }
+  };
+
+  window.unlockOwner = function() {
+    var pinEl = document.getElementById('owner-pin-input');
+    var rawPin = pinEl ? pinEl.value.replace(/\D/g, '').slice(0, 6) : '';
+    if (!rawPin || rawPin.length < 4) {
+      window.showToast('कृपया अपना सही निजी Owner PIN डालें।', true);
+      return;
+    }
+
+    var verified = false;
+    if (window.LaxmiNative && typeof window.LaxmiNative.verifyOwnerPin === 'function') {
+      verified = !!window.LaxmiNative.verifyOwnerPin(rawPin);
+    } else {
+      var localPin = String(localStorage.getItem('lms_owner_pin') || '').trim();
+      verified = localPin.length >= 4 && rawPin === localPin;
+    }
+
+    if (!verified) {
+      window.showToast('गलत PIN! केवल दुकानदार ही अपना निजी Owner PIN डालकर खोल सकते हैं।', true);
+      return;
+    }
+    if (pinEl) pinEl.value = '';
+    openOwnerPanelAfterAuth('Owner Dashboard unlock ho gaya (Live Control Active)!');
   };
 
   window.changeOwnerSecretPin = function() {
+    if (!state.ownerUnlocked) {
+      window.showToast('Pehle Owner Panel unlock karein.', true);
+      return;
+    }
     var raw = getVal('ownNewPinInput').replace(/\D/g, '').slice(0, 6);
     if (raw.length < 4) {
       window.showToast('Kam se kam 4 digits ka naya PIN dalein.', true);
       return;
     }
-    var ok = true;
+    var ok = false;
     if (window.LaxmiNative && typeof window.LaxmiNative.setOwnerPin === 'function') {
-      ok = window.LaxmiNative.setOwnerPin(raw);
+      ok = !!window.LaxmiNative.setOwnerPin(raw);
     } else {
       localStorage.setItem('lms_owner_pin', raw);
+      ok = true;
     }
     if (ok) {
       setVal('ownNewPinInput', '');
@@ -3336,9 +3380,17 @@
   };
 
   window.confirmBookPinUnlock = function() {
-    var entered = getVal('bookPinInput');
-    var expected = resolveSecretOwnerPin();
-    if (!entered || entered !== expected) {
+    var entered = String(getVal('bookPinInput') || '').replace(/\D/g, '').slice(0, 6);
+    var verified = false;
+    if (entered.length >= 4) {
+      if (window.LaxmiNative && typeof window.LaxmiNative.verifyOwnerPin === 'function') {
+        verified = !!window.LaxmiNative.verifyOwnerPin(entered);
+      } else {
+        var localPin = String(localStorage.getItem('lms_owner_pin') || '').trim();
+        verified = localPin.length >= 4 && entered === localPin;
+      }
+    }
+    if (!verified) {
       window.showToast('गलत PIN! कृपया अपना सही गुप्त Owner PIN डालें।', true);
       return;
     }

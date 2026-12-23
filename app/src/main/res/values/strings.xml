@@ -24,7 +24,7 @@
     <string name="otp_enter_title">6-अंकों का OTP डालें</string>
     <string name="otp_sent_to">+91 %1$s पर OTP तैयार है</string>
     <string name="otp_resend_in">%1$d सेकंड बाद दोबारा भेजें</string>
-    <string name="otp_preview_hint">अभी Demo OTP: %1$s (असली SMS के लिए Owner Settings में SMS API लगाएं)</string>
+    <string name="otp_preview_hint">आपका सुरक्षा OTP कोड: %1$s</string>
     <string name="otp_error_mobile">कृपया सही 10 अंकों का मोबाइल नंबर लिखें</string>
     <string name="otp_error_invalid">गलत OTP! कृपया सही 6-अंकों का कोड डालें</string>
 

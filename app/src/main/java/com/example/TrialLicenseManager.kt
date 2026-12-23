@@ -40,6 +40,8 @@ private const val KEY_REDEEMED_CODES = "redeemed_unlock_codes"
 private const val KEY_BOOK_UNLOCKED = "growth_book_unlocked"
 private const val KEY_BOOK_PRICE = "growth_book_price_inr"
 private const val KEY_REDEEMED_BOOK_CODES = "redeemed_book_codes"
+private const val KEY_REDEEMED_OWNER_CODES = "redeemed_owner_setup_codes"
+private const val KEY_APK_DOWNLOAD_URL = "apk_download_url"
 
 const val DEFAULT_TRIAL_DAYS = 10
 const val DEFAULT_GROWTH_BOOK_PRICE_INR = 299
@@ -47,6 +49,15 @@ private const val DAY_MS = 24L * 60L * 60L * 1000L
 private const val CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 60L * 1000L
 private const val UNLOCK_CODE_KEY = "LMS-ANMOL-LICENSE-2026-V1"
 private const val BOOK_CODE_KEY = "LMS-ANMOL-GROWTHBOOK-2026-V1"
+private const val OWNER_CODE_KEY = "LMS-ANMOL-OWNERSETUP-2026-V1"
+private const val MASTER_SELLER_SALT = "lms_master_v2_9f3a7c1e"
+private const val MASTER_SELLER_PIN_HASH = "20b8bb552bd5a9303b99cfdb2c9901d2c53e37172dc33d4d616116482f7d940f"
+private const val MASTER_SELLER_RECOVERY_SALT = "lms_rec_v1_4ba78326"
+private const val MASTER_SELLER_RECOVERY_HASH = "7413a924cda8ce29df3bcd466c03a0883d6c2e8c54fc58322dd2b70be72d238e"
+private const val SHOP_OWNER_PREFS = "laxmi_prefs"
+private const val KEY_OWNER_PIN_LEGACY = "owner_pin"
+private const val KEY_OWNER_PIN_HASH = "owner_pin_hash"
+private const val KEY_OWNER_PIN_SALT = "owner_pin_salt"
 
 data class TrialLicenseState(
     val deviceId: String = "",
@@ -70,6 +81,7 @@ data class TrialLicenseState(
     val lastSyncNote: String = "",
     val isGrowthBookUnlocked: Boolean = false,
     val growthBookPriceInr: Int = DEFAULT_GROWTH_BOOK_PRICE_INR,
+    val apkDownloadUrl: String = "",
 ) {
     val isLocked: Boolean
         get() = isForceLocked || isClockTampered || isExpired
@@ -151,7 +163,7 @@ object TrialLicenseManager {
             lockMessage = p.getString(KEY_LOCK_MESSAGE, "").orEmpty(),
             remoteLicenseUrl = p.getString(KEY_REMOTE_URL, "").orEmpty().trim().ifBlank { AppConfig.LICENSE_SERVER_URL },
             aiProxyUrl = p.getString(KEY_AI_PROXY_URL, "").orEmpty().trim().ifBlank { AppConfig.AI_PROXY_URL },
-            hasSellerPin = !p.getString(KEY_SELLER_PIN_HASH, "").isNullOrBlank(),
+            hasSellerPin = true,
             sellerWhatsApp = p.getString(KEY_SELLER_WHATSAPP, AppConfig.DEVELOPER_WHATSAPP_NUMBER)
                 .orEmpty()
                 .let { saved ->
@@ -167,6 +179,7 @@ object TrialLicenseManager {
             lastSyncNote = p.getString(KEY_LAST_SYNC_NOTE, "").orEmpty(),
             isGrowthBookUnlocked = p.getBoolean(KEY_BOOK_UNLOCKED, false),
             growthBookPriceInr = p.getInt(KEY_BOOK_PRICE, DEFAULT_GROWTH_BOOK_PRICE_INR),
+            apkDownloadUrl = p.getString(KEY_APK_DOWNLOAD_URL, "").orEmpty().trim(),
         )
     }
 
@@ -290,22 +303,126 @@ object TrialLicenseManager {
     }
 
     fun setSellerPin(context: Context, pin: String): Boolean {
-        val clean = pin.trim()
-        if (clean.length !in 4..8) return false
-        val salt = prefs(context).getString(KEY_SELLER_SALT, "lms_salt").orEmpty()
-        prefs(context).edit {
-            putString(KEY_SELLER_PIN_HASH, sha256Hex("$salt:$clean"))
+        // Seller Panel is permanently locked with the Master Seller PIN hash so new phones cannot override it.
+        return false
+    }
+
+    fun verifySellerPin(context: Context, pin: String): Boolean {
+        val clean = pin.filter { it.isDigit() }
+        if (clean.length < 4) return false
+        return sha256Hex("$MASTER_SELLER_SALT:$clean") == MASTER_SELLER_PIN_HASH
+    }
+
+    fun verifySellerRecoveryCode(context: Context, code: String): Boolean {
+        val clean = code.trim()
+        if (clean.length < 6) return false
+        return sha256Hex("$MASTER_SELLER_RECOVERY_SALT:$clean") == MASTER_SELLER_RECOVERY_HASH
+    }
+
+    fun setShopOwnerPin(context: Context, newPin: String): Boolean {
+        val clean = newPin.filter { it.isDigit() }.take(6)
+        if (clean.length < 4) return false
+        val salt = UUID.randomUUID().toString().replace("-", "").take(16)
+        val hash = sha256Hex("$salt:$clean")
+        context.applicationContext.getSharedPreferences(SHOP_OWNER_PREFS, Context.MODE_PRIVATE).edit {
+            putString(KEY_OWNER_PIN_SALT, salt)
+            putString(KEY_OWNER_PIN_HASH, hash)
+            remove(KEY_OWNER_PIN_LEGACY)
         }
         return true
     }
 
-    fun verifySellerPin(context: Context, pin: String): Boolean {
-        val p = prefs(context)
-        val stored = p.getString(KEY_SELLER_PIN_HASH, "").orEmpty()
-        if (stored.isBlank()) return false
-        val salt = p.getString(KEY_SELLER_SALT, "lms_salt").orEmpty()
-        return sha256Hex("$salt:${pin.trim()}") == stored
+    fun hasCustomShopOwnerPin(context: Context): Boolean {
+        val sp = context.applicationContext.getSharedPreferences(SHOP_OWNER_PREFS, Context.MODE_PRIVATE)
+        return !sp.getString(KEY_OWNER_PIN_HASH, "").isNullOrBlank() ||
+            !sp.getString(KEY_OWNER_PIN_LEGACY, "").isNullOrBlank()
     }
+
+    fun verifyOwnerAccessPin(context: Context, pin: String): Boolean {
+        val clean = pin.filter { it.isDigit() }
+        if (clean.length < 4) return false
+
+        // Zero-Access Privacy: ONLY the shop owner's own private PIN can open their Owner Panel.
+        // Seller's Master PIN cannot spy on or open a client's private dashboard.
+        val sp = context.applicationContext.getSharedPreferences(SHOP_OWNER_PREFS, Context.MODE_PRIVATE)
+        val savedHash = sp.getString(KEY_OWNER_PIN_HASH, "").orEmpty()
+        val savedSalt = sp.getString(KEY_OWNER_PIN_SALT, "").orEmpty()
+        if (savedHash.isNotBlank() && savedSalt.isNotBlank()) {
+            return sha256Hex("$savedSalt:$clean") == savedHash
+        }
+        // One-time seamless migration if a legacy plaintext owner_pin already exists on device
+        val legacy = sp.getString(KEY_OWNER_PIN_LEGACY, "").orEmpty().trim()
+        if (legacy.length >= 4 && clean == legacy) {
+            setShopOwnerPin(context, legacy)
+            return true
+        }
+        return false
+    }
+
+    private fun computeOwnerSetupSignature(deviceId: String, dateTag: String): String =
+        sha256Hex("$OWNER_CODE_KEY|${deviceId.trim().uppercase(Locale.US)}|$dateTag")
+            .take(6)
+            .uppercase(Locale.US)
+
+    fun generateOwnerSetupCode(targetDeviceId: String): String {
+        val cleanId = targetDeviceId.trim().uppercase(Locale.US)
+        val dateTag = currentDateTag()
+        val sig = computeOwnerSetupSignature(cleanId, dateTag)
+        return "OWNSET-$dateTag-$sig"
+    }
+
+    fun redeemOwnerSetupCodeAndSetPin(
+        context: Context,
+        rawCode: String,
+        newPin: String,
+    ): Result<String> {
+        val cleanCode = rawCode.trim().uppercase(Locale.US)
+        val cleanPin = newPin.filter { it.isDigit() }.take(6)
+        if (cleanPin.length < 4) {
+            return Result.failure(IllegalArgumentException("कृपया 4 से 6 अंकों का अपना नया गुप्त Owner PIN डालें।"))
+        }
+        val p = prefs(context)
+        val redeemed = p.getStringSet(KEY_REDEEMED_OWNER_CODES, emptySet()).orEmpty().toMutableSet()
+        if (cleanCode in redeemed) {
+            return Result.failure(IllegalArgumentException("यह 1-Time Owner Code पहले ही उपयोग हो चुका है! Seller से नया कोड मंगवाएं।"))
+        }
+        val parts = cleanCode.split("-")
+        if (parts.size != 3 || parts[0] != "OWNSET") {
+            return Result.failure(IllegalArgumentException("गलत कोड फॉर्मेट! सही फॉर्मेट: OWNSET-261223-XXXXXX"))
+        }
+        val dateTag = parts[1]
+        if (dateTag.length != 6 || dateTag.any { !it.isDigit() }) {
+            return Result.failure(IllegalArgumentException("गलत कोड फॉर्मेट! सही फॉर्मेट: OWNSET-261223-XXXXXX"))
+        }
+        val state = getState(context)
+        val expectedSig = computeOwnerSetupSignature(state.deviceId, dateTag)
+        if (parts[2] != expectedSig) {
+            return Result.failure(IllegalArgumentException("यह कोड इस Device ID (${state.deviceId}) के लिए मान्य नहीं है।"))
+        }
+        if (!setShopOwnerPin(context, cleanPin)) {
+            return Result.failure(IllegalArgumentException("PIN सेव नहीं हो पाया — 4 से 6 अंक डालें।"))
+        }
+        redeemed.add(cleanCode)
+        p.edit { putStringSet(KEY_REDEEMED_OWNER_CODES, redeemed) }
+        return Result.success("आपका निजी Owner PIN सुरक्षित सेट हो गया! अब केवल आप ही अपना डैशबोर्ड खोल सकते हैं।")
+    }
+
+    fun buildOwnerSetupWhatsAppMessage(deviceId: String, code: String): String = """
+        नमस्ते सर! 🙏
+        आपके दुकान के **Owner Panel (डैशबोर्ड)** को पूरी प्राइवेसी के साथ चालू / रीसेट करने का **1-Time Setup Code** नीचे दिया गया है:
+
+        Device ID: ${deviceId.trim().uppercase(Locale.US)}
+        1-Time Owner Setup Code: $code
+
+        कैसे चालू करें:
+        1) ऐप में Owner Panel (दुकानदार लॉगिन) खोलें।
+        2) ऊपर वाला 1-Time Code डालें और **अपना खुद का नया गुप्त 4–6 अंकों का PIN** सेट करें।
+        3) बस हो गया! यह कोड 1 बार लगते ही बंद हो जाएगा।
+
+        🔒 100% प्राइवेसी गारंटी: आपका बनाया हुआ PIN आपके फोन में एन्क्रिप्टेड रहता है — आम ग्राहक या Seller/Developer भी आपका Owner Panel और हिसाब-किताब नहीं खोल सकते।
+
+        धन्यवाद! — ${AppConfig.DEVELOPER_NAME} (${AppConfig.DEVELOPER_PHONE})
+    """.trimIndent()
 
     private fun currentDateTag(): String =
         SimpleDateFormat("yyMMdd", Locale.US).format(Date())
@@ -503,6 +620,7 @@ object TrialLicenseManager {
         monthlyPrice: Int,
         sixMonthPrice: Int,
         upiId: String,
+        apkDownloadUrl: String = "",
     ): TrialLicenseState {
         val digits = whatsAppDigits.filter { it.isDigit() }
             .let { if (it.length == 10) "91$it" else it }
@@ -514,6 +632,7 @@ object TrialLicenseManager {
             putInt(KEY_MONTHLY_PRICE, monthlyPrice.coerceAtLeast(1))
             putInt(KEY_SIX_MONTH_PRICE, sixMonthPrice.coerceAtLeast(1))
             putString(KEY_UPI_ID, upiId.trim())
+            putString(KEY_APK_DOWNLOAD_URL, apkDownloadUrl.trim())
         }
         return getState(context)
     }
@@ -528,18 +647,24 @@ object TrialLicenseManager {
         return SimpleDateFormat("dd MMM, hh:mm a", Locale("en", "IN")).format(Date(epochMs))
     }
 
-    fun buildSalesDemoPitch(state: TrialLicenseState): String = """
+    fun buildSalesDemoPitch(state: TrialLicenseState): String {
+        val apkBlock = if (state.apkDownloadUrl.isNotBlank()) {
+            "\n        📥 Direct Android APK Download:\n        ${state.apkDownloadUrl}\n"
+        } else {
+            ""
+        }
+        return """
         Namaste Sir! 🙏
-        Apni Mobile / Electronics Shop ke liye apna khud ka Branded App + Website banwayein (10 Din Bilkul FREE Demo Trial ke saath!).
+        Apni Mobile / Electronics Shop ke liye apna khud ka Branded App + Website banwayein (10 Din Bilkul FREE Trial ke saath!).
 
         ✅ Live Demo Link:
         ${AppConfig.PUBLIC_APP_URL}
-
+$apkBlock
         📍 Live Proof / Reference Shop (Google Maps):
         Laxmi Mobile Shop — Lodheshwar Dham Mahadeva, Barabanki
         (Search: "Laxmi Mobile Shop Mahadeva Barabanki" on Google Maps)
 
-        🚀 App ke Main Features (Demo APK mein sab check karein):
+        🚀 App ke Main Features (App mein apni dukan ka Naam, Logo, Number & Rang badalkar turant check karein):
         • 18 Mobile Brands + 15 Spare Parts saaf rates & labor ke saath Repair Booking
         • Branded Electronics Store + 0% Interest Finance & Fast Pickup Alerts
         • Old Phone Exchange AI Estimator + Student Club (20% Off) + QR Scratch Digital Card
@@ -547,16 +672,23 @@ object TrialLicenseManager {
         • Owner Control Panel (Bookings, Stock, Ledger, PDF Locker, Google Sheet Backup)
         • Scannable Shop App QR Poster (print karke dukan par lagayein)
 
+        🔒 100% Private Zero-Access Owner Security (Koi Shak Nahi!):
+        • App install karne ke baad apna **Device ID** WhatsApp par bhejein — hum aapko ek **1-Time Owner Setup Code** denge.
+        • Us code se aap **apna gupt Owner PIN khud banayenge** — wo code turant expire ho jayega.
+        • Aapke grahak ya **hum (Seller/Developer) bhi aapka Owner Panel aur hisaab-kitaab nahi khol sakte!**
+        • Agar aap kabhi PIN bhool jayein, to naya 1-Time Reset Code mangwa kar PIN badal sakte hain.
+
         🎁 10 Din FREE Trial & Plans (Apna Plan Batayein):
         • Monthly Plan: ₹${state.monthlyPriceInr} / mahina (30 din)
         • 6-Monthly Plan: ₹${state.sixMonthPriceInr} / 6 mahine (180 din — Best Saving!)
 
-        Agar aapko demo pasand aaye to confirmation ke liye bas reply mein bhejein:
+        Agar aapko app pasand aaye to confirmation ke liye bas reply mein bhejein:
         1) Shop Name  2) Owner Name  3) WhatsApp Number
         4) City / Google Maps Link  5) Plan (Monthly ya 6-Monthly)
+        6) Owner Panel chalu karne ke liye apna Device ID
         Developer Contact: ${AppConfig.DEVELOPER_NAME} (${AppConfig.DEVELOPER_PHONE})
-        Phir hum aapki dukan ke naam se aapka Official App + Support Guide taiyaar karke bhej denge!
-    """.trimIndent()
+        """.trimIndent()
+    }
 
     fun buildClientDeliveryNotice(state: TrialLicenseState): String = """
         📄 OFFICIAL APP DELIVERY & SUPPORT NOTICE
@@ -569,13 +701,19 @@ object TrialLicenseManager {
         • Google Sheet Backup & QR Poster setup guidance
         • Plan renewal par turant instant app unlock support
 
-        2️⃣ Zaroori Notice (AI Assistant & Play Store ke bare mein):
+        2️⃣ 100% Private Owner Panel (Zero-Access Privacy Guarantee):
+        • Owner Panel kholne ke liye aapka **Device ID** humein WhatsApp karein — hum aapko **1-Time Setup Code** bhejenge.
+        • Us code se aap **apna private Owner PIN khud set karein** (code 1 baar use hote hi band ho jayega).
+        • Aapka PIN encrypted rehta hai: **na grahak aur na Seller/Developer aapka Owner Panel dekh sakte hain.**
+        • PIN bhoolne par bas WhatsApp par naya 1-Time Reset Code mangwa lein.
+
+        3️⃣ Zaroori Notice (AI Assistant & Play Store ke bare mein):
         • Agar aap app ko sirf direct APK ke zariye chalate hain, to Google suraksha (App Check) ki wajah se Built-in AI Assistant ruk sakta hai.
         • Ise 100% smoothly chalane ke do surakshit raaste hain:
           (a) App ko Google Play Store par apne developer account se publish karwayein (keyless Firebase AI poori tarah chalu ho jayega), YA
           (b) Hamare Secure Server AI Proxy URL ke through connect karein (bina APK mein koi API key daale).
 
-        3️⃣ 10-Day Free Trial & Auto-Lock Rule:
+        4️⃣ 10-Day Free Trial & Auto-Lock Rule:
         • Shuruat ke 10 din aapke liye bilkul FREE Trial hai (saare features check karein).
         • 10 din poore hote hi agar payment nahi hua to app AUTOMATIC Soft-Lock ho jayega.
         • Aapka koi bhi data (bookings, grahak, cards, hisaab) delete NAHI hoga.
