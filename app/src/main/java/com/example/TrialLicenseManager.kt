@@ -81,7 +81,7 @@ data class TrialLicenseState(
     val lastSyncNote: String = "",
     val isGrowthBookUnlocked: Boolean = false,
     val growthBookPriceInr: Int = DEFAULT_GROWTH_BOOK_PRICE_INR,
-    val apkDownloadUrl: String = "",
+    val apkDownloadUrl: String = AppConfig.DEFAULT_APK_DOWNLOAD_URL,
 ) {
     val isLocked: Boolean
         get() = isForceLocked || isClockTampered || isExpired
@@ -179,7 +179,8 @@ object TrialLicenseManager {
             lastSyncNote = p.getString(KEY_LAST_SYNC_NOTE, "").orEmpty(),
             isGrowthBookUnlocked = p.getBoolean(KEY_BOOK_UNLOCKED, false),
             growthBookPriceInr = p.getInt(KEY_BOOK_PRICE, DEFAULT_GROWTH_BOOK_PRICE_INR),
-            apkDownloadUrl = p.getString(KEY_APK_DOWNLOAD_URL, "").orEmpty().trim(),
+            apkDownloadUrl = p.getString(KEY_APK_DOWNLOAD_URL, "").orEmpty().trim()
+                .ifBlank { AppConfig.DEFAULT_APK_DOWNLOAD_URL },
         )
     }
 

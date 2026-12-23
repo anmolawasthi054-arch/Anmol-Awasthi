@@ -4,6 +4,8 @@ object AppConfig {
     const val ASSET_BASE_URL = "https://appassets.androidplatform.net/assets/"
     const val BUNDLED_APP_URL = "${ASSET_BASE_URL}laxmi_app.html"
     const val PUBLIC_APP_URL = "https://anmolawasthi054-arch.github.io/Anmol-Awasthi/"
+    const val DEFAULT_APK_DOWNLOAD_URL =
+        "https://github.com/anmolawasthi054-arch/Anmol-Awasthi/releases/download/latest/Laxmi-Mobile-Shop.apk"
     const val WEB_APP_URL =
         "https://script.google.com/macros/s/AKfycbzAeW89wSI-43PQFNe4t4DDeVZIG_To0jQipE2RMzjOBBLv1ZsHgrFDr1t2Gotln3XJ/exec"
     const val AI_PROXY_URL =

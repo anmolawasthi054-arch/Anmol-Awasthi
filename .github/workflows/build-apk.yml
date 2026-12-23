@@ -10,6 +10,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -68,3 +70,18 @@ jobs:
           name: Laxmi-Mobile-Shop-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Copy APK with clean name
+        run: cp app/build/outputs/apk/debug/app-debug.apk Laxmi-Mobile-Shop.apk
+
+      - name: Publish direct APK download to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest Laxmi-Mobile-Shop.apk --clobber
+          else
+            gh release create latest Laxmi-Mobile-Shop.apk \
+              --title "Laxmi Mobile Shop — Latest Android APK" \
+              --notes "Direct Android APK download (no ZIP, no login needed)."
+          fi
