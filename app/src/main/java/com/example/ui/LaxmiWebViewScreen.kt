@@ -1288,6 +1288,55 @@ private class LaxmiNativeBridge(
     }
 
     @android.webkit.JavascriptInterface
+    fun askExchangeChat(
+        brand: String,
+        model: String,
+        condition: String,
+        age: String,
+        hasBill: Boolean,
+        problems: String,
+        minShopPrice: Int,
+        maxShopPrice: Int,
+        question: String,
+    ) {
+        scope.launch {
+            val result = LaxmiAiTools.chatExchangeMarketPrice(
+                context = context,
+                brand = brand,
+                model = model,
+                condition = condition,
+                age = age,
+                hasBill = hasBill,
+                problems = problems,
+                minShopPrice = minShopPrice.coerceAtLeast(500),
+                maxShopPrice = maxShopPrice.coerceAtLeast(minShopPrice.coerceAtLeast(500)),
+                userQuestion = question,
+            )
+            val payload = result.fold(
+                onSuccess = { json -> json.toString() },
+                onFailure = {
+                    val activeBrand = com.example.ShopBrandingManager.getConfig(context)
+                    JSONObject().apply {
+                        put("ok", false)
+                        put(
+                            "reply",
+                            "Abhi live online comparison server busy hai. Hamari dukan (${activeBrand.shopName}) ka safe minimum anuman ₹$minShopPrice – ₹$maxShopPrice hai (final rate physical check ke baad). Kripya thodi der baad dubara poochein ya ${activeBrand.displayPhone} par WhatsApp karein."
+                        )
+                        put("grounded", false)
+                    }.toString()
+                }
+            )
+            val quoted = JSONObject.quote(payload)
+            webView.post {
+                webView.evaluateJavascript(
+                    "window.onNativeExchangeChatResult && window.onNativeExchangeChatResult($quoted);",
+                    null
+                )
+            }
+        }
+    }
+
+    @android.webkit.JavascriptInterface
     fun verifyStudentId(dataUrl: String, name: String, college: String, roll: String) {
         scope.launch {
             val bmp = decodeDataUrlBitmap(dataUrl)

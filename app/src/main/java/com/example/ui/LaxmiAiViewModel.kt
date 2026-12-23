@@ -17,9 +17,11 @@ import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
+import com.google.firebase.ai.type.Tool
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import org.json.JSONArray
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -316,55 +318,7 @@ class LaxmiAiViewModel : ViewModel() {
     }
 
     private suspend fun callSecureAiProxy(proxyUrl: String, message: String, systemInstruction: String): String? =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val payload = JSONObject().apply {
-                    put("action", "ai_chat")
-                    put("message", message)
-                    put("systemInstruction", systemInstruction)
-                }.toString()
-
-                val postConn = (URL(proxyUrl).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    doOutput = true
-                    connectTimeout = 15000
-                    readTimeout = 30000
-                    instanceFollowRedirects = false
-                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                }
-
-                val rawBody = try {
-                    postConn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
-                    val code = postConn.responseCode
-                    if (code in listOf(301, 302, 303, 307, 308)) {
-                        val location = postConn.getHeaderField("Location").orEmpty()
-                        if (location.isBlank()) return@runCatching null
-                        val getConn = (URL(location).openConnection() as HttpURLConnection).apply {
-                            requestMethod = "GET"
-                            connectTimeout = 15000
-                            readTimeout = 30000
-                            instanceFollowRedirects = true
-                        }
-                        try {
-                            if (getConn.responseCode !in 200..299) return@runCatching null
-                            getConn.inputStream.bufferedReader().use { it.readText() }
-                        } finally {
-                            getConn.disconnect()
-                        }
-                    } else if (code in 200..299) {
-                        postConn.inputStream.bufferedReader().use { it.readText() }
-                    } else {
-                        return@runCatching null
-                    }
-                } finally {
-                    postConn.disconnect()
-                }
-
-                val json = runCatching { JSONObject(rawBody) }.getOrNull()
-                val text = json?.optString("reply").orEmpty().ifBlank { json?.optString("text").orEmpty() }
-                text.trim().takeIf { it.isNotEmpty() }
-            }.getOrNull()
-        }
+        LaxmiAiTools.callSecureAiProxy(proxyUrl, message, systemInstruction)
 
     private fun friendlyAiErrorMessage(e: Exception, activePhone: String): String {
         val raw = e.message.orEmpty().lowercase()
@@ -443,14 +397,81 @@ object LaxmiAiTools {
         }
     )
 
+    private fun exchangeChatModel(name: String, level: ThinkingLevel) = Firebase.ai.generativeModel(
+        modelName = name,
+        tools = listOf(Tool.googleSearch()),
+        generationConfig = generationConfig {
+            maxOutputTokens = 2048
+            thinkingConfig = thinkingConfig { thinkingLevel = level }
+        }
+    )
+
     private val primaryExchangeModel by lazy { exchangeModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
     private val fallbackExchangeModel by lazy { exchangeModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
+
+    private val primaryExchangeChatModel by lazy { exchangeChatModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
+    private val fallbackExchangeChatModel by lazy { exchangeChatModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
 
     private val primaryStudentModel by lazy { studentModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
     private val fallbackStudentModel by lazy { studentModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
 
     private val primaryAuditModel by lazy { auditModel("gemini-4-hydrogen", ThinkingLevel.LOW) }
     private val fallbackAuditModel by lazy { auditModel("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL) }
+
+    internal suspend fun callSecureAiProxy(
+        proxyUrl: String,
+        message: String,
+        systemInstruction: String,
+    ): String? = withContext(Dispatchers.IO) {
+        if (!proxyUrl.startsWith("https://")) return@withContext null
+        runCatching {
+            val payload = JSONObject().apply {
+                put("action", "ai_chat")
+                put("message", message)
+                put("systemInstruction", systemInstruction)
+            }.toString()
+
+            val postConn = (URL(proxyUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 15000
+                readTimeout = 30000
+                instanceFollowRedirects = false
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            }
+
+            val rawBody = try {
+                postConn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                val code = postConn.responseCode
+                if (code in listOf(301, 302, 303, 307, 308)) {
+                    val location = postConn.getHeaderField("Location").orEmpty()
+                    if (location.isBlank()) return@runCatching null
+                    val getConn = (URL(location).openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 15000
+                        readTimeout = 30000
+                        instanceFollowRedirects = true
+                    }
+                    try {
+                        if (getConn.responseCode !in 200..299) return@runCatching null
+                        getConn.inputStream.bufferedReader().use { it.readText() }
+                    } finally {
+                        getConn.disconnect()
+                    }
+                } else if (code in 200..299) {
+                    postConn.inputStream.bufferedReader().use { it.readText() }
+                } else {
+                    return@runCatching null
+                }
+            } finally {
+                postConn.disconnect()
+            }
+
+            val json = runCatching { JSONObject(rawBody) }.getOrNull()
+            val text = json?.optString("reply").orEmpty().ifBlank { json?.optString("text").orEmpty() }
+            text.trim().takeIf { it.isNotEmpty() }
+        }.getOrNull()
+    }
 
     private suspend fun streamWithFallback(
         primary: GenerativeModel,
@@ -510,30 +531,182 @@ object LaxmiAiTools {
         hasBill: Boolean,
         problems: String,
     ): Result<JSONObject> {
+        val c = ShopBrandingManager.getConfig(context)
+        val promptText = """
+            You are a conservative wholesale mobile buyer for ${c.shopName} (${c.address}).
+            Estimate a VERY SAFE, MINIMUM local offline shop buyback / exchange price range in INR (NOT Flipkart/Amazon retail price, leave generous shopkeeper margin for inspection, depreciation, dead-stock risk and repairs):
+            Brand: $brand
+            Model: $model
+            Physical Condition: $condition
+            Device Age: $age
+            Original Bill & Box Available: ${if (hasBill) "Yes" else "No"}
+            Issues: ${problems.ifBlank { "None reported" }}
+            Strict rules:
+            - Budget Android phones (1-2 yrs old): typically Rs 1200 to Rs 3500 max.
+            - Mid-range 5G phones (1-2 yrs old): typically Rs 3500 to Rs 7500 max.
+            - Flagship / older iPhones (12/13): keep minimum wholesale buyback Rs 7000 to Rs 16000 max depending on condition.
+            - If cracked/issue/no bill, deduct heavily.
+            - minPrice must be at least 500, and maxPrice should be only 10-20% above minPrice.
+            - bonus must be strictly between 100 and 300 INR (small upgrade store bonus).
+            - summary: concise Hinglish note reminding that final price is decided only after physical inspection at ${c.shopName}. No emojis.
+        """.trimIndent()
         return try {
-            val c = ShopBrandingManager.getConfig(context)
-            val promptText = """
-                Estimate a realistic Indian second-hand trade-in exchange price range in INR for ${c.shopName} (${c.address}):
-                Brand: $brand
-                Model: $model
-                Physical Condition: $condition
-                Device Age: $age
-                Original Bill Available: ${if (hasBill) "Yes" else "No"}
-                Issues: ${problems.ifBlank { "None reported" }}
-                Give fair local shop resale prices (minPrice, maxPrice), extra store upgrade bonus (500 to 1500), and a concise encouraging Hindi-English mix summary without emojis.
-            """.trimIndent()
             val jsonText = runToolPrompt(
                 context = context,
                 textPrompt = promptText,
                 firebasePrimary = primaryExchangeModel,
                 firebaseFallback = fallbackExchangeModel,
             )
-            Result.success(JSONObject(jsonText))
+            Result.success(normalizeExchangeJson(JSONObject(jsonText)))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Exchange AI failed", e)
-            Result.failure(e)
+            Log.w(TAG, "Exchange AI primary failed; trying secure AI proxy fallback", e)
+            val proxyText = callSecureAiProxy(
+                proxyUrl = TrialLicenseManager.getAiProxyUrl(context),
+                message = promptText + "\nReturn ONLY valid JSON: {\"minPrice\":2000,\"maxPrice\":2600,\"bonus\":200,\"summary\":\"...\"}",
+                systemInstruction = "Return strict JSON only. No markdown fences.",
+            )
+            val parsed = proxyText?.let { raw ->
+                val clean = raw.substringAfter("{").substringBeforeLast("}")
+                runCatching { JSONObject("{$clean}") }.getOrNull()
+            }
+            if (parsed != null) {
+                Result.success(normalizeExchangeJson(parsed))
+            } else {
+                Log.e(TAG, "Exchange AI failed", e)
+                Result.failure(e)
+            }
+        }
+    }
+
+    private fun normalizeExchangeJson(raw: JSONObject): JSONObject {
+        val rawMin = raw.optInt("minPrice", raw.optInt("minPriceInr", 1500)).coerceAtLeast(500)
+        val rawMax = raw.optInt("maxPrice", raw.optInt("maxPriceInr", rawMin + 600)).coerceAtLeast(rawMin + 400)
+        val bonus = raw.optInt("bonus", raw.optInt("bonusOfferInr", 200)).coerceIn(0, 300)
+        val summary = raw.optString("summary", raw.optString("verdict", "")).trim()
+        return JSONObject().apply {
+            put("minPriceInr", rawMin)
+            put("maxPriceInr", rawMax)
+            put("bonusOfferInr", bonus)
+            put("verdict", summary.ifBlank { "Ye minimum estimated shop buyback range hai — final rate live checking ke baad pakka hoga." })
+            put("newPhoneTip", "Naye phone upgrade par ₹$bonus tak extra exchange bonus mil sakta hai (live inspection ke baad).")
+        }
+    }
+
+    suspend fun chatExchangeMarketPrice(
+        context: Context,
+        brand: String,
+        model: String,
+        condition: String,
+        age: String,
+        hasBill: Boolean,
+        problems: String,
+        minShopPrice: Int,
+        maxShopPrice: Int,
+        userQuestion: String,
+    ): Result<JSONObject> {
+        val c = ShopBrandingManager.getConfig(context)
+        val phoneTitle = "$brand $model".trim().ifBlank { "Customer Phone" }
+        val systemPrompt = """
+            You are ${c.shopName}'s smart Mobile Exchange Advisor (${c.address}, Phone: ${c.displayPhone}).
+            When comparing exchange prices, use live Google Search results when available to check official Indian online listings and resale benchmarks (Flipkart, Amazon India, Cashify, OLX / other e-commerce sites).
+            Reply in concise, clear, polite Hinglish (6 to 8 short lines max, no raw markdown tables, no hashtags or stars).
+            Always cover these 3 points clearly:
+            1. Flipkart / Amazon / Online price: mention new or refurbished/exchange price found in search. Clearly distinguish NEW retail price vs USED resale price! If exact current price isn't found in search, explicitly say "lagbhag anumanit range".
+            2. Dusre Resale Platform (Cashify / OLX / etc.): approximate second-hand benchmark.
+            3. Hamari Dukan (${c.shopName}) ka Safe Minimum Offer: Rs $minShopPrice se Rs $maxShopPrice (bina courier wait, order cancel ya fake buyer risk ke instant checking & payment; final rate physical test ke baad).
+            Never promise a higher price than Rs $maxShopPrice unless the phone is flagship + mint + bill/box, and never claim fake live numbers if you don't see them in search results.
+        """.trimIndent()
+        val fullPrompt = """
+            $systemPrompt
+
+            Device Details:
+            Phone: $phoneTitle
+            Condition: $condition
+            Age: $age
+            Bill & Box: ${if (hasBill) "Available" else "Not Available"}
+            Issues: ${problems.ifBlank { "None" }}
+            Shop Minimum Safe Estimate: Rs $minShopPrice - Rs $maxShopPrice
+
+            Customer Question: $userQuestion
+        """.trimIndent()
+
+        try {
+            val appContext = context.applicationContext ?: context
+            if (FirebaseApp.getApps(appContext).isEmpty()) {
+                FirebaseApp.initializeApp(appContext)
+            }
+            val response = try {
+                withTimeout(PRIMARY_TIMEOUT_MS) {
+                    primaryExchangeChatModel.generateContent(fullPrompt)
+                }
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                Log.w(TAG, "Primary exchange chat model timed out; falling back", e)
+                withTimeout(FALLBACK_TIMEOUT_MS) {
+                    fallbackExchangeChatModel.generateContent(fullPrompt)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (!isTransientAiFailure(e)) throw e
+                Log.w(TAG, "Primary exchange chat model transient error; falling back", e)
+                currentCoroutineContext().ensureActive()
+                withTimeout(FALLBACK_TIMEOUT_MS) {
+                    fallbackExchangeChatModel.generateContent(fullPrompt)
+                }
+            }
+
+            val replyText = response.text.orEmpty().trim()
+            val sourcesArr = JSONArray()
+            val seenUris = mutableSetOf<String>()
+            val chunks = response.candidates.firstOrNull()?.groundingMetadata?.groundingChunks.orEmpty()
+            for (chunk in chunks) {
+                val web = chunk.web ?: continue
+                val uri = web.uri.orEmpty().trim()
+                if (!uri.startsWith("https://") || !seenUris.add(uri)) continue
+                val title = web.title.orEmpty().ifBlank { web.domain.orEmpty().ifBlank { "Online Source" } }
+                sourcesArr.put(JSONObject().apply {
+                    put("title", title.take(48))
+                    put("uri", uri)
+                    put("domain", web.domain.orEmpty())
+                })
+                if (sourcesArr.length() >= 4) break
+            }
+
+            if (replyText.isNotBlank()) {
+                return Result.success(
+                    JSONObject().apply {
+                        put("ok", true)
+                        put("reply", replyText)
+                        put("grounded", sourcesArr.length() > 0)
+                        put("sources", sourcesArr)
+                    }
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Exchange chat Firebase AI failed; falling back to secure proxy", e)
+        }
+
+        val proxyReply = callSecureAiProxy(
+            proxyUrl = TrialLicenseManager.getAiProxyUrl(context),
+            message = "Phone: $phoneTitle, Condition: $condition, Age: $age, Bill: ${if (hasBill) "Yes" else "No"}, Issues: $problems. Shop minimum offer: Rs $minShopPrice-Rs $maxShopPrice. User question: $userQuestion",
+            systemInstruction = systemPrompt + " Clearly mention this is an estimated market range because live web search is offline.",
+        )
+        return if (!proxyReply.isNullOrBlank()) {
+            Result.success(
+                JSONObject().apply {
+                    put("ok", true)
+                    put("reply", proxyReply)
+                    put("grounded", false)
+                    put("sources", JSONArray())
+                }
+            )
+        } else {
+            Result.failure(IllegalStateException("Exchange AI chat unreachable"))
         }
     }
 
@@ -575,13 +748,13 @@ object LaxmiAiTools {
     }
 
     suspend fun auditAccounts(context: Context, statsSummary: String): Result<String> {
+        val c = ShopBrandingManager.getConfig(context)
+        val promptText = """
+            You are ${c.shopName}'s Mathematical AI Accounting Assistant for Owner ${c.ownerName}.
+            Analyze these numbers and write a crisp 3-4 line Hinglish financial summary + profit growth tip without any emojis or markdown symbols:
+            $statsSummary
+        """.trimIndent()
         return try {
-            val c = ShopBrandingManager.getConfig(context)
-            val promptText = """
-                You are ${c.shopName}'s Mathematical AI Accounting Assistant for Owner ${c.ownerName}.
-                Analyze these numbers and write a crisp 3-4 line Hinglish financial summary + profit growth tip without any emojis or markdown symbols:
-                $statsSummary
-            """.trimIndent()
             val text = runToolPrompt(
                 context = context,
                 textPrompt = promptText,
@@ -592,14 +765,24 @@ object LaxmiAiTools {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.e(TAG, "Account audit AI failed", e)
-            Result.failure(e)
+            Log.w(TAG, "Account audit Firebase AI failed; trying proxy", e)
+            val proxyReply = callSecureAiProxy(
+                proxyUrl = TrialLicenseManager.getAiProxyUrl(context),
+                message = statsSummary,
+                systemInstruction = "You are ${c.shopName}'s Accounting Assistant. Write a crisp 3-4 line Hinglish financial summary + profit tip without emojis or markdown.",
+            )
+            if (!proxyReply.isNullOrBlank()) {
+                Result.success(proxyReply)
+            } else {
+                Log.e(TAG, "Account audit AI failed", e)
+                Result.failure(e)
+            }
         }
     }
 
     suspend fun generateSheetExecutiveNote(context: Context, payloadJson: String): String {
+        val c = ShopBrandingManager.getConfig(context)
         return try {
-            val c = ShopBrandingManager.getConfig(context)
             val root = JSONObject(payloadJson)
             val bookingsCount = root.optJSONArray("bookings")?.length() ?: 0
             val cardsCount = root.optJSONArray("digitalCards")?.length() ?: 0
@@ -608,17 +791,28 @@ object LaxmiAiTools {
             val videosCount = root.optJSONArray("videos")?.length() ?: 0
             val ledgerCount = root.optJSONArray("ledger")?.length() ?: 0
 
+            val summaryLine = "Bookings & Repairs: $bookingsCount, Golden Digital Cards: $cardsCount, Students: $studentsCount, Store Products: $productsCount, Videos: $videosCount, Ledger Entries: $ledgerCount."
             val promptText = """
                 You are ${c.shopName}'s Google Sheets Sync Assistant for Owner ${c.ownerName}.
                 Write a clean 2-line Hinglish executive note (without emojis or markdown symbols) summarizing today's master sheet sync counts:
-                Bookings & Repairs: $bookingsCount, Golden Digital Cards: $cardsCount, Students: $studentsCount, Store Products: $productsCount, Videos: $videosCount, Ledger Entries: $ledgerCount.
+                $summaryLine
             """.trimIndent()
-            runToolPrompt(
-                context = context,
-                textPrompt = promptText,
-                firebasePrimary = primaryAuditModel,
-                firebaseFallback = fallbackAuditModel,
-            )
+            try {
+                runToolPrompt(
+                    context = context,
+                    textPrompt = promptText,
+                    firebasePrimary = primaryAuditModel,
+                    firebaseFallback = fallbackAuditModel,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                callSecureAiProxy(
+                    proxyUrl = TrialLicenseManager.getAiProxyUrl(context),
+                    message = summaryLine,
+                    systemInstruction = "Write a clean 2-line Hinglish executive note for ${c.shopName} without emojis or markdown.",
+                ).orEmpty()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

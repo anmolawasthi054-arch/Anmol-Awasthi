@@ -1114,27 +1114,29 @@
 
   function computeMathExchange(brand, model, cond, age, hasBill, probs) {
     var text = (brand + ' ' + model).toLowerCase();
-    var base = /iphone 15|iphone 14|s23|s24|ultra|pro max/i.test(text) ? 28000 :
-      (/iphone 13|iphone 12|oneplus 11|oneplus 12|pixel/i.test(text) ? 18500 :
-      (/iphone|oneplus|reno|v29|v30|a54|a55|edge/i.test(text) ? 12000 : 7200));
-    if (cond === 'Like New') base *= 1.15;
-    else if (cond === 'Average') base *= 0.72;
-    else if (cond === 'Cracked / Issue') base *= 0.45;
-    if (age === 'Under 6 Months') base *= 1.12;
-    else if (age === '6-12 Months') base *= 0.95;
-    else if (age === '1-2 Years') base *= 0.8;
-    else if (age === '2+ Years') base *= 0.62;
-    if (!hasBill) base *= 0.85;
-    if (/crack|broken|dead|touch|display|board|tooti|kharab|band/i.test(probs || '')) base *= 0.7;
-    var minP = Math.max(1200, Math.round((base * 0.88) / 100) * 100);
-    var maxP = Math.max(minP + 800, Math.round((base * 1.06) / 100) * 100);
+    // Conservative minimum local offline buyback benchmarks (protects shop margin)
+    var base = /iphone 15|iphone 14|s23|s24|ultra|pro max/i.test(text) ? 16500 :
+      (/iphone 13|iphone 12|oneplus 11|oneplus 12|pixel/i.test(text) ? 10500 :
+      (/iphone|oneplus|reno|v29|v30|a54|a55|edge/i.test(text) ? 6200 : 3400));
+    if (cond === 'Like New') base *= 1.05;
+    else if (cond === 'Good') base *= 0.85;
+    else if (cond === 'Average') base *= 0.62;
+    else if (cond === 'Cracked / Issue') base *= 0.35;
+    if (age === 'Under 6 Months') base *= 1.0;
+    else if (age === '6-12 Months') base *= 0.82;
+    else if (age === '1-2 Years') base *= 0.65;
+    else if (age === '2+ Years') base *= 0.45;
+    if (!hasBill) base *= 0.78;
+    if (/crack|broken|dead|touch|display|board|tooti|kharab|band|battery/i.test(probs || '')) base *= 0.58;
+    var minP = Math.max(500, Math.round((base * 0.78) / 100) * 100);
+    var maxP = Math.max(minP + 500, Math.round((base * 0.94) / 100) * 100);
     return {
       ok: true,
       minPriceInr: minP,
       maxPriceInr: maxP,
-      bonusOfferInr: 500,
-      verdict: brand + ' ' + model + ' ke liye best shop exchange estimate ready hai.',
-      newPhoneTip: 'Naye 5G phone ke saath exchange par ₹500 extra bonus + Free 11D Tempered Glass milega.'
+      bonusOfferInr: 200,
+      verdict: brand + ' ' + model + ' ka ye minimum safe shop buyback estimate hai. Final rate dukan par physical check ke baad pakka hoga.',
+      newPhoneTip: 'Naye phone upgrade par ₹200 tak extra exchange bonus mil sakta hai (live inspection ke baad).'
     };
   }
 
@@ -1163,32 +1165,33 @@
     var resBox = document.getElementById('exchangeResultBox');
     if (!resBox) return;
     state.lastExchangeResult = data;
-    var minP = data.minPriceInr || 3500;
-    var maxP = data.maxPriceInr || 5000;
-    var bonus = data.bonusOfferInr || 500;
+    var minP = data.minPriceInr || 1500;
+    var maxP = data.maxPriceInr || (minP + 600);
+    var bonus = typeof data.bonusOfferInr === 'number' ? data.bonusOfferInr : 200;
 
     var upgSel = document.getElementById('exUpgradeTarget');
     var upgPrice = upgSel ? Number(upgSel.value) || 0 : 0;
     var upgLabel = (upgSel && upgSel.selectedIndex >= 0) ? upgSel.options[upgSel.selectedIndex].text : '';
     var netHtml = '';
     if (upgPrice > 0) {
-      var netPay = Math.max(500, upgPrice - (maxP + bonus));
+      // Conservative payout calculation using minP (protects shop margin)
+      var netPay = Math.max(500, upgPrice - (minP + bonus));
       netHtml = '<div style="background:rgba(196,245,66,0.12);border:1px solid var(--lime);border-radius:10px;padding:8px;margin-bottom:8px;">' +
         '<div style="font-size:10px;color:var(--lime);font-weight:800;">Naya Phone Upgrade: ' + escapeHtml(upgLabel) + '</div>' +
-        '<div style="font-size:15px;font-weight:900;color:#fff;">Counter Par Sirf Dein: <span style="color:var(--gold);">₹' + netPay + '</span> Only!</div>' +
+        '<div style="font-size:14px;font-weight:900;color:#fff;">Anumanit Net Pay (min rate): <span style="color:var(--gold);">₹' + netPay + '</span></div>' +
       '</div>';
     }
 
     resBox.style.display = 'block';
     resBox.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<span style="font-size:11px;color:var(--lime);font-weight:900;">⚡ Live Exchange Price</span>' +
-        (isAiPending ? '<span style="font-size:10px;color:var(--gold);">🤖 Gemini AI check kar raha hai...</span>' : '<span style="font-size:10px;color:#4ADE80;">✓ AI Verified</span>') +
+        '<span style="font-size:11px;color:var(--lime);font-weight:900;">⚡ Minimum Safe Exchange Rate</span>' +
+        (isAiPending ? '<span style="font-size:10px;color:var(--gold);">🤖 AI check kar raha hai...</span>' : '<span style="font-size:10px;color:#4ADE80;">✓ Rate Ready</span>') +
       '</div>' +
-      '<div style="font-size:22px;font-weight:900;color:#FFFFFF;margin:4px 0;">₹' + minP + ' – ₹' + maxP + '</div>' +
-      '<div style="display:inline-block;background:var(--lime);color:#07140E;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;margin-bottom:7px;">+ ₹' + bonus + ' Extra Shop Bonus</div>' +
+      '<div style="font-size:21px;font-weight:900;color:#FFFFFF;margin:4px 0;">₹' + minP + ' – ₹' + maxP + '</div>' +
+      '<div style="display:inline-block;background:var(--lime);color:#07140E;font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;margin-bottom:7px;">+ ₹' + bonus + ' tak Upgrade Bonus</div>' +
       netHtml +
       '<div style="font-size:11.5px;color:#E2E8F0;line-height:1.45;margin-bottom:6px;">' + escapeHtml(data.verdict || '') + '</div>' +
-      '<div style="font-size:11px;color:var(--gold);margin-bottom:9px;">💡 ' + escapeHtml(data.newPhoneTip || '') + '</div>' +
+      '<div style="font-size:10.5px;color:var(--gold);margin-bottom:9px;">💡 ' + escapeHtml(data.newPhoneTip || '') + '</div>' +
       '<button type="button" class="btn-wa" onclick="lockExchangeDeal()">🤝 Exchange Deal Lock Karein &amp; WhatsApp Bhejein</button>';
   }
 
@@ -1202,10 +1205,130 @@
     renderExchangeCard(data, false);
   };
 
+  // ==================== 3B. AI EXCHANGE COMPARE CHAT (FLIPKART / AMAZON / ONLINE) ====================
+  function appendExchangeChatBubble(role, text, meta) {
+    var list = document.getElementById('exchangeChatList');
+    if (!list) return null;
+    var wrap = document.createElement('div');
+    if (role === 'user') {
+      wrap.style.cssText = 'align-self:flex-end;max-width:88%;background:rgba(196,245,66,0.18);border:1px solid rgba(196,245,66,0.45);color:#FFFFFF;border-radius:10px 10px 2px 10px;padding:7px 9px;font-size:11.5px;line-height:1.4;';
+      wrap.textContent = text;
+    } else {
+      wrap.style.cssText = 'align-self:flex-start;max-width:95%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:#E2E8F0;border-radius:10px 10px 10px 2px;padding:8px 10px;font-size:11.5px;line-height:1.45;';
+      var badge = '';
+      if (meta && meta.loading) {
+        badge = '<div style="font-size:9.5px;color:var(--gold);font-weight:800;margin-bottom:3px;">🔍 Flipkart / Amazon / Cashify data check ho raha hai...</div>';
+      } else if (meta && meta.grounded) {
+        badge = '<div style="font-size:9.5px;color:#4ADE80;font-weight:800;margin-bottom:3px;">✓ Live Web Search Verified</div>';
+      } else if (meta) {
+        badge = '<div style="font-size:9.5px;color:var(--gold);font-weight:800;margin-bottom:3px;">ℹ अनुमानित मार्केट रेंज</div>';
+      }
+      var bodyHtml = escapeHtml(text || '').replace(/\n/g, '<br>');
+      var srcHtml = '';
+      if (meta && Array.isArray(meta.sources) && meta.sources.length > 0) {
+        srcHtml = '<div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,0.12);font-size:10px;color:#94A3B8;">Sources: ' +
+          meta.sources.map(function(s) {
+            var safeUrl = (s.uri && /^https:\/\//i.test(s.uri)) ? s.uri : '';
+            if (!safeUrl) return '';
+            return '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener" style="color:var(--lime);text-decoration:underline;margin-right:7px;">' + escapeHtml(s.title || s.domain || 'Link') + '</a>';
+          }).join('') +
+        '</div>';
+      }
+      wrap.innerHTML = badge + bodyHtml + srcHtml;
+    }
+    list.appendChild(wrap);
+    list.scrollTop = list.scrollHeight;
+    return wrap;
+  }
+
+  var activeExchangePendingBubble = null;
+
+  window.quickAskExchangeChat = function(promptText) {
+    var inp = document.getElementById('exchangeChatInput');
+    if (inp) inp.value = promptText;
+    window.askExchangeAiChat();
+  };
+
+  window.askExchangeAiChat = function() {
+    var inp = document.getElementById('exchangeChatInput');
+    var q = inp ? inp.value.trim() : '';
+    var brand = getVal('exBrand') || '';
+    var model = getVal('exModel') || '';
+    var cond = getVal('exCondition') || 'Good';
+    var age = getVal('exAge') || '1-2 Years';
+    var hasBill = document.getElementById('exHasBill') ? document.getElementById('exHasBill').checked : false;
+    var probs = getVal('exProblems') || 'All Good';
+
+    if (!q) {
+      window.showToast('Kripya apna exchange sawal likhein (ya upar button dabayein).', true);
+      return;
+    }
+    if (!brand && !model) {
+      // Still allow free-form comparison if user typed a phone model in the question
+      brand = '';
+      model = q.slice(0, 40);
+    }
+
+    var baseEst = state.lastExchangeResult || computeMathExchange(brand || 'Android', model || 'Phone', cond, age, hasBill, probs);
+    if (inp) inp.value = '';
+    appendExchangeChatBubble('user', q);
+    if (activeExchangePendingBubble && activeExchangePendingBubble.parentNode) {
+      activeExchangePendingBubble.parentNode.removeChild(activeExchangePendingBubble);
+    }
+    activeExchangePendingBubble = appendExchangeChatBubble('ai', 'Flipkart, Amazon aur local shop rate compare kiya ja raha hai...', { loading: true });
+
+    var sendBtn = document.getElementById('exchangeChatSendBtn');
+    if (sendBtn) sendBtn.disabled = true;
+
+    if (window.LaxmiNative && typeof window.LaxmiNative.askExchangeChat === 'function') {
+      window.LaxmiNative.askExchangeChat(
+        brand,
+        model,
+        cond,
+        age,
+        hasBill,
+        probs,
+        Number(baseEst.minPriceInr) || 1500,
+        Number(baseEst.maxPriceInr) || 2500,
+        q
+      );
+    } else {
+      if (sendBtn) sendBtn.disabled = false;
+      if (activeExchangePendingBubble && activeExchangePendingBubble.parentNode) {
+        activeExchangePendingBubble.parentNode.removeChild(activeExchangePendingBubble);
+      }
+      activeExchangePendingBubble = null;
+      appendExchangeChatBubble(
+        'ai',
+        'Hamari dukan ka safe minimum estimate ₹' + (baseEst.minPriceInr || 1500) + ' – ₹' + (baseEst.maxPriceInr || 2500) + ' hai. Live Flipkart/Amazon comparison Android app mein online chalne par milega.',
+        { grounded: false, sources: [] }
+      );
+    }
+  };
+
+  window.onNativeExchangeChatResult = function(jsonStr) {
+    var sendBtn = document.getElementById('exchangeChatSendBtn');
+    if (sendBtn) sendBtn.disabled = false;
+    if (activeExchangePendingBubble && activeExchangePendingBubble.parentNode) {
+      activeExchangePendingBubble.parentNode.removeChild(activeExchangePendingBubble);
+    }
+    activeExchangePendingBubble = null;
+    var data = null;
+    try { data = JSON.parse(jsonStr); } catch (e) {}
+    if (!data || !data.reply) {
+      appendExchangeChatBubble('ai', 'Abhi AI comparison jawab nahi mila. Kripya dubara poochein.', { grounded: false });
+      return;
+    }
+    appendExchangeChatBubble('ai', data.reply, {
+      grounded: !!data.grounded,
+      sources: Array.isArray(data.sources) ? data.sources : []
+    });
+  };
+
   window.lockExchangeDeal = function() {
     var brand = getVal('exBrand') || 'Phone';
     var model = getVal('exModel') || '';
-    var d = state.lastExchangeResult || { minPriceInr: 4000, maxPriceInr: 5500, bonusOfferInr: 500 };
+    var d = state.lastExchangeResult || { minPriceInr: 1500, maxPriceInr: 2500, bonusOfferInr: 200 };
     var upgSel = document.getElementById('exUpgradeTarget');
     var upgText = (upgSel && upgSel.value !== '0' && upgSel.selectedIndex >= 0) ? upgSel.options[upgSel.selectedIndex].text : 'Cash / Repair Credit';
     var bid = 'EX-' + String(Date.now()).slice(-5);
@@ -1226,8 +1349,8 @@
       'Device / Product': 'Exchange: ' + brand + ' ' + model + ' → ' + upgText,
       'Brand': brand,
       'Model': model,
-      'Problem / Item': 'Exchange Estimate ₹' + d.minPriceInr + '-₹' + d.maxPriceInr + ' (+₹' + (d.bonusOfferInr || 500) + ' Bonus)',
-      'Price': d.maxPriceInr || 4500,
+      'Problem / Item': 'Exchange Min Estimate ₹' + d.minPriceInr + '-₹' + d.maxPriceInr + ' (+₹' + (d.bonusOfferInr || 200) + ' Bonus)',
+      'Price': d.minPriceInr || 1500,
       'Status': 'Pending',
       'Timestamp': new Date().toLocaleString('en-IN'),
       'CompletedAt': '',

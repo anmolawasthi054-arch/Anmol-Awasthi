@@ -750,8 +750,8 @@
     <!-- ACTIVE MOBILE EXCHANGE CALCULATOR -->
     <div class="card-em" id="mobileExchangeHighlight">
       <img src="img/banner_exchange.jpg?v=6" alt="Mobile Exchange Offer" class="banner-strip-img" onerror="window.lmsFixImg && window.lmsFixImg(this)">
-      <h3>♻️ पुराना फोन बदलें (Live Exchange Rate)</h3>
-      <p class="hint">नीचे अपना पुराना फोन चुनें या नाम लिखें — AI आपको सही कीमत और ₹500 एक्स्ट्रा बोनस तुरंत बताएगा!</p>
+      <h3>♻️ पुराना फोन बदलें (Minimum Safe Exchange)</h3>
+      <p class="hint">नीचे पुराना फोन चुनें या नाम लिखें — AI न्यूनतम सुरक्षित दुकान रेट व ₹200 तक अपग्रेड बोनस बताएगा (फाइनल कीमत लाइव जांच के बाद)।</p>
 
       <div class="ex-chip-row">
         <button type="button" class="ex-quick-chip" onclick="quickFillExchange('Samsung','Galaxy A54 5G')">Samsung A54</button>
@@ -796,10 +796,31 @@
       </div>
       <div class="field"><label>कोई खराबी हो तो लिखें</label><input type="text" id="exProblems" placeholder="जैसे: सब सही है / बैटरी कम चलती है"></div>
       <label style="display:flex;align-items:center;gap:8px;font-size:11.5px;color:#E2E8F0;margin-bottom:9px;cursor:pointer;">
-        <input type="checkbox" id="exHasBill" checked> पक्का बिल और डिब्बा साथ है (ज़्यादा दाम मिलेगा)
+        <input type="checkbox" id="exHasBill" checked> पक्का बिल और डिब्बा साथ है
       </label>
-      <button type="button" class="btn-lime" onclick="runExchangeEvaluation()">⚡ अभी एक्सचेंज रेट चेक करें</button>
+      <button type="button" class="btn-lime" onclick="runExchangeEvaluation()">⚡ न्यूनतम एक्सचेंज रेट चेक करें</button>
       <div id="exchangeResultBox" style="display:none;margin-top:10px;background:rgba(7,20,14,0.88);border:1.5px solid var(--lime);border-radius:12px;padding:10px;"></div>
+
+      <!-- AI EXCHANGE COMPARE CHAT (FLIPKART / AMAZON / ONLINE VS SHOP) -->
+      <div id="exchangeAiChatBox" style="margin-top:12px;background:rgba(5,16,12,0.92);border:1px solid rgba(245,197,66,0.45);border-radius:12px;padding:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <span style="font-size:12px;font-weight:900;color:var(--gold);">🤖 AI Exchange Compare Chat</span>
+          <span style="font-size:9.5px;color:var(--lime);font-weight:800;border:1px solid rgba(196,245,66,0.4);border-radius:999px;padding:2px 7px;">Flipkart • Amazon • Cashify</span>
+        </div>
+        <div style="font-size:10.5px;color:#CBD5E1;line-height:1.4;margin-bottom:7px;">
+          AI से पूछें — आपका फोन <b>Flipkart, Amazon और अन्य साइट्स</b> पर कितने का बिक रहा है और हमारी दुकान पर कितना <b>न्यूनतम सुरक्षित रेट</b> मिलेगा।
+        </div>
+        <div class="ex-chip-row" style="margin-bottom:7px;">
+          <button type="button" class="ex-quick-chip" onclick="quickAskExchangeChat('Is phone ka Flipkart, Amazon aur hamari dukan ka rate compare karke batao')">Flipkart / Amazon Compare</button>
+          <button type="button" class="ex-quick-chip" onclick="quickAskExchangeChat('Cashify aur dusri resale sites par is phone ka second-hand rate kitna hai?')">Cashify Resale</button>
+          <button type="button" class="ex-quick-chip" onclick="quickAskExchangeChat('Bill aur box nahi hone par kitna rate kam hota hai?')">Bina Bill Rate?</button>
+        </div>
+        <div id="exchangeChatList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:7px;"></div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input type="text" id="exchangeChatInput" placeholder="जैसे: iPhone 13 Flipkart vs dukan?" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#FFFFFF;font-size:12px;" onkeydown="if(event.key==='Enter'){askExchangeAiChat();}">
+          <button type="button" class="btn-lime" id="exchangeChatSendBtn" style="width:auto;min-width:74px;padding:0 12px;min-height:42px;margin:0;" onclick="askExchangeAiChat()">पूछें</button>
+        </div>
+      </div>
     </div>
 
     <div class="grid-3">
