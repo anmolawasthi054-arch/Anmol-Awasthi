@@ -660,6 +660,9 @@ object TrialLicenseManager {
 
         ✅ Live Demo Link:
         ${AppConfig.PUBLIC_APP_URL}
+
+        📝 Online Booking / Demo Registration Page:
+        ${AppConfig.BOOKING_PAGE_URL}
 $apkBlock
         📍 Live Proof / Reference Shop (Google Maps):
         Laxmi Mobile Shop — Lodheshwar Dham Mahadeva, Barabanki
@@ -722,6 +725,7 @@ $apkBlock
         • Renew nahi karwane par koi zabardasti ya extra charge nahi hai.
 
         Device ID: ${state.deviceId}
+        Online Booking Page: ${AppConfig.BOOKING_PAGE_URL}
         UPI ID: ${state.sellerUpiId}
         Developer Contact: ${AppConfig.DEVELOPER_NAME} (+${state.sellerWhatsApp})
     """.trimIndent()
