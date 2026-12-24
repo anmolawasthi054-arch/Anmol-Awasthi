@@ -84,31 +84,12 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -e
-          TAG="latest"
           ASSET="Laxmi-Mobile-Shop.apk"
-          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            for i in 1 2 3; do
-              echo "Uploading $ASSET (attempt $i)..."
-              if gh release upload "$TAG" "$ASSET" --repo "$REPO" --clobber; then
-                gh release edit "$TAG" --repo "$REPO" \
-                  --title "Laxmi Mobile Shop — Latest Android APK" \
-                  --notes "Direct Android APK download (commit ${GITHUB_SHA::7}, updated $(date -u '+%Y-%m-%d %H:%M UTC'))." \
-                  --latest || true
-                echo "Release asset updated successfully."
-                exit 0
-              fi
-              echo "Attempt $i failed, retrying in 10s..."
-              sleep 10
-            done
-            echo "Fallback: deleting old asset and re-uploading..."
-            gh release delete-asset "$TAG" "$ASSET" --repo "$REPO" --yes || true
-            sleep 5
-            gh release upload "$TAG" "$ASSET" --repo "$REPO"
-          else
-            gh release create "$TAG" "$ASSET" \
-              --repo "$REPO" \
-              --target "$GITHUB_SHA" \
-              --title "Laxmi Mobile Shop — Latest Android APK" \
-              --notes "Direct Android APK download (no ZIP, no login needed)." \
-              --latest
-          fi
+          TAG="apk-$(date -u '+%Y%m%d')-r${GITHUB_RUN_NUMBER}"
+          echo "Creating immutable latest release $TAG with $ASSET..."
+          gh release create "$TAG" "$ASSET" \
+            --repo "$REPO" \
+            --target "$GITHUB_SHA" \
+            --title "Laxmi Mobile Shop — Android APK ($TAG)" \
+            --notes "Direct Android APK download (commit ${GITHUB_SHA::7}, built $(date -u '+%Y-%m-%d %H:%M UTC'))." \
+            --latest

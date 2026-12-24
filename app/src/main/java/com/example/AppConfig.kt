@@ -5,7 +5,7 @@ object AppConfig {
     const val BUNDLED_APP_URL = "${ASSET_BASE_URL}laxmi_app.html"
     const val PUBLIC_APP_URL = "https://anmolawasthi054-arch.github.io/Anmol-Awasthi/"
     const val DEFAULT_APK_DOWNLOAD_URL =
-        "https://github.com/anmolawasthi054-arch/Anmol-Awasthi/releases/download/latest/Laxmi-Mobile-Shop.apk"
+        "https://github.com/anmolawasthi054-arch/Anmol-Awasthi/releases/latest/download/Laxmi-Mobile-Shop.apk"
     const val BOOKING_PAGE_URL = "https://laxmi-ai-dealer-system.onrender.com/"
     const val WEB_APP_URL =
         "https://script.google.com/macros/s/AKfycbzAeW89wSI-43PQFNe4t4DDeVZIG_To0jQipE2RMzjOBBLv1ZsHgrFDr1t2Gotln3XJ/exec"
