@@ -105,7 +105,7 @@ fun LaxmiTrialLockScreen(
     val headline = when {
         state.isClockTampered -> "फ़ोन की तारीख बदली गई है"
         state.isForceLocked -> "ऐप अभी अस्थायी रूप से लॉक है"
-        else -> "आपका 30 दिन का Free Trial पूरा हो गया"
+        else -> "आपका 10 दिन का Free Trial पूरा हो गया"
     }
     val subText = state.lockMessage.ifBlank {
         when {

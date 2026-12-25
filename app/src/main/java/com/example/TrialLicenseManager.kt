@@ -43,7 +43,7 @@ private const val KEY_REDEEMED_BOOK_CODES = "redeemed_book_codes"
 private const val KEY_REDEEMED_OWNER_CODES = "redeemed_owner_setup_codes"
 private const val KEY_APK_DOWNLOAD_URL = "apk_download_url"
 
-const val DEFAULT_TRIAL_DAYS = 30
+const val DEFAULT_TRIAL_DAYS = 10
 const val DEFAULT_GROWTH_BOOK_PRICE_INR = 299
 private const val DAY_MS = 24L * 60L * 60L * 1000L
 private const val CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 60L * 1000L
@@ -66,7 +66,7 @@ data class TrialLicenseState(
     val effectiveNowMs: Long = 0L,
     val remainingDays: Int = DEFAULT_TRIAL_DAYS,
     val isPaidPlan: Boolean = false,
-    val planName: String = "30-Din Free Demo",
+    val planName: String = "10-Din Free Demo",
     val isExpired: Boolean = false,
     val isForceLocked: Boolean = false,
     val isClockTampered: Boolean = false,
@@ -120,7 +120,7 @@ object TrialLicenseManager {
                 putLong(KEY_INSTALL_MS, now)
                 putLong(KEY_EXPIRY_MS, expiry)
                 putLong(KEY_LAST_SEEN_MS, now)
-                putString(KEY_PLAN_NAME, "30-Din Free Demo")
+                putString(KEY_PLAN_NAME, "10-Din Free Demo")
                 putBoolean(KEY_IS_PAID, false)
                 putString(KEY_SELLER_SALT, UUID.randomUUID().toString().replace("-", "").take(16))
             }
@@ -156,7 +156,7 @@ object TrialLicenseManager {
             effectiveNowMs = effectiveNow,
             remainingDays = remainingDays,
             isPaidPlan = p.getBoolean(KEY_IS_PAID, false),
-            planName = p.getString(KEY_PLAN_NAME, "30-Din Free Demo").orEmpty(),
+            planName = p.getString(KEY_PLAN_NAME, "10-Din Free Demo").orEmpty(),
             isExpired = isExpired,
             isForceLocked = p.getBoolean(KEY_FORCE_LOCKED, false),
             isClockTampered = p.getBoolean(KEY_CLOCK_TAMPERED, false),
@@ -604,7 +604,7 @@ object TrialLicenseManager {
             putBoolean(KEY_IS_PAID, false)
             putBoolean(KEY_FORCE_LOCKED, false)
             putBoolean(KEY_CLOCK_TAMPERED, false)
-            putString(KEY_PLAN_NAME, "30-Din Free Demo")
+            putString(KEY_PLAN_NAME, "10-Din Free Demo")
             putString(KEY_LOCK_MESSAGE, "")
         }
         return getState(context)
@@ -656,7 +656,7 @@ object TrialLicenseManager {
         }
         return """
         Namaste Sir! 🙏
-        Apni Mobile / Electronics Shop ke liye apna khud ka Branded App + Website banwayein (30 Din Bilkul FREE Trial ke saath!).
+        Apni Mobile / Electronics Shop ke liye apna khud ka Branded App + Website banwayein (10 Din Bilkul FREE Trial ke saath!).
 
         ✅ Live Demo Link:
         ${AppConfig.PUBLIC_APP_URL}
@@ -682,7 +682,7 @@ $apkBlock
         • Aapke grahak ya **hum (Seller/Developer) bhi aapka Owner Panel aur hisaab-kitaab nahi khol sakte!**
         • Agar aap kabhi PIN bhool jayein, to naya 1-Time Reset Code mangwa kar PIN badal sakte hain.
 
-        🎁 30 Din FREE Trial & Plans (Apna Plan Batayein):
+        🎁 10 Din FREE Trial & Plans (Apna Plan Batayein):
         • Monthly Plan: ₹${state.monthlyPriceInr} / mahina (30 din)
         • 6-Monthly Plan: ₹${state.sixMonthPriceInr} / 6 mahine (180 din — Best Saving!)
 
@@ -717,9 +717,9 @@ $apkBlock
           (a) App ko Google Play Store par apne developer account se publish karwayein (keyless Firebase AI poori tarah chalu ho jayega), YA
           (b) Hamare Secure Server AI Proxy URL ke through connect karein (bina APK mein koi API key daale).
 
-        4️⃣ 30-Day Free Trial & Auto-Lock Rule:
-        • Shuruat ke 30 din aapke liye bilkul FREE Trial hai (saare features check karein).
-        • 30 din poore hote hi agar payment nahi hua to app AUTOMATIC Soft-Lock ho jayega.
+        4️⃣ 10-Day Free Trial & Auto-Lock Rule:
+        • Shuruat ke 10 din aapke liye bilkul FREE Trial hai (saare features check karein).
+        • 10 din poore hote hi agar payment nahi hua to app AUTOMATIC Soft-Lock ho jayega.
         • Aapka koi bhi data (bookings, grahak, cards, hisaab) delete NAHI hoga.
         • Monthly (₹${state.monthlyPriceInr}) ya 6-Monthly (₹${state.sixMonthPriceInr}) payment confirm hote hi app dubara turant start ho jayega.
         • Renew nahi karwane par koi zabardasti ya extra charge nahi hai.

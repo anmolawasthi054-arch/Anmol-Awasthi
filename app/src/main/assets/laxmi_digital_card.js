@@ -62,16 +62,8 @@ window.lmsBuildQrMatrix = function(text) {
   return grid;
 };
 
-window.lmsGenerateQrSvg = function(text, sizePx) {
+window.lmsBuildQrSvgFallback = function(text, sizePx) {
   var sz = sizePx || 104;
-  if (window.LaxmiNative && typeof window.LaxmiNative.generateQrDataUrl === 'function') {
-    try {
-      var realDataUrl = window.LaxmiNative.generateQrDataUrl(String(text || 'LAXMI-MOBILE-SHOP'), Math.max(240, sz * 2));
-      if (realDataUrl && realDataUrl.indexOf('data:image/png;base64,') === 0) {
-        return '<img src="' + realDataUrl + '" width="' + sz + '" height="' + sz + '" alt="Scannable QR Code" style="display:block;width:' + sz + 'px;height:' + sz + 'px;background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);image-rendering:pixelated;">';
-      }
-    } catch (e) {}
-  }
   var grid = window.lmsBuildQrMatrix(text);
   var n = grid.length;
   var cell = sz / n;
@@ -84,6 +76,24 @@ window.lmsGenerateQrSvg = function(text, sizePx) {
     }
   }
   return '<svg viewBox="0 0 ' + sz + ' ' + sz + '" width="' + sz + '" height="' + sz + '" style="background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);">' + rects + '</svg>';
+};
+
+window.lmsGenerateQrSvg = function(text, sizePx) {
+  var sz = sizePx || 104;
+  var payload = String(text || 'LAXMI-MOBILE-SHOP');
+  if (window.LaxmiNative && typeof window.LaxmiNative.generateQrDataUrl === 'function') {
+    try {
+      var realDataUrl = window.LaxmiNative.generateQrDataUrl(payload, Math.max(240, sz * 2));
+      if (realDataUrl && realDataUrl.indexOf('data:image/png;base64,') === 0) {
+        return '<img src="' + realDataUrl + '" width="' + sz + '" height="' + sz + '" alt="Scannable QR Code" style="display:block;width:' + sz + 'px;height:' + sz + 'px;background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);image-rendering:pixelated;">';
+      }
+    } catch (e) {}
+  }
+  // Browser fallback: real scannable PNG QR (never a fake matrix)
+  var qrPx = Math.max(220, Math.min(500, sz * 2));
+  var qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' + qrPx + 'x' + qrPx + '&margin=8&data=' + encodeURIComponent(payload);
+  var safeAttrText = payload.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return '<img src="' + qrApiUrl + '" data-qr-text="' + safeAttrText + '" data-qr-size="' + sz + '" width="' + sz + '" height="' + sz + '" alt="Scannable QR Code" crossorigin="anonymous" onerror="var p=this.parentNode;if(p&&window.lmsBuildQrSvgFallback){p.innerHTML=window.lmsBuildQrSvgFallback(this.getAttribute(\'data-qr-text\'),Number(this.getAttribute(\'data-qr-size\'))||104);}" style="display:block;width:' + sz + 'px;height:' + sz + 'px;background:#ffffff;border-radius:10px;padding:4px;border:2px solid #07140E;box-shadow:0 4px 12px rgba(0,0,0,0.35);object-fit:contain;">';
 };
 
 // Render Golden Bank Digital Card to crisp PNG dataURL (taint-free) for auto-sending ONLY Card Photo to customerPhone
@@ -141,7 +151,7 @@ window.lmsRenderDigitalCardImageDataUrl = function(record, avatarSrc, qrText) {
         logoDataUrl: '',
         isCustom: false
       };
-  var upperShop = String(brand.shopName || 'Laxmi Mobile Shop').toUpperCase();
+  var upperShop = brand.isCustom ? String(brand.shopName || '').toUpperCase() : 'GOLDEN PRIVILEGE CARD';
 
   // Subtle Diagonal Watermark
   ctx.save();
@@ -201,8 +211,8 @@ window.lmsRenderDigitalCardImageDataUrl = function(record, avatarSrc, qrText) {
     ctx.fillStyle = '#F5C542';
     ctx.font = 'bold 48px Arial, sans-serif';
     ctx.textAlign = 'center';
-    var initials = String(record.customerName || 'LM').trim().slice(0, 2).toUpperCase();
-    ctx.fillText(initials || 'LM', avCx, avCy + 16);
+    var initials = String(record.customerName || 'VIP').trim().slice(0, 2).toUpperCase();
+    ctx.fillText(initials || 'VP', avCx, avCy + 16);
   }
   ctx.restore();
 
@@ -375,6 +385,8 @@ window.lmsGetActiveBrand = function() {
     accent: src.accent || '#C4F542',
     secondary: src.secondary || '#F5C542',
     soft: src.soft || '#6EE7B7',
+    themeId: src.themeId || 'emerald',
+    extraOffer: src.extraOffer || '',
     logoDataUrl: src.logoDataUrl || '',
     isCustom: !!src.isCustom
   };
@@ -475,6 +487,16 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
   if (!modal) return;
 
   // Card Face (ONLY Customer ID, Date, Scanner, and Customer Avatar Photo — clean Golden Bank Card!)
+  var upperCardShop = brand.isCustom ? String(brand.shopName || '').toUpperCase() : '';
+  var wmEl = document.getElementById('dcWatermark');
+  if (wmEl) wmEl.textContent = upperCardShop || 'GOLDEN PRIVILEGE CARD';
+  var cardTitleEl = document.getElementById('dcCardTitle');
+  if (cardTitleEl) cardTitleEl.textContent = upperCardShop ? (upperCardShop + ' PRIVILEGE CARD') : 'GOLDEN PRIVILEGE CARD';
+  var headerLogoEl = document.getElementById('dcHeaderLogoImg');
+  if (headerLogoEl && brand.logoDataUrl) {
+    headerLogoEl.src = brand.logoDataUrl;
+  }
+
   var avatarEl = document.getElementById('dcAvatarImg');
   if (avatarEl) {
     var safeFallbackLogo = brand.logoDataUrl ||
@@ -493,6 +515,8 @@ window.openDigitalCardModal = function(bookingObj, autoSendCustomerWa) {
 
   // Full Scannable QR Verification Slip Details (shown when QR is tapped/scanned)
   var mapSet = function(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+  mapSet('dcQrSlipTitle', '🧾 QR पक्की रसीद' + (brand.isCustom ? (' — ' + brand.shopName) : ''));
+  mapSet('dcQrSlipShopName', brand.shopName + ' (' + brand.address + ')');
   mapSet('qrSlipCustName', cname + (cmob ? (' (+91 ' + cmob + ')') : ''));
   mapSet('qrSlipCustId', custId + ' / #' + bid);
   mapSet('qrSlipBookingDate', bookingDate);
@@ -667,23 +691,55 @@ window.lmsInitScratchCanvas = function(bid, alreadyScratched, reward) {
 // ===== REAL SCANNABLE SHOP APP QR POSTER (ZXing Powered) =====
 window.LMS_DEFAULT_APP_URL = 'https://anmolawasthi054-arch.github.io/Anmol-Awasthi/';
 
+window.lmsBuildBrandedWebUrl = function(rawUrl) {
+  var base = String(rawUrl || '').trim();
+  if (!base || base.indexOf('http') !== 0) return window.LMS_DEFAULT_APP_URL;
+  // Never alter Play Store or non-Web-App third-party links
+  var isOurWebApp = base.indexOf('github.io') >= 0 || base.indexOf(window.LMS_DEFAULT_APP_URL) === 0;
+  if (!isOurWebApp) return base;
+
+  var cleanBase = base.split('#')[0].split('?')[0];
+  var brand = window.lmsGetActiveBrand();
+  if (!brand.isCustom) return cleanBase;
+
+  try {
+    var params = new URLSearchParams();
+    if (brand.shopName) params.set('shop', String(brand.shopName).slice(0, 60));
+    if (brand.ownerName) params.set('owner', String(brand.ownerName).slice(0, 40));
+    if (brand.phone) params.set('phone', String(brand.phone).replace(/\D/g, '').slice(-10));
+    if (brand.address) params.set('addr', String(brand.address).slice(0, 80));
+    if (brand.themeId && brand.themeId !== 'emerald') params.set('theme', String(brand.themeId));
+    if (brand.extraOffer) params.set('offer', String(brand.extraOffer).trim().slice(0, 110));
+    var qs = params.toString();
+    return qs ? (cleanBase + '?' + qs) : cleanBase;
+  } catch (e) {
+    return cleanBase;
+  }
+};
+
 window.lmsGetActiveShopAppUrl = function() {
+  var candidate = '';
   if (window.LaxmiNative && typeof window.LaxmiNative.getShopShareUrl === 'function') {
     try {
       var u = String(window.LaxmiNative.getShopShareUrl() || '').trim();
-      if (u.indexOf('http') === 0 && u.indexOf('ais-pre-') === -1) return u;
+      if (u.indexOf('http') === 0 && u.indexOf('ais-pre-') === -1) candidate = u;
     } catch (e) {}
   }
-  try {
-    var saved = localStorage.getItem('lms_shop_share_url');
-    if (saved && saved.indexOf('http') === 0 && saved.indexOf('ais-pre-') === -1) return saved;
-  } catch (e) {}
-  try {
-    if (window.location && window.location.protocol === 'https:' && window.location.hostname.indexOf('github.io') >= 0) {
-      return window.location.href.split('#')[0].split('?')[0];
-    }
-  } catch (e) {}
-  return window.LMS_DEFAULT_APP_URL;
+  if (!candidate) {
+    try {
+      var saved = localStorage.getItem('lms_shop_share_url');
+      if (saved && saved.indexOf('http') === 0 && saved.indexOf('ais-pre-') === -1) candidate = saved;
+    } catch (e) {}
+  }
+  if (!candidate) {
+    try {
+      if (window.location && window.location.protocol === 'https:' && window.location.hostname.indexOf('github.io') >= 0) {
+        candidate = window.location.href.split('#')[0].split('?')[0];
+      }
+    } catch (e) {}
+  }
+  if (!candidate) candidate = window.LMS_DEFAULT_APP_URL;
+  return window.lmsBuildBrandedWebUrl(candidate);
 };
 
 window.lmsRenderShopQrPosterIntoModal = function(targetUrl) {
@@ -692,9 +748,12 @@ window.lmsRenderShopQrPosterIntoModal = function(targetUrl) {
   var urlText = document.getElementById('appQrUrlDisplay');
   var urlInput = document.getElementById('appQrUrlInput');
   if (urlText) urlText.textContent = url;
-  if (urlInput) urlInput.value = url;
+  if (urlInput) urlInput.value = url.indexOf('github.io') >= 0 ? url.split('?')[0] : url;
   if (imgWrap) {
     imgWrap.innerHTML = window.lmsGenerateQrSvg(url, 210);
+  }
+  if (typeof window.lmsApplyBrandingToDom === 'function') {
+    try { window.lmsApplyBrandingToDom(); } catch (e) {}
   }
 };
 
@@ -805,8 +864,18 @@ window.shareShopAppQrPoster = function() {
     var caption = '📲 ' + brand.shopName + ' App — QR स्कैन करें या लिंक खोलें:\n' + url;
     if (window.LaxmiNative && typeof window.LaxmiNative.shareAppQrImage === 'function') {
       window.LaxmiNative.shareAppQrImage(dataUrl, caption);
-    } else if (typeof showToast === 'function') {
-      showToast('QR पोस्टर तैयार है — इसे WhatsApp या प्रिंट से शेयर करें।');
+    } else {
+      try {
+        var dl = document.createElement('a');
+        dl.href = dataUrl;
+        dl.download = (String(brand.shopName || 'Shop').replace(/[^A-Za-z0-9]+/g, '_') || 'Shop') + '_QR_Poster.png';
+        document.body.appendChild(dl);
+        dl.click();
+        document.body.removeChild(dl);
+      } catch (e) {}
+      if (typeof showToast === 'function') {
+        showToast('✅ QR पोस्टर डाउनलोड हो गया — इसे WhatsApp या प्रिंट से शेयर करें!');
+      }
     }
   }
 
@@ -822,11 +891,16 @@ window.shareShopAppQrPoster = function() {
     ctx.fillText('🏃 तैयार होते ही जल्द से जल्द Pickup करें!', canvas.width / 2, 878, canvas.width - 96);
     ctx.fillStyle = '#CBD5E1';
     ctx.font = '18px Arial, sans-serif';
-    ctx.fillText(url.length > 56 ? url.slice(0, 56) + '...' : url, canvas.width / 2, 938, canvas.width - 96);
+    var displayUrl = url.split('?')[0];
+    ctx.fillText(displayUrl.length > 56 ? displayUrl.slice(0, 56) + '...' : displayUrl, canvas.width / 2, 938, canvas.width - 96);
     ctx.fillStyle = '#94A3B8';
     ctx.font = 'bold 18px Arial, sans-serif';
     ctx.fillText(brand.ownerName + ' जी • भरोसेमंद डिजिटल मोबाइल स्टोर', canvas.width / 2, 982, canvas.width - 96);
-    finishShare(canvas.toDataURL('image/png'));
+    try {
+      finishShare(canvas.toDataURL('image/png'));
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('QR पोस्टर के लिए Android App से शेयर करें या स्क्रीनशॉट लें।', true);
+    }
   }
 
   if (qrDataUrl && qrDataUrl.indexOf('data:image/png;base64,') === 0) {
@@ -840,6 +914,15 @@ window.shareShopAppQrPoster = function() {
     };
     qrImg.src = qrDataUrl;
   } else {
-    drawFooterAndExport();
+    var webQrImg = new Image();
+    webQrImg.crossOrigin = 'anonymous';
+    webQrImg.onload = function() {
+      ctx.drawImage(webQrImg, qX + 20, qY + 20, qBox - 40, qBox - 40);
+      drawFooterAndExport();
+    };
+    webQrImg.onerror = function() {
+      drawFooterAndExport();
+    };
+    webQrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=460x460&margin=10&data=' + encodeURIComponent(url);
   }
 };

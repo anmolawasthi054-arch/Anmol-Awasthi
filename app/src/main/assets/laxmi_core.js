@@ -5,6 +5,301 @@
   var SHOP_PHONE = '7607278574';
   var SHOP_WA = '917607278574';
   var SHEET_ID = '1Io4QztEC8qZhopC2lDSuECm4W-qAFUNS0u51C_nGLEw';
+  var LMS_WEB_AI_PROXY_URL = 'https://script.google.com/macros/s/AKfycbyyNJUjwtImMozHJRKa1B1Wm2YOVcX6Y7A4G3g8KDAiFfmQWAorTiY1uTgHhNn2DbTE/exec';
+
+  var LMS_THEME_PRESETS = {
+    emerald: { bgDeep: '#05130D', bgCard: 'rgba(10, 31, 21, 0.84)', bgStrong: 'rgba(6, 22, 15, 0.94)', accent: '#C4F542', secondary: '#F5C542', soft: '#6EE7B7' },
+    obsidian: { bgDeep: '#090B0E', bgCard: 'rgba(22, 26, 33, 0.88)', bgStrong: 'rgba(14, 17, 22, 0.95)', accent: '#E2E8F0', secondary: '#D4AF37', soft: '#94A3B8' },
+    royal_blue: { bgDeep: '#040C1E', bgCard: 'rgba(11, 26, 56, 0.86)', bgStrong: 'rgba(7, 17, 40, 0.95)', accent: '#38BDF8', secondary: '#F5C542', soft: '#93C5FD' },
+    saffron: { bgDeep: '#160A04', bgCard: 'rgba(44, 24, 10, 0.86)', bgStrong: 'rgba(28, 14, 5, 0.95)', accent: '#FB923C', secondary: '#FACC15', soft: '#FDBA74' },
+    crimson: { bgDeep: '#17050A', bgCard: 'rgba(46, 13, 23, 0.86)', bgStrong: 'rgba(31, 8, 15, 0.95)', accent: '#FDA4AF', secondary: '#F5C542', soft: '#FECDD3' },
+    purple: { bgDeep: '#0F061E', bgCard: 'rgba(30, 14, 56, 0.86)', bgStrong: 'rgba(20, 9, 39, 0.95)', accent: '#C084FC', secondary: '#F5C542', soft: '#D8B4FE' }
+  };
+
+  function makeBrandMonogramSvgDataUrl(shopName, bgDeep, accent, secondary) {
+    var clean = String(shopName || 'MS').replace(/[^\p{L}\p{N}\s]/gu, ' ').trim();
+    var parts = clean.split(/\s+/).filter(Boolean);
+    var initials = parts.length >= 2
+      ? (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase()
+      : (clean.slice(0, 2) || 'MS').toUpperCase();
+    var escInit = initials.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + accent + '"/>' +
+      '<stop offset="100%" stop-color="' + secondary + '"/></linearGradient></defs>' +
+      '<rect width="120" height="120" rx="28" fill="' + bgDeep + '"/>' +
+      '<rect x="6" y="6" width="108" height="108" rx="23" fill="none" stroke="url(#g)" stroke-width="5"/>' +
+      '<text x="60" y="75" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="46" fill="url(#g)">' + escInit + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  function applyWebBrandConfig(rawCfg) {
+    if (!rawCfg || !rawCfg.shopName) return;
+    var themeId = LMS_THEME_PRESETS[rawCfg.themeId] ? rawCfg.themeId : 'emerald';
+    var t = LMS_THEME_PRESETS[themeId];
+    var phone10 = String(rawCfg.phone || '7607278574').replace(/\D/g, '').slice(-10) || '7607278574';
+    var waDigits = '91' + phone10;
+    var shopName = String(rawCfg.shopName).trim() || 'Laxmi Mobile Shop';
+    var ownerName = String(rawCfg.ownerName || 'Shop Owner').trim();
+    var address = String(rawCfg.address || 'Main Market').trim();
+    var extraOffer = String(rawCfg.extraOffer || '').trim();
+    var nameLen = shopName.length;
+    var titleFontSize = nameLen <= 18 ? '17px' : (nameLen <= 28 ? '14.5px' : (nameLen <= 40 ? '12.8px' : '11.5px'));
+    var logoDataUrl = makeBrandMonogramSvgDataUrl(shopName, t.bgDeep, t.accent, t.secondary);
+
+    var b = {
+      shopName: shopName,
+      ownerName: ownerName,
+      phone: phone10,
+      waDigits: waDigits,
+      address: address,
+      extraOffer: extraOffer,
+      themeId: themeId,
+      bgDeep: t.bgDeep,
+      bgCard: t.bgCard,
+      bgStrong: t.bgStrong,
+      accent: t.accent,
+      secondary: t.secondary,
+      soft: t.soft,
+      logoDataUrl: logoDataUrl,
+      isCustom: true,
+      titleFontSize: titleFontSize
+    };
+
+    SHOP_PHONE = b.phone;
+    SHOP_WA = b.waDigits;
+    window.LMS_ACTIVE_BRANDING = b;
+    window.LMS_ACTIVE_PHONE = b.waDigits;
+    window.LMS_ACTIVE_SHOP_NAME = b.shopName;
+
+    var root = document.documentElement;
+    root.style.setProperty('--bg-base', b.bgDeep);
+    root.style.setProperty('--bg-card', b.bgCard);
+    root.style.setProperty('--bg-card-strong', b.bgStrong);
+    root.style.setProperty('--lime', b.accent);
+    root.style.setProperty('--gold', b.secondary);
+    root.style.setProperty('--emerald-soft', b.soft);
+    root.style.setProperty('--border-soft', b.accent + '44');
+    root.style.setProperty('--border-gold', b.secondary + '77');
+    root.style.setProperty('--hero-bg', 'radial-gradient(circle at 86% 22%, ' + b.accent + '28 0%, ' + b.bgStrong + ' 52%, ' + b.bgDeep + ' 100%)');
+
+    var brandCss = document.getElementById('lms-branded-theme-css');
+    if (!brandCss) {
+      brandCss = document.createElement('style');
+      brandCss.id = 'lms-branded-theme-css';
+      (document.head || document.documentElement).appendChild(brandCss);
+    }
+    brandCss.textContent =
+      'html, body { background: ' + b.bgDeep + ' !important; } ' +
+      '.repair-bg { background: radial-gradient(circle at 82% 12%, ' + b.accent + '30 0%, ' + b.bgDeep + ' 55%, #020306 100%) !important; } ' +
+      '.repair-scrim { background: linear-gradient(180deg, ' + b.bgDeep + '66 0%, ' + b.bgDeep + '44 48%, ' + b.bgDeep + 'AA 100%) !important; } ' +
+      '.bg-grid { background-image: linear-gradient(' + b.accent + '22 1px, transparent 1px), linear-gradient(90deg, ' + b.secondary + '20 1px, transparent 1px) !important; } ' +
+      '.brand-header { gap: 5px !important; padding: 8px 10px !important; margin-bottom: 6px !important; border-radius: 15px !important; background: linear-gradient(145deg, ' + b.bgStrong + ' 0%, ' + b.bgCard + ' 100%) !important; border: 1.5px solid ' + b.accent + '55 !important; box-shadow: 0 12px 28px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.12) !important; } ' +
+      '.brand-top-row { gap: 8px !important; align-items: center !important; } ' +
+      '.brand-logo-img { width: 42px !important; height: 42px !important; border-color: ' + b.accent + ' !important; background: ' + b.bgDeep + ' !important; box-shadow: 0 0 14px ' + b.accent + '55 !important; } ' +
+      '.brand-title-wrap { flex: 1 1 auto !important; min-width: 0 !important; } ' +
+      '.brand-title { font-size: ' + b.titleFontSize + ' !important; line-height: 1.15 !important; letter-spacing: 0.25px !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; text-overflow: ellipsis !important; word-break: break-word !important; text-shadow: 0 2px 14px ' + b.accent + '44 !important; } ' +
+      '.brand-addr { font-size: 10px !important; color: ' + b.secondary + ' !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; margin-top: 1px !important; } ' +
+      '.brand-sub { font-size: 10px !important; color: ' + b.accent + ' !important; } ' +
+      '.brand-bottom-row { padding-top: 4px !important; border-top: 1px solid ' + b.accent + '28 !important; } ' +
+      '.top-pill-bar { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.secondary + '55 !important; box-shadow: 0 8px 22px rgba(0,0,0,0.45) !important; } ' +
+      '.top-pill-btn { color: #E2E8F0 !important; } ' +
+      '.top-pill-btn.active { background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.secondary + ' 100%) !important; color: ' + b.bgDeep + ' !important; box-shadow: 0 4px 12px ' + b.accent + '44 !important; } ' +
+      '.ai-work-ribbon { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.accent + '44 !important; color: ' + b.soft + ' !important; } ' +
+      '.pulse-dot { background: ' + b.accent + ' !important; box-shadow: 0 0 8px ' + b.accent + ' !important; } ' +
+      '.lms-hl-finance { background: linear-gradient(135deg, ' + b.secondary + '33 0%, ' + b.bgStrong + ' 100%) !important; border: 1.5px solid ' + b.secondary + ' !important; } ' +
+      '.lms-hl-pickup { background: linear-gradient(135deg, ' + b.accent + '30 0%, ' + b.bgStrong + ' 100%) !important; border: 1.5px solid ' + b.accent + ' !important; } ' +
+      '.card, .card-em, .em-hero, .em-spotlight, .srv-card, .own-pane, .booking-item { background: ' + b.bgCard + ' !important; border: 1px solid ' + b.accent + '40 !important; box-shadow: 0 12px 28px rgba(0,0,0,0.44), inset 0 1px 0 rgba(255,255,255,0.09) !important; } ' +
+      '.stat-box { background: ' + b.bgStrong + ' !important; border: 1px solid ' + b.secondary + '44 !important; } ' +
+      '.stat-num { color: ' + b.accent + ' !important; } ' +
+      '.chip-lime { background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.soft + ' 100%) !important; color: ' + b.bgDeep + ' !important; } ' +
+      '.chip-gold { background: linear-gradient(135deg, ' + b.secondary + ' 0%, #FDE68A 100%) !important; color: ' + b.bgDeep + ' !important; } ' +
+      '.chip-dark { background: ' + b.bgStrong + ' !important; color: ' + b.secondary + ' !important; border: 1px solid ' + b.secondary + '66 !important; } ' +
+      '.em-btn-primary, .btn-lime, .btn-green { background: linear-gradient(135deg, ' + b.accent + ' 0%, ' + b.secondary + ' 100%) !important; color: ' + b.bgDeep + ' !important; border: 0 !important; box-shadow: 0 8px 20px ' + b.accent + '40 !important; } ' +
+      '.btn-gold { background: linear-gradient(135deg, ' + b.secondary + ' 0%, #FDE68A 100%) !important; color: ' + b.bgDeep + ' !important; border: 0 !important; } ' +
+      'input:focus, select:focus, textarea:focus { border-color: ' + b.accent + ' !important; outline: none !important; box-shadow: 0 0 0 2px ' + b.accent + '33 !important; } ' +
+      '#growthBookFeaturedCard { background: linear-gradient(135deg, ' + b.secondary + '26 0%, ' + b.bgStrong + ' 65%, ' + b.accent + '1E 100%) !important; border: 1.5px solid ' + b.secondary + ' !important; box-shadow: 0 10px 26px rgba(0,0,0,0.45) !important; } ' +
+      '#bottomNav { background: ' + b.bgStrong + ' !important; border-top: 1.5px solid ' + b.secondary + '66 !important; backdrop-filter: blur(16px) !important; } ' +
+      '#bottomNav button.active { color: ' + b.accent + ' !important; }';
+
+    document.title = b.shopName;
+
+    function replaceWebBrandText(src) {
+      if (!src) return src;
+      return String(src)
+        .replace(/लक्ष्मी मोबाइल शॉप\s*[•·\-]\s*महादेवा,\s*बाराबंकी/g, b.shopName + ' • ' + b.address)
+        .replace(/लक्ष्मी मोबाइल शॉप\s*\(महादेवा\)/g, b.shopName)
+        .replace(/Laxmi Mobile Shop\s*\(Lodheshwar Dham Mahadeva,\s*Barabanki\)/gi, b.shopName + ' (' + b.address + ')')
+        .replace(/LAXMI PRIVILEGE CARD/gi, b.shopName.toUpperCase() + ' PRIVILEGE CARD')
+        .replace(/लक्ष्मी मोबाइल शॉप/g, b.shopName)
+        .replace(/Laxmi Mobile Shop/gi, b.shopName)
+        .replace(/लक्ष्मी डिजिटल/g, b.shopName)
+        .replace(/लक्ष्मी AI मददगार/g, b.shopName + ' AI')
+        .replace(/लक्ष्मी AI मदद/g, b.shopName + ' AI')
+        .replace(/लक्ष्मी AI लाइव असिस्टेंट/g, b.shopName + ' AI लाइव असिस्टेंट')
+        .replace(/लक्ष्मी AI/g, b.shopName + ' AI')
+        .replace(/Laxmi AI/gi, b.shopName + ' AI')
+        .replace(/लक्ष्मी छात्र क्लब/g, b.shopName + ' छात्र क्लब')
+        .replace(/राकेश यादव जी/g, b.ownerName + ' जी')
+        .replace(/राकेश यादव/g, b.ownerName)
+        .replace(/Rakesh Yadav/gi, b.ownerName)
+        .replace(/लोधेश्वर धाम महादेवा,\s*बाराबंकी/g, b.address)
+        .replace(/लोधेश्वर धाम महादेवा/g, b.address)
+        .replace(/Lodheshwar Dham Mahadeva,\s*Barabanki/gi, b.address)
+        .replace(/Mahadeva,\s*Barabanki/gi, b.address)
+        .replace(/महादेवा,\s*बाराबंकी/g, b.address)
+        .replace(/\+91[\s\-]*7607278574/g, '+91 ' + b.phone)
+        .replace(/917607278574/g, b.waDigits)
+        .replace(/7607278574/g, b.phone);
+    }
+    window.lmsReplaceBrandText = function(txt) {
+      return b.isCustom ? replaceWebBrandText(txt) : txt;
+    };
+
+    window.__lmsBrandApplying = false;
+    window.lmsApplyBrandingToDom = function() {
+      if (!document.body || window.__lmsBrandApplying) return;
+      window.__lmsBrandApplying = true;
+      try {
+        var allImgs = document.querySelectorAll('img');
+        for (var i = 0; i < allImgs.length; i++) {
+          var img = allImgs[i];
+          var rawSrc = img.getAttribute('src') || '';
+          var isBrandLogo = img.classList && (img.classList.contains('brand-logo-img') || img.classList.contains('dc-brand-logo'));
+          var isDefaultLogo = rawSrc.indexOf('laxmi_logo') !== -1;
+          var savedSelfie = (img.id === 'profAvatarImg' || img.id === 'dcAvatarImg') && rawSrc.indexOf('data:image/') === 0 && rawSrc.indexOf('image/svg+xml') === -1;
+          if (!savedSelfie && (isBrandLogo || isDefaultLogo)) {
+            if (img.src !== b.logoDataUrl) img.src = b.logoDataUrl;
+          }
+        }
+
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        var node;
+        while ((node = walker.nextNode())) {
+          var p = node.parentNode;
+          if (!p) continue;
+          var tag = p.tagName;
+          if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
+          var cur = node.nodeValue;
+          if (!cur || cur.trim().length === 0) continue;
+          if (typeof node.__lmsOrigText === 'undefined') node.__lmsOrigText = cur;
+          var target = replaceWebBrandText(node.__lmsOrigText);
+          if (cur !== target) node.nodeValue = target;
+        }
+
+        var attrEls = document.querySelectorAll('[alt], [title], [placeholder]');
+        var attrs = ['alt', 'title', 'placeholder'];
+        for (var j = 0; j < attrEls.length; j++) {
+          var el = attrEls[j];
+          if (!el.__lmsOrigAttrs) el.__lmsOrigAttrs = {};
+          for (var k = 0; k < attrs.length; k++) {
+            var an = attrs[k];
+            if (!el.hasAttribute(an)) continue;
+            var av = el.getAttribute(an) || '';
+            if (typeof el.__lmsOrigAttrs[an] === 'undefined') el.__lmsOrigAttrs[an] = av;
+            var nextAv = replaceWebBrandText(el.__lmsOrigAttrs[an]);
+            if (av !== nextAv) el.setAttribute(an, nextAv);
+          }
+        }
+
+        var links = document.querySelectorAll('a[href]');
+        for (var m = 0; m < links.length; m++) {
+          var a = links[m];
+          var href = a.getAttribute('href') || '';
+          if (typeof a.__lmsOrigHref === 'undefined' && (href.indexOf('tel:') === 0 || href.indexOf('wa.me') !== -1)) {
+            a.__lmsOrigHref = href;
+          }
+          if (typeof a.__lmsOrigHref !== 'undefined') {
+            var nextHref = replaceWebBrandText(a.__lmsOrigHref);
+            if (href !== nextHref) a.setAttribute('href', nextHref);
+          }
+        }
+
+        if (b.extraOffer && !document.getElementById('lms-extra-offer-banner')) {
+          var host = document.querySelector('.brand-header') || document.getElementById('page-home');
+          if (host) {
+            var banner = document.createElement('div');
+            banner.id = 'lms-extra-offer-banner';
+            banner.style.cssText = 'margin-top:6px;padding:6px 10px;border-radius:10px;background:' + b.secondary + '24;border:1px solid ' + b.secondary + '77;color:' + b.secondary + ';font-size:11px;font-weight:800;text-align:center;';
+            banner.textContent = '🎉 ' + b.extraOffer;
+            host.appendChild(banner);
+          }
+        }
+      } finally {
+        window.__lmsBrandApplying = false;
+      }
+    };
+
+    if (window.MutationObserver && !window.__lmsBrandObserverInstalled) {
+      window.__lmsBrandObserverInstalled = true;
+      var startObs = function() {
+        if (!document.body || window.__lmsBrandObserver) return;
+        var bTimer = null;
+        window.__lmsBrandObserver = new MutationObserver(function() {
+          if (window.__lmsBrandApplying) return;
+          if (bTimer) clearTimeout(bTimer);
+          bTimer = setTimeout(function() {
+            if (typeof window.lmsApplyBrandingToDom === 'function') window.lmsApplyBrandingToDom();
+          }, 120);
+        });
+        window.__lmsBrandObserver.observe(document.body, { childList: true, subtree: true });
+      };
+      if (document.body) startObs();
+      else document.addEventListener('DOMContentLoaded', startObs);
+    }
+  }
+
+  // Boot white-label branding from QR URL params / localStorage when running on Web App (GitHub Pages)
+  if (!window.LaxmiNative) {
+    try {
+      var qp = new URLSearchParams(window.location.search || '');
+      if (qp.get('resetbrand') === '1') {
+        localStorage.removeItem('lms_web_branding');
+      } else if (qp.get('shop')) {
+        var urlBrand = {
+          shopName: qp.get('shop'),
+          ownerName: qp.get('owner') || '',
+          phone: qp.get('phone') || '',
+          address: qp.get('addr') || '',
+          themeId: qp.get('theme') || 'emerald',
+          extraOffer: qp.get('offer') || ''
+        };
+        localStorage.setItem('lms_web_branding', JSON.stringify(urlBrand));
+        applyWebBrandConfig(urlBrand);
+      } else {
+        var storedBrand = JSON.parse(localStorage.getItem('lms_web_branding') || 'null');
+        if (storedBrand && storedBrand.shopName) applyWebBrandConfig(storedBrand);
+      }
+    } catch (e) {}
+  }
+
+  // CORS-safe HTTPS AI Proxy caller (no API keys stored in browser JS)
+  window.lmsCallWebAiProxy = function(message, systemInstruction) {
+    var payload = {
+      action: 'ai_chat',
+      message: String(message || ''),
+      systemInstruction: String(systemInstruction || '')
+    };
+    return fetch(LMS_WEB_AI_PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function(raw) {
+      var parsed = null;
+      try { parsed = JSON.parse(raw); } catch (e) {}
+      if (parsed && typeof parsed === 'object') {
+        return String(parsed.reply || parsed.text || parsed.response || '').trim();
+      }
+      if (raw && raw.indexOf('<html') === -1) return String(raw).trim();
+      throw new Error('Unexpected proxy response');
+    });
+  };
+
 
   var STATUS_STEPS = [
     { key: 'Pending', label: 'Pending' },
@@ -523,7 +818,8 @@
   };
 
   window.openWhatsAppChat = function(msg) {
-    var text = msg || 'Namaste Laxmi Mobile Shop, mujhe jankari chahiye.';
+    var activeShop = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'Laxmi Mobile Shop';
+    var text = msg || ('Namaste ' + activeShop + ', mujhe jankari chahiye.');
     if (window.LaxmiNative && typeof window.LaxmiNative.openWhatsAppTo === 'function') {
       window.LaxmiNative.openWhatsAppTo(SHOP_WA, text);
     } else {
@@ -551,21 +847,139 @@
       }
     }
     if (typeof window.openWebAiSupportModal === 'function') {
-      window.openWebAiSupportModal();
+      window.openWebAiSupportModal(mode === 'mic');
       return;
     }
     window.showToast('WhatsApp par madad khul rahi hai...');
-    window.openWhatsAppChat('Namaste Laxmi Mobile Shop! Mujhe mobile repairing / 0% Finance ki jankari chahiye.');
+    window.openWhatsAppChat('Namaste ' + ((window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'Laxmi Mobile Shop') + '! Mujhe mobile repairing / 0% Finance ki jankari chahiye.');
   };
 
-  window.openWebAiSupportModal = function() {
+  var webAiState = {
+    speakEnabled: true,
+    busy: false,
+    recognition: null,
+    listening: false,
+    lastUserQ: ''
+  };
+
+  window.speakTextInBrowser = function(text) {
+    try {
+      if (!('speechSynthesis' in window) || !text) return false;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text).replace(/[*#_`]/g, '').slice(0, 500));
+      u.lang = 'hi-IN';
+      u.rate = 1.02;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  function appendWebAiBubble(role, text, isLoading) {
+    var list = document.getElementById('webAiChatList');
+    if (!list) return null;
+    var wrap = document.createElement('div');
+    if (role === 'user') {
+      wrap.style.cssText = 'align-self:flex-end;max-width:86%;background:rgba(196,245,66,0.20);border:1px solid var(--lime);color:#FFFFFF;border-radius:10px 10px 2px 10px;padding:7px 10px;font-size:12px;line-height:1.42;';
+      wrap.textContent = text;
+    } else {
+      wrap.style.cssText = 'align-self:flex-start;max-width:94%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#E2E8F0;border-radius:10px 10px 10px 2px;padding:8px 10px;font-size:12px;line-height:1.48;';
+      if (isLoading) {
+        wrap.innerHTML = '<span style="color:var(--gold);font-weight:700;">🤖 AI सोच रहा है... कृपया 1-2 सेकंड रुकें</span>';
+      } else {
+        wrap.innerHTML = escapeHtml(text || '').replace(/\n/g, '<br>');
+      }
+    }
+    list.appendChild(wrap);
+    list.scrollTop = list.scrollHeight;
+    return wrap;
+  }
+
+  function getActiveShopAiSystemPrompt() {
+    var ab = window.LMS_ACTIVE_BRANDING || {};
+    var shop = ab.shopName || 'Laxmi Mobile Shop';
+    var owner = ab.ownerName || 'Rakesh Yadav';
+    var addr = ab.address || 'Lodheshwar Dham Mahadeva, Barabanki';
+    var phone = ab.phone || SHOP_PHONE;
+    var offer = ab.extraOffer ? (' Extra active shop offer: ' + ab.extraOffer + '.') : '';
+    return 'You are the friendly, accurate Hindi/Hinglish AI assistant for "' + shop + '" located at ' + addr + ', owner/technician ' + owner + ' (phone: +91 ' + phone + '). ' +
+      'Store highlights: 0% interest Finance (No-Cost EMI), 90-minute Express Mobile Repair, Student Club 20% discount (on valid Student ID), Old Phone Exchange bonus, Golden Digital QR Warranty Card.' + offer +
+      ' Answer concisely in clear Hindi Devanagari or simple Hinglish matching the user language. Give realistic Indian market repair ranges when asked, and invite the customer to call or WhatsApp +91 ' + phone + ' to confirm final price.';
+  }
+
+  window.openWebAiSupportModal = function(autoStartVoice) {
     var modal = document.getElementById('webAiSupportModal');
-    if (modal) modal.style.display = 'flex';
+    if (!modal) return;
+    modal.style.display = 'flex';
+    if (typeof window.lmsApplyBrandingToDom === 'function') {
+      try { window.lmsApplyBrandingToDom(); } catch (e) {}
+    }
+    if (autoStartVoice) {
+      setTimeout(function() { window.toggleWebAiVoice(); }, 250);
+    }
   };
 
   window.closeWebAiSupportModal = function() {
     var modal = document.getElementById('webAiSupportModal');
     if (modal) modal.style.display = 'none';
+    if (webAiState.recognition && webAiState.listening) {
+      try { webAiState.recognition.stop(); } catch (e) {}
+    }
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  };
+
+  window.toggleWebAiSpeak = function() {
+    webAiState.speakEnabled = !webAiState.speakEnabled;
+    var btn = document.getElementById('webAiSpeakToggleBtn');
+    if (btn) btn.textContent = webAiState.speakEnabled ? '🔊' : '🔇';
+    if (!webAiState.speakEnabled && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    window.showToast(webAiState.speakEnabled ? 'AI हिंदी आवाज चालू है' : 'AI आवाज बंद की गई');
+  };
+
+  window.toggleWebAiVoice = function() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var btn = document.getElementById('webAiMicBtn');
+    if (!SR) {
+      window.showToast('इस ब्राउज़र में माइक उपलब्ध नहीं है — कृपया सवाल लिखें।', true);
+      return;
+    }
+    if (webAiState.listening && webAiState.recognition) {
+      try { webAiState.recognition.stop(); } catch (e) {}
+      return;
+    }
+    try {
+      var rec = new SR();
+      webAiState.recognition = rec;
+      rec.lang = 'hi-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      webAiState.listening = true;
+      if (btn) btn.textContent = '⏹';
+      window.showToast('🎤 अब हिंदी या English में बोलें...');
+      rec.onresult = function(ev) {
+        var transcript = ev && ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+        var inp = document.getElementById('webAiQuestionInput');
+        if (inp && transcript) {
+          inp.value = transcript;
+          window.sendWebAiChat();
+        }
+      };
+      rec.onerror = function() {
+        window.showToast('आवाज साफ़ नहीं मिली — दोबारा बोलें या लिखें।', true);
+      };
+      rec.onend = function() {
+        webAiState.listening = false;
+        if (btn) btn.textContent = '🎤';
+      };
+      rec.start();
+    } catch (e) {
+      webAiState.listening = false;
+      if (btn) btn.textContent = '🎤';
+      window.showToast('माइक परमिशन चालू नहीं हो सकी।', true);
+    }
   };
 
   window.fillWebAiPrompt = function(text) {
@@ -573,11 +987,53 @@
     if (inp) inp.value = text || '';
   };
 
+  window.sendWebAiQuickPrompt = function(text) {
+    var inp = document.getElementById('webAiQuestionInput');
+    if (inp) inp.value = text || '';
+    window.sendWebAiChat();
+  };
+
+  window.sendWebAiChat = function() {
+    if (webAiState.busy) return;
+    var inp = document.getElementById('webAiQuestionInput');
+    var q = inp ? inp.value.trim() : '';
+    if (!q) {
+      window.showToast('कृपया अपना सवाल लिखें या 🎤 माइक से बोलें।', true);
+      return;
+    }
+    webAiState.lastUserQ = q;
+    webAiState.busy = true;
+    if (inp) inp.value = '';
+    var sendBtn = document.getElementById('webAiSendBtn');
+    if (sendBtn) sendBtn.disabled = true;
+
+    appendWebAiBubble('user', q, false);
+    var pending = appendWebAiBubble('ai', '', true);
+
+    window.lmsCallWebAiProxy(q, getActiveShopAiSystemPrompt())
+      .then(function(reply) {
+        if (pending && pending.parentNode) pending.parentNode.removeChild(pending);
+        var answer = reply || 'अभी उत्तर नहीं मिला — कृपया सीधे WhatsApp या कॉल करें।';
+        appendWebAiBubble('ai', answer, false);
+        if (webAiState.speakEnabled) window.speakTextInBrowser(answer);
+      })
+      .catch(function() {
+        if (pending && pending.parentNode) pending.parentNode.removeChild(pending);
+        appendWebAiBubble('ai', 'इंटरनेट या AI सर्वर से संपर्क नहीं हो सका। आप नीचे WhatsApp या कॉल बटन से तुरंत मदद ले सकते हैं।', false);
+      })
+      .finally(function() {
+        webAiState.busy = false;
+        if (sendBtn) sendBtn.disabled = false;
+      });
+  };
+
   window.sendWebAiQuestionToWhatsApp = function() {
     var inp = document.getElementById('webAiQuestionInput');
-    var q = inp && inp.value.trim() ? inp.value.trim() : 'Mujhe mobile repairing / 0% Finance ki jankari chahiye.';
+    var typed = inp && inp.value.trim() ? inp.value.trim() : '';
+    var q = typed || webAiState.lastUserQ || 'Mujhe mobile repairing / 0% Finance ki jankari chahiye.';
+    var activeShop = (window.LMS_ACTIVE_BRANDING && window.LMS_ACTIVE_BRANDING.shopName) || 'Laxmi Mobile Shop';
     window.closeWebAiSupportModal();
-    window.openWhatsAppChat('Namaste Laxmi Mobile Shop! ' + q);
+    window.openWhatsAppChat('Namaste ' + activeShop + '! ' + q);
   };
 
   window.applySession = function(mob, name, isStudent) {
@@ -1158,6 +1614,32 @@
 
     if (window.LaxmiNative && typeof window.LaxmiNative.evaluateExchange === 'function') {
       window.LaxmiNative.evaluateExchange(brand, model, cond, age, hasBill, probs);
+    } else if (typeof window.lmsCallWebAiProxy === 'function') {
+      var exPrompt = 'Estimate a SAFE conservative Indian local shop buyback exchange price for: ' +
+        brand + ' ' + model + ', Condition: ' + cond + ', Age: ' + age +
+        ', Original Bill/Box: ' + (hasBill ? 'Yes' : 'No') + ', Problems: ' + probs +
+        '. Baseline math range: Rs.' + instant.minPriceInr + ' - Rs.' + instant.maxPriceInr +
+        '. Reply ONLY valid JSON with keys: minPriceInr (integer >= 500), maxPriceInr (integer >= minPriceInr), bonusOfferInr (integer 0-1000), verdict (short Hindi Devanagari sentence), newPhoneTip (short Hindi tip). No markdown.';
+      window.lmsCallWebAiProxy(exPrompt, 'You are an expert mobile shop exchange appraiser in India. Protect shop margin with conservative minimum safe rates. Output ONLY raw JSON.')
+        .then(function(reply) {
+          var m = String(reply || '').match(/\{[\s\S]*\}/);
+          if (!m) throw new Error('No JSON');
+          var obj = JSON.parse(m[0]);
+          var minP = Math.max(500, Math.round(Number(obj.minPriceInr) || instant.minPriceInr));
+          var maxP = Math.max(minP + 200, Math.round(Number(obj.maxPriceInr) || instant.maxPriceInr));
+          renderExchangeCard({
+            minPriceInr: minP,
+            maxPriceInr: maxP,
+            bonusOfferInr: Math.max(0, Math.min(1500, Math.round(Number(obj.bonusOfferInr) || instant.bonusOfferInr || 200))),
+            verdict: obj.verdict || instant.verdict,
+            newPhoneTip: obj.newPhoneTip || instant.newPhoneTip
+          }, false);
+        })
+        .catch(function() {
+          renderExchangeCard(instant, false);
+        });
+    } else {
+      renderExchangeCard(instant, false);
     }
   };
 
@@ -1292,6 +1774,34 @@
         Number(baseEst.maxPriceInr) || 2500,
         q
       );
+    } else if (typeof window.lmsCallWebAiProxy === 'function') {
+      var cmpPrompt = 'Customer exchange comparison question: "' + q + '"\n' +
+        'Phone: ' + (brand + ' ' + model).trim() + ', Condition: ' + cond + ', Age: ' + age +
+        ', Bill/Box: ' + (hasBill ? 'Yes' : 'No') + ', Issues: ' + probs + '\n' +
+        'Our shop safe minimum estimate: Rs.' + (Number(baseEst.minPriceInr) || 1500) + ' - Rs.' + (Number(baseEst.maxPriceInr) || 2500) + '.\n' +
+        'Compare estimated Flipkart / Amazon / Cashify exchange range vs our shop instant cash/upgrade rate clearly in short Hindi Devanagari bullet lines. Mention that online rates vary after pickup inspection.';
+      window.lmsCallWebAiProxy(cmpPrompt, getActiveShopAiSystemPrompt())
+        .then(function(reply) {
+          if (activeExchangePendingBubble && activeExchangePendingBubble.parentNode) {
+            activeExchangePendingBubble.parentNode.removeChild(activeExchangePendingBubble);
+          }
+          activeExchangePendingBubble = null;
+          appendExchangeChatBubble('ai', reply || ('Hamari dukan ka safe minimum estimate ₹' + (baseEst.minPriceInr || 1500) + ' – ₹' + (baseEst.maxPriceInr || 2500) + ' hai.'), { grounded: false, sources: [] });
+        })
+        .catch(function() {
+          if (activeExchangePendingBubble && activeExchangePendingBubble.parentNode) {
+            activeExchangePendingBubble.parentNode.removeChild(activeExchangePendingBubble);
+          }
+          activeExchangePendingBubble = null;
+          appendExchangeChatBubble(
+            'ai',
+            'Hamari dukan ka safe minimum estimate ₹' + (baseEst.minPriceInr || 1500) + ' – ₹' + (baseEst.maxPriceInr || 2500) + ' hai. (ऑनलाइन AI सर्वर अभी व्यस्त है — कृपया दोबारा पूछें।)',
+            { grounded: false, sources: [] }
+          );
+        })
+        .finally(function() {
+          if (sendBtn) sendBtn.disabled = false;
+        });
     } else {
       if (sendBtn) sendBtn.disabled = false;
       if (activeExchangePendingBubble && activeExchangePendingBubble.parentNode) {
@@ -1300,7 +1810,7 @@
       activeExchangePendingBubble = null;
       appendExchangeChatBubble(
         'ai',
-        'Hamari dukan ka safe minimum estimate ₹' + (baseEst.minPriceInr || 1500) + ' – ₹' + (baseEst.maxPriceInr || 2500) + ' hai. Live Flipkart/Amazon comparison Android app mein online chalne par milega.',
+        'Hamari dukan ka safe minimum estimate ₹' + (baseEst.minPriceInr || 1500) + ' – ₹' + (baseEst.maxPriceInr || 2500) + ' hai.',
         { grounded: false, sources: [] }
       );
     }
@@ -1778,11 +2288,14 @@
   window.toggleVideoVoice = function() {
     var v = vpState.currentVideo;
     if (!v) return;
+    var spoken = brandText(v.title + '. ' + v.desc);
     if (window.LaxmiNative && typeof window.LaxmiNative.speakWelcome === 'function') {
-      window.LaxmiNative.speakWelcome(brandText(v.title + '. ' + v.desc));
+      window.LaxmiNative.speakWelcome(spoken);
       window.showToast('AI आवाज में वीडियो जानकारी चल रही है!');
+    } else if (window.speakTextInBrowser && window.speakTextInBrowser(spoken)) {
+      window.showToast('🔊 हिंदी AI आवाज में वीडियो जानकारी चल रही है!');
     } else {
-      window.showToast('आवाज Android ऐप के अंदर चलती है।');
+      window.showToast('आवाज इस ब्राउज़र में समर्थित नहीं है।');
     }
   };
 
@@ -3035,6 +3548,15 @@
 
     if (window.LaxmiNative && typeof window.LaxmiNative.auditAccounts === 'function') {
       window.LaxmiNative.auditAccounts(summary);
+    } else if (typeof window.lmsCallWebAiProxy === 'function') {
+      window.lmsCallWebAiProxy(
+        'Is mobile repair shop ka chota audit aur profit badhane ke 3 practical sujhav Hindi Devanagari me dein:\n' + summary,
+        'You are a sharp Indian retail mobile shop accountant & business advisor. Give concise actionable Hindi advice.'
+      ).then(function(reply) {
+        window.onNativeAccountAuditResult(reply || ('Aapka Net Profit ₹' + (totalRev + extraIn - extraExp) + ' hai.'));
+      }).catch(function() {
+        window.onNativeAccountAuditResult('Aapka Net Profit ₹' + (totalRev + extraIn - extraExp) + ' hai. Display combo aur Student Club repairs se best profit aa raha hai.');
+      });
     } else {
       window.onNativeAccountAuditResult('Aapka Net Profit ₹' + (totalRev + extraIn - extraExp) + ' hai. Display combo aur Student Club repairs se best profit aa raha hai.');
     }
@@ -3567,5 +4089,8 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     window.enterAppShell();
+    if (typeof window.lmsApplyBrandingToDom === 'function') {
+      try { window.lmsApplyBrandingToDom(); } catch (e) {}
+    }
   });
 })();
