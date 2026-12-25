@@ -308,14 +308,14 @@ fun SellerLicenseAdminDialog(
                         OutlinedButton(
                             onClick = {
                                 onStateUpdated(TrialLicenseManager.resetTenDayTrial(context))
-                                Toast.makeText(context, "10-din demo reset ho gaya!", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "30-din demo reset ho gaya!", Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp),
                             border = BorderStroke(1.dp, GoldPrimary),
                         ) {
-                            Text("Reset 10d Demo", color = GoldPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text("Reset 30d Demo", color = GoldPrimary, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
                     }
 
